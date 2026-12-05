@@ -173,6 +173,44 @@ export default async function ({ caso }) {
   caso('y va centrado, no pegado a la izquierda', true,
     /\.app-content \{[^}]*margin-inline: auto/.test(css))
 
+  /*
+   * 0 bis. LA BARRA DE ARRIBA NO SE QUEDA PEGADA.
+   *
+   * Estaba `sticky`, y eso le robaba una franja a todas las pantallas todo el
+   * rato: tapa contenido al bajar y no da nada a cambio, porque la navegación
+   * ya no vive ahí — vive abajo, en `.barra`, que sí se queda. Dos barras fijas
+   * son dos mordiscos a la pantalla.
+   *
+   * Se vigila que no vuelva, no que se vaya: lo segundo solo lo puede decir un
+   * navegador de verdad (`sticky` depende de los antepasados), y eso lo mide
+   * `scripts/caza/ver-la-barra.mjs` bajando la página en el censo.
+   */
+  caso('la barra de arriba no se queda pegada', false,
+    /\.app-topbar \{[^}]*position: sticky/.test(css))
+
+  /*
+   * 0 ter. LA BARRA DE ABAJO SE APAGA SOLA, Y VUELVE CON EL TECLADO.
+   *
+   * Flota sobre el contenido, así que siempre tapa algo. Dormida baja la
+   * opacidad y QUITA EL DESENFOQUE, que es la mitad que importa: con el
+   * desenfoque puesto, bajar la opacidad deja una mancha borrosa donde había
+   * texto, que es peor que taparlo.
+   *
+   * Y `:focus-within` no es un adorno. Sin él, quien llega con el tabulador se
+   * encuentra la navegación desvaída y sin forma de devolverla, porque no está
+   * moviendo ningún ratón.
+   */
+  const barraCss = (css.match(/\.barra\.esta-dormida \{[^}]*\}/) ?? [''])[0]
+  caso('dormida pierde el desenfoque, no solo opacidad', true,
+    /backdrop-filter: none/.test(barraCss))
+  caso('y el teclado la devuelve entera', true,
+    /\.barra\.esta-dormida:focus-within/.test(css))
+  const barraTsx = await readFile('src/components/BarraInferior.tsx', 'utf8')
+  caso('no se duerme con un grupo desplegado', true,
+    /useSeDuermeSola\(abierto !== null\)/.test(barraTsx))
+  caso('y se despierta con el teclado, no solo con el ratón', true,
+    /'keydown'/.test(barraTsx))
+
   caso('la barra de arriba lleva la marca', true, /app-topbar__marca/.test(shell))
   caso('y dice de qué hermandad es el panel', true,
     /app-topbar__casa[\s\S]{0,120}\{hermandad\}/.test(shell))

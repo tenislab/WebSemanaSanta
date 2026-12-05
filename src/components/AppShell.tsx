@@ -590,7 +590,7 @@ export default function AppShell() {
             hace falta antes de tocar nada.
           */}
           <span className="app-topbar__marca">
-            <Logo size={28} withText={false} />
+            <Logo size={24} withText={false} />
             <span className="app-topbar__casa">
               <b>{hermandad}</b>
               <small>Panel de gestión</small>

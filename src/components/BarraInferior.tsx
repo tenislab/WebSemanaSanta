@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import type { JSX, ReactNode } from 'react'
 import { ranurasDeLaBarra, type SeccionDeLaBarra } from '../lib/barra'
@@ -61,6 +62,60 @@ import { ranurasDeLaBarra, type SeccionDeLaBarra } from '../lib/barra'
  * Una clave sin dibujo no rompe nada: la pestaña sale con su palabra y sin
  * icono, que es feo pero se puede pulsar.
  */
+/**
+ * CUÁNTO AGUANTA DESPIERTA SIN QUE NADIE HAGA NADA.
+ *
+ * Dos segundos y medio. Menos se apaga mientras lees una fila y parpadea; más
+ * y, para cuando se apaga, ya has dejado de mirar.
+ */
+const LO_QUE_TARDA_EN_DORMIRSE = 2500
+
+/**
+ * LA BARRA SE APAGA SOLA CUANDO NO SE USA.
+ *
+ * Flota sobre el contenido, así que siempre tapa algo: en una tabla larga, la
+ * fila que queda debajo. Quitarla del medio no vale —entonces no se navega— y
+ * dejarla opaca tampoco, porque esa fila no se lee nunca.
+ *
+ * Dormida baja a un 38 % Y PIERDE EL DESENFOQUE, que es la mitad que de verdad
+ * importa: con el desenfoque puesto, bajar la opacidad deja ver una mancha
+ * borrosa donde había texto. Sin él se lee lo de debajo.
+ *
+ * SE DESPIERTA CON CUALQUIER COSA: mover el ratón, tocar, teclear o rodar la
+ * página. Y no se duerme nunca mientras haya un grupo desplegado ni mientras
+ * el foco esté dentro, que es como la usa quien navega con teclado.
+ *
+ * Lo que NO hace: desaparecer. Una barra que se va del todo hay que ir a
+ * buscarla, y el que no sepa que estaba ahí no la encuentra.
+ */
+function useSeDuermeSola(hayAlgoAbierto: boolean): boolean {
+  const [dormida, setDormida] = useState(false)
+  const reloj = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (hayAlgoAbierto) { setDormida(false); return }
+    const despertar = () => {
+      setDormida(false)
+      if (reloj.current) clearTimeout(reloj.current)
+      reloj.current = setTimeout(() => setDormida(true), LO_QUE_TARDA_EN_DORMIRSE)
+    }
+    despertar()
+    /*
+     * `passive` en todos: son avisos, no se cancela ninguno, y sin eso el
+     * navegador no puede adelantar el desplazamiento mientras decide si el
+     * manejador lo va a frenar. En una tabla larga se nota.
+     */
+    const eventos = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
+    for (const e of eventos) window.addEventListener(e, despertar, { passive: true })
+    return () => {
+      for (const e of eventos) window.removeEventListener(e, despertar)
+      if (reloj.current) clearTimeout(reloj.current)
+    }
+  }, [hayAlgoAbierto])
+
+  return dormida
+}
+
 const ICONOS_DE_GRUPO: Record<string, JSX.Element> = {
   secretaria: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -94,6 +149,7 @@ export default function BarraInferior({ secciones, rutaActual, abierto, onAbrir,
   pie: ReactNode
 }) {
   const ranuras = ranurasDeLaBarra(secciones)
+  const dormida = useSeDuermeSola(abierto !== null)
 
   /*
    * QUÉ PESTAÑA VA ENCENDIDA. Se mira por prefijo y no por igualdad porque las
@@ -141,7 +197,7 @@ export default function BarraInferior({ secciones, rutaActual, abierto, onAbrir,
         </div>
       ))}
 
-      <nav className="barra" aria-label="Secciones">
+      <nav className={`barra${dormida ? ' esta-dormida' : ''}`} aria-label="Secciones">
         {ranuras.map((r) => {
           if (r.tipo === 'sola') {
             return (

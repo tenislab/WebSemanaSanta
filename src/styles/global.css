@@ -1601,15 +1601,36 @@ span.logo-mark img { width: 100%; height: 100%; }
 
 
 .app-main { display: flex; flex-direction: column; min-width: 0; }
+/*
+  LA BARRA DE ARRIBA: MÁS BAJA Y YA NO SE QUEDA PEGADA.
+  ---------------------------------------------------------------------------
+  Dos cambios, y el segundo es el que importa.
+
+  1. BAJA DE ALTURA. Era una franja de unos 62 px con su logo de 28, su
+     buscador y tres botones a tamaño normal. Para lo que lleva dentro —quién
+     eres, buscar, y dos acciones que se usan poco— sobraba la mitad.
+
+  2. SE VA CON LA PÁGINA. Estaba `sticky`, o sea clavada arriba, y eso le roba
+     esa franja a TODAS las pantallas durante todo el rato: tapa contenido al
+     bajar y no da nada a cambio, porque la navegación ya no vive ahí — vive
+     abajo, en `.barra`, que sí se queda. Dos barras fijas a la vez son dos
+     mordiscos a la pantalla.
+
+     Lo que se pierde es tener el buscador siempre a la vista. Se puede abrir
+     con Ctrl+K desde cualquier sitio y sin bajar, que es como lo usa quien lo
+     usa; y el atajo está escrito en el propio buscador para que se descubra.
+*/
 .app-topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   /* La franja llega a los dos bordes; lo de dentro se alinea con el contenido. */
-  padding: 0.85rem max(1.6rem, calc((100vw - var(--maxw-app) - 4rem) / 2 + 2rem));
+  padding: 0.45rem max(1.6rem, calc((100vw - var(--maxw-app) - 4rem) / 2 + 2rem));
   background: var(--glass-surface-strong); border-bottom: 1px solid var(--glass-border);
-  position: sticky; top: 0; z-index: 20;
   backdrop-filter: blur(18px) saturate(1.5);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
 }
+.app-topbar .btn { padding-block: 0.38rem; font-size: 0.82rem; }
+.app-topbar__casa b { font-size: 0.82rem; }
+.app-topbar__casa small { font-size: 0.68rem; }
 .app-topbar__right { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
 
 /*
@@ -5500,11 +5521,47 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
   encendido en una esquina viva parece un error de pintado.
 */
 .stat-tile--accion {
+  /*
+   * EL RESETEO DEL BOTÓN, Y NO SOBRA NINGUNA LÍNEA.
+   *
+   * Al hacer pulsables las cifras, los `<div>` pasaron a ser `<button>`. No hay
+   * regla base para `button` en esta hoja, así que mandaba la del navegador:
+   * fondo gris y borde de dos píxeles por los cuatro lados. Resultado — las
+   * cuatro cifras volvieron a verse como cuatro cajas, que es justo lo que se
+   * acababa de quitar, y encima solo en la pantalla que se había tocado.
+   *
+   * `border: 0` ANTES de `border-left`, o la línea de separación se borra con
+   * el resto.
+   */
+  appearance: none; background: transparent;
+  border: 0; border-left: 1px solid var(--line);
   text-align: left; font: inherit; color: inherit; cursor: pointer;
   border-radius: var(--radius-sm);
   transition: background 0.15s ease;
 }
+.stat-grid > .stat-tile--accion:first-child { border-left: 0; padding-left: 0; }
 .stat-tile--accion:hover { background: var(--surface-2); }
+/*
+  LA CIFRA ELEGIDA, cuando las cifras son el filtro (censo de hermanos).
+
+  Tiene que decir DOS cosas a la vez: que se puede pulsar y que esta es la que
+  está puesta. Un fondo relleno de granate lo diría, pero entonces el número
+  —que es lo que se viene a leer— pasa a leerse sobre color, y cuatro cifras
+  con una rellena parecen una pestaña, no un dato.
+
+  Así que: barra a la izquierda, fondo tenue y el número en color. La barra es
+  la misma señal que usa `--destacada`, y no chocan porque ninguna pantalla usa
+  las dos cosas en la misma fila.
+*/
+.stat-tile--accion.is-active {
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent-text);
+}
+.stat-grid > .stat-tile--accion.is-active:first-child {
+  border-left: 3px solid var(--accent-text); padding-left: 1.4rem;
+}
+.stat-tile--accion.is-active .stat-tile__value { color: var(--accent-text); }
+.stat-tile--accion.is-active .stat-tile__label { color: var(--text); font-weight: 600; }
 .stat-tile--accion:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .stat-tile--accion { transition: none; }
@@ -6625,8 +6682,8 @@ html:has(.sitio) { scroll-behavior: smooth; }
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
-  padding: 0.4rem 0.7rem;
-  min-width: 15rem;
+  padding: 0.3rem 0.65rem;
+  min-width: 13rem;
   background: var(--bg-sunken);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -9161,7 +9218,32 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   max-width: calc(100vw - 1.6rem);
   overflow-x: auto; scrollbar-width: none;
+  transition: opacity 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
 }
+/*
+  DORMIDA. Ver `useSeDuermeSola` en `BarraInferior.tsx` para el cuándo.
+
+  Se quita el desenfoque además de bajar la opacidad, y es la mitad que
+  importa: con el desenfoque puesto, una barra al 38 % deja ver una mancha
+  borrosa donde había texto, que es peor que taparlo. Sin él se lee la fila de
+  debajo, que es para lo que se apaga.
+
+  `:hover` y `:focus-within` la devuelven entera — el segundo no es un adorno:
+  es la única forma de que quien llega con el tabulador no se encuentre la
+  navegación desvaída.
+*/
+.barra.esta-dormida {
+  opacity: 0.38;
+  box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.barra.esta-dormida:hover,
+.barra.esta-dormida:focus-within {
+  opacity: 1;
+  box-shadow: var(--glass-shadow), 0 2px 10px -4px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}
+@media (prefers-reduced-motion: reduce) { .barra { transition: none; } }
 .barra::-webkit-scrollbar { display: none; }
 
 .barra__boton {

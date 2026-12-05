@@ -84,6 +84,50 @@ console.log('ancho del contenido en una pantalla de 1920:', ancho, ancho <= 1460
 const margen = await ev(`(()=>{const r=document.querySelector('.app-content').getBoundingClientRect();return Math.round(r.left)})()`)
 console.log('margen izquierdo (centrado si es > 100):', margen)
 
+/*
+ * --- LA BARRA DE ARRIBA: más baja y que se vaya con la página ---
+ *
+ * Lo segundo no se puede leer del CSS con un `grep` y creérselo: `sticky`
+ * depende de que ningún antepasado tenga `overflow` raro, así que la única
+ * forma honesta de saberlo es BAJAR la página y mirar dónde quedó.
+ */
+const altoArriba = await ev(`Math.round(document.querySelector('.app-topbar').getBoundingClientRect().height)`)
+console.log('alto de la barra de arriba:', altoArriba, altoArriba <= 56 ? '✓' : '← sigue alta')
+
+/*
+ * SE PRUEBA EN EL CENSO Y NO EN INICIO, y esto costó un falso rojo: desde que
+ * Inicio CABE ENTERO en la pantalla, pedir 600 px de desplazamiento no mueve
+ * nada, la barra se queda en 0 y parece que sigue pegada. Hacía falta una
+ * página larga de verdad. Por eso se comprueba antes que la página se ha
+ * movido: si no se mueve, la medida no dice nada.
+ */
+await send('Page.navigate', { url: `${BASE}/app/hermanos` }); await espera(2500)
+await ev(`window.scrollTo(0, 600)`); await espera(500)
+const seMovio = await ev(`window.scrollY`)
+const dondeQueda = await ev(`Math.round(document.querySelector('.app-topbar').getBoundingClientRect().top)`)
+console.log('la página se ha movido:', seMovio, 'px', seMovio > 200 ? '✓' : '← no hay página que bajar, la medida no vale')
+console.log('dónde queda la barra de arriba:', dondeQueda,
+  seMovio > 200 ? (dondeQueda < -100 ? '✓ se va con la página' : '← sigue pegada arriba') : '(sin medir)')
+await ev(`window.scrollTo(0, 0)`); await espera(300)
+await send('Page.navigate', { url: `${BASE}/app` }); await espera(2000)
+
+/*
+ * --- LA BARRA DE ABAJO SE DUERME ---
+ *
+ * Se espera a que pase el tiempo SIN TOCAR NADA (ni mover el ratón, que es lo
+ * que la despierta), y luego se la despierta a propósito.
+ */
+await espera(3200)
+const dormida = await ev(`document.querySelector('.barra').classList.contains('esta-dormida')`)
+const opacidadDormida = await ev(`getComputedStyle(document.querySelector('.barra')).opacity`)
+console.log('tras 3 s quieta:', dormida ? '✓ dormida' : '← sigue despierta', '· opacidad', opacidadDormida)
+const desenfoqueDormida = await ev(`getComputedStyle(document.querySelector('.barra')).backdropFilter`)
+console.log('   y sin desenfoque (para leer lo de debajo):', desenfoqueDormida === 'none' ? '✓' : '← ' + desenfoqueDormida)
+await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 500 })
+await espera(400)
+const despierta = await ev(`!document.querySelector('.barra').classList.contains('esta-dormida')`)
+console.log('al mover el ratón:', despierta ? '✓ despierta' : '← se queda dormida')
+
 // La hoja de «Más»
 await ev(`[...document.querySelectorAll('.barra__boton')].find(b=>/Más/.test(b.innerText))?.click()`)
 await espera(500)
