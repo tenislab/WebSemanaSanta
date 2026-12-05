@@ -95,6 +95,20 @@
   --radius: 12px;
   --radius-sm: 8px;
   --maxw: 1180px;
+  /*
+   * EL ANCHO DEL PANEL, que no es el de la web de venta.
+   *
+   * Hasta que la navegación se fue abajo esto no hacía falta: la barra lateral
+   * se comía 260 px y en un portátil normal el contenido quedaba en unos 1180
+   * por casualidad. Al quitarla, la página pasó a ocupar la pantalla ENTERA —en
+   * un monitor de 1920, cuatro cifras repartidas por 1920 px— y el resultado es
+   * que nada guarda proporción con nada: todo parece enorme y no hay dónde
+   * mirar. No era que las piezas fueran grandes; era que no había medida.
+   *
+   * 1360 y no 1180: aquí hay tablas de ocho columnas, y el censo agradece el
+   * ancho que la web de venta no necesita.
+   */
+  --maxw-app: 1360px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1589,7 +1603,9 @@ span.logo-mark img { width: 100%; height: 100%; }
 .app-main { display: flex; flex-direction: column; min-width: 0; }
 .app-topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 0.85rem 1.6rem; background: var(--glass-surface-strong); border-bottom: 1px solid var(--glass-border);
+  /* La franja llega a los dos bordes; lo de dentro se alinea con el contenido. */
+  padding: 0.85rem max(1.6rem, calc((100vw - var(--maxw-app) - 4rem) / 2 + 2rem));
+  background: var(--glass-surface-strong); border-bottom: 1px solid var(--glass-border);
   position: sticky; top: 0; z-index: 20;
   backdrop-filter: blur(18px) saturate(1.5);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
@@ -1641,7 +1657,10 @@ span.logo-mark img { width: 100%; height: 100%; }
 /* En móvil, solo el dibujo: el nombre se come la fila del buscador. */
 @media (max-width: 560px) { .app-topbar__casa { display: none; } }
 
-.app-content { flex: 1; padding: 1.8rem 2rem 3rem; }
+.app-content {
+  flex: 1; padding: 1.8rem 2rem 3rem;
+  width: 100%; max-width: calc(var(--maxw-app) + 4rem); margin-inline: auto;
+}
 
 .acceso-denegado {
   max-width: 480px; margin: 3rem auto; text-align: center;
@@ -1802,22 +1821,44 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 .stat-grid > .stat-tile:first-child { border-left: 0; padding-left: 0; }
 .stat-tile__label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
-.stat-tile__value { font-size: 1.7rem; font-variant-numeric: tabular-nums; font-family: 'Iowan Old Style', Palatino, Georgia, serif; }
+/*
+  La cifra baja de 1,7 a 1,45rem. Sigue siendo lo más grande de su franja
+  —que es lo que tiene que ser— pero ya no compite con el título de la
+  pantalla. Y `clamp` para que un saldo de siete cifras no se salga de su
+  columna: pasó con «1.000.018,00 €».
+*/
+.stat-tile__value {
+  font-size: clamp(1.15rem, 2.1vw, 1.45rem); line-height: 1.15;
+  font-variant-numeric: tabular-nums; font-family: 'Iowan Old Style', Palatino, Georgia, serif;
+}
 .stat-tile__trend { font-size: 0.78rem; font-weight: 600; }
 .stat-tile__trend--ok { color: var(--ok-fg); }
 .stat-tile__trend--warn { color: var(--warn-fg); }
 .stat-tile__trend--neutral { color: var(--text-muted); font-weight: 500; }
 
-.quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin-bottom: 1.8rem; }
-.quick-action {
-  display: flex; align-items: center; gap: 0.7rem;
-  background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
-  padding: 0.85rem 1rem; text-decoration: none; color: var(--text); font-size: 0.86rem; font-weight: 600;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+/*
+  LOS CUATRO ATAJOS, EN SU SITIO DE LA JERARQUÍA.
+  ---------------------------------------------------------------------------
+  Eran cuatro cajas del tamaño de las cifras, con el mismo peso visual. Y no
+  son lo mismo: las cifras son LO QUE PASA y los atajos son HERRAMIENTAS. Dos
+  cosas distintas con el mismo peso es exactamente «no sé dónde mirar».
+
+  Ahora son cuatro botones de línea fina, más bajos y sin fondo propio: se ve
+  que se pulsan, pero no compiten con el número que tienen encima. No se
+  reparten el ancho entero a partes iguales —`auto-fit` con un mínimo— porque
+  cuatro cajas estiradas por una pantalla ancha vuelven a parecer enormes.
+*/
+.quick-actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 15rem));
+  gap: 0.6rem; margin-bottom: 1.8rem;
 }
-.quick-action:hover { border-color: var(--gold); transform: translateY(-1px); }
+.quick-action {
+  display: flex; align-items: center; gap: 0.6rem;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.55rem 1rem; text-decoration: none; color: var(--text); font-size: 0.84rem; font-weight: 500;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.quick-action:hover { border-color: var(--accent-text); background: var(--surface-2); }
 .quick-action__ic {
   width: 32px; height: 32px; border-radius: 8px; flex: none;
   display: flex; align-items: center; justify-content: center;
@@ -1831,8 +1872,25 @@ span.logo-mark img { width: 100%; height: 100%; }
 .dash-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.2rem; align-items: start; }
 .dash-side { display: flex; flex-direction: column; gap: 1.2rem; }
 
-.panel { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem; box-shadow: var(--glass-shadow); }
-.panel__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+/*
+  EL PANEL, SIN CAJA.
+  ---------------------------------------------------------------------------
+  Era fondo propio + borde + esquinas + sombra. En Inicio salían dos, uno al
+  lado del otro, debajo de cuatro cifras enmarcadas y cuatro botones
+  enmarcados: la pantalla entera eran marcos del mismo grosor y ninguno decía
+  «mira aquí primero».
+
+  Lo que separa un bloque del siguiente ahora es su TÍTULO y el aire. Y bajo el
+  título va una línea, que es lo que le da pie al contenido sin rodearlo. Es la
+  misma idea que en la tabla: se queda lo que ordena y se va el contorno.
+*/
+.panel { padding: 0; }
+.panel + .panel { margin-top: 1.6rem; }
+.panel__head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.6rem; margin-bottom: 0.85rem; padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
 .panel__head h2 { font-size: 1.02rem; font-weight: 600; font-family: inherit; }
 .panel__link {
   font-size: 0.78rem; color: var(--gold); text-decoration: none;

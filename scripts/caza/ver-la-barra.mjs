@@ -43,10 +43,25 @@ const foto = async (nombre) => {
 await send('Page.enable'); await send('Runtime.enable')
 const BASE = 'http://127.0.0.1:4173'
 
-await send('Emulation.setDeviceMetricsOverride', { width: 1380, height: 920, deviceScaleFactor: 2, mobile: false })
+/*
+ * 1920 Y NO 1380, que es donde se vio el problema. En 1380 la página llenaba
+ * la pantalla y parecía bien; en el monitor de verdad, sin ancho máximo, las
+ * cuatro cifras se repartían 1920 px y no había dónde mirar. Se mide en la
+ * pantalla ancha porque es la que delata la falta de medida.
+ */
+await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false })
 await send('Page.navigate', { url: `${BASE}/mirar.html?ir=/app` })
 for (let i = 0; i < 80; i++) { await espera(250); if (await ev("location.pathname==='/app'")) break }
 await espera(1800)
+
+/*
+ * LA GUÍA DE PRIMEROS PASOS, PLEGADA. Desplegada ocupa la pantalla entera y
+ * tapa justo lo que hay que mirar aquí: las cifras, los atajos y los dos
+ * paneles. Una hermandad que lleva meses la tiene plegada, así que esa es la
+ * pantalla que importa.
+ */
+await ev(`localStorage.setItem('cabildo-guia-plegada','true')`)
+await send('Page.reload'); await espera(2200)
 
 for (const tema of ['light', 'dark']) {
   await ev(`(()=>{document.documentElement.setAttribute('data-theme','${tema}');localStorage.setItem('cabildo-theme','${tema}')})()`)
@@ -60,8 +75,14 @@ for (const tema of ['light', 'dark']) {
 // --- Lo que se mide ---
 const botones = await ev(`JSON.stringify([...document.querySelectorAll('.barra__boton')].map(b=>b.innerText.trim()))`)
 console.log('botones de la barra:', botones)
-const altoLibre = await ev(`(()=>{const c=document.querySelector('.app-content');const b=document.querySelector('.barra');if(!c||!b)return 'falta algo';const rc=c.getBoundingClientRect();const rb=b.getBoundingClientRect();return Math.round(rc.bottom - rb.top)})()`)
-console.log('cuánto invade la barra el contenido (negativo = no lo tapa):', altoLibre)
+/*
+ * EL ANCHO DEL CONTENIDO. La medida que faltaba: en una pantalla de 1920 el
+ * panel no puede ocupar 1920, o nada guarda proporción con nada.
+ */
+const ancho = await ev(`Math.round(document.querySelector('.app-content').getBoundingClientRect().width)`)
+console.log('ancho del contenido en una pantalla de 1920:', ancho, ancho <= 1460 ? '✓' : '← se estira')
+const margen = await ev(`(()=>{const r=document.querySelector('.app-content').getBoundingClientRect();return Math.round(r.left)})()`)
+console.log('margen izquierdo (centrado si es > 100):', margen)
 
 // La hoja de «Más»
 await ev(`[...document.querySelectorAll('.barra__boton')].find(b=>/Más/.test(b.innerText))?.click()`)

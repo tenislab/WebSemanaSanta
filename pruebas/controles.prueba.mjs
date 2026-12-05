@@ -152,6 +152,27 @@ export default async function ({ caso }) {
    * Ahora se vigila que esté y que diga la casa, que es lo que importa de los
    * dos lados del cambio.
    */
+  /*
+   * 0. EL PANEL TIENE QUE TENER UN ANCHO MÁXIMO.
+   *
+   * Esto no se vio hasta mirarlo en un monitor de verdad. Mientras hubo barra
+   * lateral, sus 260 px dejaban el contenido en unos 1180 POR CASUALIDAD, que
+   * es justo el ancho de diseño. Al irse la barra abajo, `.app-content` se
+   * quedó sin nada que lo limitara y pasó a ocupar la pantalla entera: en 1920,
+   * cuatro cifras repartidas por 1920 px.
+   *
+   * Y el síntoma no era «se ve ancho». Era «está todo muy grande y no sé dónde
+   * mirar», que suena a problema de tamaños de letra y no lo era: sin un ancho
+   * de referencia, ninguna pieza guarda proporción con ninguna otra.
+   *
+   * Por eso se vigila aquí y no en la prueba de móvil: el fallo SOLO aparece en
+   * pantalla ancha, que es donde nadie mira cuando desarrolla en un portátil.
+   */
+  caso('el contenido del panel tiene ancho máximo', true,
+    /\.app-content \{[^}]*max-width:/.test(css))
+  caso('y va centrado, no pegado a la izquierda', true,
+    /\.app-content \{[^}]*margin-inline: auto/.test(css))
+
   caso('la barra de arriba lleva la marca', true, /app-topbar__marca/.test(shell))
   caso('y dice de qué hermandad es el panel', true,
     /app-topbar__casa[\s\S]{0,120}\{hermandad\}/.test(shell))
