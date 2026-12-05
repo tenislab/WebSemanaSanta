@@ -296,53 +296,63 @@ export default function Landing() {
             hay ninguno que prometa nada: son el tamaño de una hermandad
             mediana.
           */}
+          {/*
+            EL PANEL, CON LA PINTA QUE TIENE DE VERDAD.
+
+            Y «de verdad» es literal: esto es la pantalla de Inicio de la
+            aplicación, con su barra de arriba, sus cuatro cifras separadas por
+            una línea y su barra de navegación flotando abajo. Antes era un
+            panel inventado —cifras sueltas con una aguja y una curva— que no
+            se parecía a nada de lo que hay dentro.
+
+            Importa porque es la única promesa visual de la portada: quien
+            entra después tiene que reconocer lo que vio. Si aquí enseñamos una
+            barra lateral que ya no existe, la primera pantalla de dentro
+            desmiente la portada.
+
+            DICE «HOLA, HERMANO» Y NO UN NOMBRE. Un nombre propio en una
+            captura de venta se lee como el de otro; «Hermano» es como se
+            saluda en una hermandad y vale para quien lo esté mirando.
+          */}
           <div className="hero-visual" aria-hidden="true">
             <div className="panel-demo">
-              <div className="panel-demo__head">
-                <span className="panel-demo__label">Papeletas emitidas</span>
-                <span className="panel-demo__puntos"><i /><i /><i /></span>
+              <div className="panel-demo__barra">
+                <Logo size={18} withText={false} />
+                <span className="panel-demo__casa"><b>Tu hermandad</b><small>Panel de gestión</small></span>
+                <span className="panel-demo__buscar">Ir a…<i>Ctrl</i><i>K</i></span>
               </div>
-              <div className="panel-demo__cifra">812</div>
 
-              <div className="panel-demo__rejilla">
-                <div className="panel-demo__mini">
-                  <span className="panel-demo__label">Cuotas al corriente</span>
-                  {/* La línea del año: sube en Cuaresma, que es cuando se paga. */}
-                  <svg className="panel-demo__linea" viewBox="0 0 120 40" preserveAspectRatio="none">
-                    <path d="M2 32 L16 27 L30 30 L44 20 L58 24 L72 14 L86 17 L100 8 L114 6" />
-                    <circle cx="114" cy="6" r="3.2" />
-                  </svg>
+              <div className="panel-demo__cuerpo">
+                <span className="panel-demo__epigrafe">Inicio</span>
+                <h3 className="panel-demo__saludo">Hola, Hermano</h3>
+                <p className="panel-demo__lede">Esto es lo más relevante hoy de tu hermandad.</p>
+
+                <div className="panel-demo__cifras">
+                  <div><span>Hermanos activos</span><b>1.204</b><i>+94 este año</i></div>
+                  <div><span>Cuotas al corriente</span><b>89,4 %</b><i className="es-ok">de lo emitido</i></div>
+                  <div><span>Papeletas emitidas</span><b>812</b><i>72 % del total</i></div>
+                  <div><span>Recaudado</span><b>18.420 €</b><i className="es-aviso">5 por conciliar</i></div>
                 </div>
-                <div className="panel-demo__mini">
-                  <span className="panel-demo__label">Recaudado</span>
-                  <div className="panel-demo__aguja">
-                    <svg viewBox="0 0 100 54">
-                      <path d="M8 50a42 42 0 0 1 84 0" className="panel-demo__aguja-fondo" />
-                      <path d="M8 50a42 42 0 0 1 84 0" className="panel-demo__aguja-valor" />
-                    </svg>
-                    <b>18.420 €</b>
+
+                <div className="panel-demo__listas">
+                  <div className="panel-demo__lista">
+                    <span className="panel-demo__label">Avisos recientes</span>
+                    <p><b>Cabildo de cuentas</b><small>hace 2 min</small></p>
+                    <p><b>Reparto de papeletas</b><small>ayer</small></p>
                   </div>
-                </div>
-                <div className="panel-demo__mini panel-demo__mini--ancha">
-                  <span className="panel-demo__label">Hermanos activos</span>
-                  <div className="panel-demo__fila-valor">
-                    <b>1.204</b>
-                    <span className="panel-demo__pastilla">94% al día</span>
+                  <div className="panel-demo__lista">
+                    <span className="panel-demo__label">Próximos cultos</span>
+                    <p><b>Triduo al Titular</b><small>12 mar</small></p>
+                    <p><b>Besamanos</b><small>21 mar</small></p>
                   </div>
                 </div>
               </div>
 
-              <div className="panel-demo__listas">
-                <div className="panel-demo__lista">
-                  <span className="panel-demo__label">Avisos recientes</span>
-                  <p><b>Cabildo de cuentas</b><small>hace 2 min</small></p>
-                  <p><b>Reparto de papeletas</b><small>ayer</small></p>
-                </div>
-                <div className="panel-demo__lista">
-                  <span className="panel-demo__label">Próximos cultos</span>
-                  <p><b>Triduo al Titular</b><small>12 mar</small></p>
-                  <p><b>Besamanos</b><small>21 mar</small></p>
-                </div>
+              {/* La barra de abajo, que es la navegación de verdad desde que se
+                  fue la lateral. Ver `components/BarraInferior.tsx`. */}
+              <div className="panel-demo__barra-abajo">
+                <span className="es-activo">Inicio</span>
+                <span>Hermanos</span><span>Secretaría</span><span>Tesorería</span><span>Cortejo</span>
               </div>
             </div>
           </div>

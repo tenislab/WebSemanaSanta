@@ -402,6 +402,39 @@ async function elEscudoSeVeSobreSuCaja({ cargar, caso }) {
   caso('el relleno es morado en los dos temas', ['#6a1a23', '#8c2a36'],
     [valor('--accent', claro), valor('--accent', oscuro)])
 
+  /*
+   * --- LA PORTADA ES CLARA, Y ESO TIENE QUE SEGUIR SIÉNDOLO ---
+   *
+   * Era granate oscuro. Se pasó a marfil porque la aplicación entra en claro y
+   * una portada que no se parece al producto obliga a volver a explicarlo en la
+   * primera pantalla.
+   *
+   * La vuelta tocó colores repartidos por TODA esta hoja, así que lo que se
+   * vigila aquí es lo que no se puede deshacer sin querer: que la base siga
+   * siendo clara, y que no vuelva a colarse el marfil COMO TEXTO —que es lo que
+   * dejaba 64 textos a 1,0 de contraste, o sea invisibles.
+   *
+   * Lo que no se puede medir desde aquí (un texto sobre un degradado) lo mide
+   * `scripts/caza/ver-portada-clara.mjs` abriendo la página de verdad.
+   */
+  caso('la portada tiene fondo claro', true,
+    /\.landing-glass \{[^}]*background: var\(--marfil-100\)/.test(css))
+  caso('y su texto es tinta, no marfil', true,
+    /\.landing-glass \{[^}]*color: var\(--ink\)/.test(css))
+  /*
+   * El marfil como color de TEXTO dentro de la portada. Se busca el literal que
+   * usaba la versión oscura: si reaparece, alguien ha vuelto a pintar texto
+   * claro sobre fondo claro.
+   */
+  const enLaPortada = (css.match(/\.landing-glass[^{]*\{[^}]*\}/g) ?? []).join('\n')
+  caso('no hay texto marfil dentro de la portada', false,
+    /color:\s*(#f5ede6|#f6efe4|rgba\(245,\s*237,\s*230)/.test(enLaPortada))
+  // Y el oro de los epígrafes: `--oro-700` sobre marfil da 3,53, por debajo de 4,5.
+  caso('hay un oro oscuro para texto pequeño sobre marfil', true,
+    /--oro-800:\s*#7d6432/.test(css))
+  caso('y es el que usan los epígrafes de la portada', true,
+    /\.landing-glass \.eyebrow \{ color: var\(--oro-800\)/.test(css))
+
   const arregloPuesto = /\.recibo-doc__logo\s+\.logo-mark\s*\{[^}]*color:\s*inherit/.test(css)
 
   for (const [nombre, bloque] of [['claro', claro], ['oscuro', oscuro]]) {

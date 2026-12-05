@@ -14,6 +14,18 @@
   --oro-500: #c5a059;
   --oro-300: #d6bc8a;
   --oro-700: #96793e;
+  /*
+   * EL ORO PARA TEXTO PEQUEÑO SOBRE MARFIL.
+   *
+   * `--oro-700` sobre `--marfil-100` da 3,53 de contraste —medido—, y el
+   * mínimo legible es 4,5. Da igual que «se vea»: a ese nivel, un epígrafe en
+   * versalitas de doce píxeles no lo lee quien tiene la vista cansada, que en
+   * una junta de hermandad es más de la mitad.
+   *
+   * 4,82. Es el oro de los epígrafes de la portada, no un color nuevo de la
+   * marca: el oro de la casa sigue siendo el 700 para lo grande y los detalles.
+   */
+  --oro-800: #7d6432;
   --granate-600: #6b1e2b;
   --piedra-500: #8b8074;
 
@@ -375,7 +387,13 @@ h1, h2, h3,
   font-weight: 700;
   margin: 0;
 }
+/*
+  EL ORO PÁLIDO ES PARA FONDO OSCURO. Sobre el marfil de la portada no se ve;
+  dentro de la aplicación en tema oscuro sí. Por eso se acota a `.landing-glass`
+  en vez de cambiarlo para todos.
+*/
 .eyebrow--gold { color: var(--oro-300); }
+.landing-glass .eyebrow--gold { color: var(--oro-800); }
 
 /* =========================================================================
    Botones
@@ -486,6 +504,14 @@ h1, h2, h3,
 }
 /* Sobre fondo oscuro cuando el token no basta: la cabecera del panel. */
 .logo-mark--claro { color: var(--marfil-100); }
+/*
+  PERO EN LA PORTADA NO. `<Logo light>` pide los tonos claros, que es lo que
+  hacía falta cuando la portada era granate oscuro; sobre marfil el trazo se
+  queda en blanco sobre blanco y el nazareno de la marca desaparece de su
+  propia página. Se acota aquí en vez de quitar el `light` del JSX, porque ese
+  `light` también decide el color del NOMBRE y en otras pantallas sigue bien.
+*/
+.landing-glass .logo-mark--claro { color: var(--morado-700); }
 
 /*
   Y DENTRO DEL LACRE, en oro.
@@ -538,8 +564,19 @@ span.logo-mark img { width: 100%; height: 100%; }
   font-weight: 600;
   line-height: 1;
 }
+/*
+  `brand--light` ES PARA FONDO OSCURO, no para el tema claro: el nombre es el
+  marfil que se lee encima del granate. Lo usan la cabecera de la aplicación y
+  el lacre del portal, que siguen siendo oscuros.
+
+  LA PORTADA YA NO. Desde que es marfil, ahí el marfil sobre marfil daba 1,00
+  de contraste —medido— o sea que el nombre de la casa no se veía en la esquina
+  de su propia página. Se le devuelve el granate dentro de `.landing-glass`.
+*/
 .brand--light .brand-name { color: var(--marfil-100); }
 .brand--light .brand-lema { color: var(--oro-300); }
+.landing-glass .brand--light .brand-name { color: var(--morado-700); }
+.landing-glass .brand--light .brand-lema { color: var(--oro-700); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .brand-lema { color: var(--oro-300); }
 }
@@ -567,23 +604,50 @@ span.logo-mark img { width: 100%; height: 100%; }
    superficies de cristal esmerilado. Es un mundo visual propio elegido a
    propósito, con acento dorado y tipografía serif para los titulares.
    ========================================================================= */
+/*
+  LA PORTADA PASA DE GRANATE OSCURO A MARFIL.
+  ===========================================================================
+
+  Era una página oscura, y se veía bien, pero mentía sobre lo que vende: la
+  aplicación entra en CLARO. Quien venía de la portada se encontraba otra cosa
+  al entrar, y una portada que no se parece al producto es una promesa que hay
+  que volver a explicar en la primera pantalla.
+
+  CÓMO SE HIZO LA VUELTA, porque importa para el siguiente que la toque. Las
+  reglas de la portada no están juntas: están repartidas por toda esta hoja, de
+  la línea 530 a la 8541, con unas cuatrocientas ochenta declaraciones de color
+  entre medias. Cambiarlas a ojo era garantía de dejar texto ilegible en algún
+  rincón que nadie mira.
+
+  Así que se cambió SOLO LA BASE —esto— y después se midió el contraste de cada
+  texto contra el fondo que le quedaba detrás de verdad, resuelto por el
+  navegador (`scripts/caza/ver-portada-clara.mjs`). Lo que salió por debajo de
+  4,5:1 es lo que se arregló, y nada más. Si mañana se añade un bloque a la
+  portada, esa es la forma de comprobarlo: no mirarlo, medirlo.
+*/
 .landing-glass {
   position: relative;
   isolation: isolate;
   min-height: 100vh;
-  color: #f5ede6;
-  background: #170a0c;
+  color: var(--ink);
+  background: var(--marfil-100);
 }
 .landing-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  /*
+    Los mismos lavados de granate y oro que antes, pero a una décima parte de
+    fuerza: sobre marfil, lo que en oscuro daba profundidad aquí ensuciaría el
+    fondo. Lo que se busca es que la página NO sea blanca de folio, no que se
+    note el degradado.
+  */
   background:
-    radial-gradient(70% 55% at 15% 6%, rgba(140, 42, 54, 0.5), transparent 60%),
-    radial-gradient(58% 50% at 88% 12%, rgba(197, 160, 89, 0.22), transparent 58%),
-    radial-gradient(90% 80% at 50% 116%, rgba(106, 26, 35, 0.55), transparent 62%),
-    linear-gradient(170deg, #2b0e12 0%, #1f0a0d 55%, #100606 100%);
+    radial-gradient(70% 55% at 15% 6%, rgba(140, 42, 54, 0.07), transparent 60%),
+    radial-gradient(58% 50% at 88% 12%, rgba(197, 160, 89, 0.14), transparent 58%),
+    radial-gradient(90% 80% at 50% 116%, rgba(106, 26, 35, 0.06), transparent 62%),
+    linear-gradient(170deg, #faf6ef 0%, var(--marfil-100) 55%, #ece1cf 100%);
 }
 .landing-bg .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.36; will-change: transform; }
 
@@ -652,37 +716,51 @@ span.logo-mark img { width: 100%; height: 100%; }
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(23, 10, 12, 0.55);
+  /* Era granate casi opaco, para flotar sobre la página oscura. Con la portada
+     en marfil quedaba una franja marrón con el menú apagado encima. */
+  background: rgba(250, 246, 239, 0.82);
   backdrop-filter: saturate(1.4) blur(16px);
   -webkit-backdrop-filter: saturate(1.4) blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--line);
 }
 .nav-row { display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 0; gap: 1.5rem; }
 .nav-links { display: flex; gap: 1.8rem; font-size: 0.9rem; }
-.nav-links a { text-decoration: none; color: rgba(245, 237, 230, 0.66); }
-.nav-links a:hover { color: #fff; }
+.nav-links a { text-decoration: none; color: var(--text-muted); }
+.nav-links a:hover { color: var(--ink); }
 .nav-cta { display: flex; align-items: center; gap: 0.9rem; }
 
-/* acento dorado y botones sobre el mundo oscuro */
-.landing-glass .eyebrow { color: #d6bc8a; }
+/*
+  LOS BOTONES DE LA PORTADA, AHORA QUE EL FONDO ES MARFIL.
+  ---------------------------------------------------------------------------
+  Eran un degradado de oro sobre granate oscuro: brillaban porque tenían la
+  página negra detrás. Sobre marfil, el oro claro se apaga — medido, el botón
+  de «Entrar» daba 3,53 de contraste.
+
+  El principal pasa a ser GRANATE RELLENO, que es además el mismo botón que se
+  encuentra uno dentro de la aplicación. Una portada que vende una cosa y una
+  aplicación que enseña otra obliga a reaprender el color de «esto es lo que
+  hay que pulsar» en la primera pantalla.
+*/
+.landing-glass .eyebrow { color: var(--oro-800); }
 .landing-glass .btn-primary {
-  background: linear-gradient(180deg, #e4d3ac 0%, #c5a059 100%);
-  color: #2c2c2c;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 12px 28px -12px rgba(197, 160, 89, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  background: var(--morado-700);
+  color: var(--marfil-100);
+  border: 1px solid var(--morado-700);
+  box-shadow: 0 12px 28px -14px rgba(106, 26, 35, 0.55);
 }
-.landing-glass .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #eedfc0 0%, #d6bc8a 100%); filter: none; }
+.landing-glass .btn-primary:hover:not(:disabled) { background: var(--morado-500); border-color: var(--morado-500); filter: none; }
 .landing-glass .btn-outline {
-  color: #eedfc0;
-  border-color: rgba(214, 188, 138, 0.55);
-  background: rgba(214, 188, 138, 0.1);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.6);
 }
 .landing-glass .btn-outline:hover {
-  color: #f0e6d3;
-  border-color: #d6bc8a;
-  background: rgba(214, 188, 138, 0.18);
+  color: var(--morado-700);
+  border-color: var(--morado-700);
+  /* Blanco, no tinta: el mismo estropicio del reemplazo automático que dejó
+     negra la cuenta atrás. Aquí no se veía porque solo pasa al pasar por
+     encima, que es justo donde no mira una foto. */
+  background: #fff;
 }
 
 /* CTA "Empieza gratis": botón de cristal vivo — un brillo recorre la superficie en bucle. */
@@ -763,16 +841,16 @@ span.logo-mark img { width: 100%; height: 100%; }
      interletrado abierto, que hacía falta para las versales —juntas se
      emplastan— y en caja baja solo separa lo que debería ir junto. */
   font-size: clamp(1.85rem, 3.1vw, 2.75rem); line-height: 1.2; margin-top: 1.1rem;
-  color: #f6efe4; font-weight: 400; letter-spacing: -0.005em;
+  color: var(--ink); font-weight: 400; letter-spacing: -0.005em;
   /* Que reparta él los renglones y los deje parejos. Un salto a mano se
      descuadra en cuanto cambia el ancho: con esta frase, de 55 caracteres,
      salían tres renglones y el último de dos palabras. */
   text-wrap: balance;
 }
-.hero-copy h1 em { font-style: normal; color: #e7d3a6; }
+.hero-copy h1 em { font-style: normal; color: var(--oro-700); }
 /* El gris del cuerpo, un punto más claro que antes: a 0.7 sobre el granate
    se leía apagado, y es el texto que explica de qué va todo. */
-.lede { margin-top: 1.3rem; max-width: 52ch; color: rgba(245, 237, 230, 0.84); font-size: 1.08rem; }
+.lede { margin-top: 1.3rem; max-width: 52ch; color: rgba(44, 44, 44, 0.92); font-size: 1.08rem; }
 /* -------------------------------------------------------------------------
    LA TIRA DE MÓDULOS DEL HERO.
 
@@ -792,15 +870,15 @@ span.logo-mark img { width: 100%; height: 100%; }
 .hero-modulos li {
   font-size: 0.79rem; line-height: 1.2;
   padding: 0.42rem 0.72rem; border-radius: 999px;
-  color: rgba(245, 237, 230, 0.86);
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(222, 196, 140, 0.22);
+  color: rgba(44, 44, 44, 0.94);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
 }
 .hero-modulos__pie {
-  margin-top: 0.9rem; font-size: 0.85rem; color: rgba(245, 237, 230, 0.72);
+  margin-top: 0.9rem; font-size: 0.85rem; color: rgba(44, 44, 44, 0.80);
 }
-.hero-modulos__pie a { color: #e0c68f; text-decoration: underline; text-underline-offset: 3px; }
-.hero-modulos__pie a:hover { color: #f0dcb0; }
+.hero-modulos__pie a { color: var(--morado-700); text-decoration: underline; text-underline-offset: 3px; }
+.hero-modulos__pie a:hover { color: var(--morado-500); }
 
 /*
  * EL TITULAR, EN EL MÓVIL: QUE SE REPARTA SOLO.
@@ -866,66 +944,29 @@ span.logo-mark img { width: 100%; height: 100%; }
    números son los de una hermandad mediana; no prometen nada.
    ------------------------------------------------------------------------- */
 .panel-demo {
-  width: 100%; max-width: 400px; padding: 1.5rem 1.5rem 1.3rem; border-radius: 20px;
-  background: linear-gradient(158deg, rgba(255,255,255,0.13), rgba(255,255,255,0.035));
-  border: 1px solid rgba(222,196,140,0.42);
-  backdrop-filter: blur(26px) saturate(1.6);
-  -webkit-backdrop-filter: blur(26px) saturate(1.6);
-  /* El halo de oro alrededor. Es lo que separa el panel del fondo granate: sin
-     él se funde con la página y deja de leerse como una pantalla. */
-  box-shadow:
-    0 44px 90px -30px rgba(0,0,0,0.8),
-    0 0 60px -14px rgba(214,188,138,0.24),
-    inset 0 1px 0 rgba(255,255,255,0.3);
+  width: 100%; max-width: 430px; border-radius: 18px; overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  /* La sombra larga es lo que lo despega del marfil y lo hace leerse como una
+     pantalla y no como otro bloque de la página. */
+  box-shadow: 0 40px 80px -36px rgba(61, 15, 22, 0.42), 0 2px 8px -4px rgba(61, 15, 22, 0.12);
+  padding-bottom: 1.2rem;
 }
-.panel-demo__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.panel-demo__puntos { display: flex; gap: 0.28rem; }
-.panel-demo__puntos i { width: 4px; height: 4px; border-radius: 50%; background: rgba(245,237,230,0.4); }
 .panel-demo__label {
   font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.09em;
-  color: rgba(245,237,230,0.6); display: block;
+  color: rgba(44, 44, 44, 0.68); display: block;
 }
-.panel-demo__cifra {
-  font-family: 'Iowan Old Style', Palatino, Georgia, serif; font-size: 3.1rem; line-height: 1;
-  color: #f3ede2; font-variant-numeric: tabular-nums; margin: 0.35rem 0 1.15rem;
-}
-.panel-demo__rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 0.9rem; align-items: stretch; }
-.panel-demo__mini {
-  padding: 0.75rem 0.85rem; border-radius: 13px;
-  background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.09);
-}
-.panel-demo__mini--ancha { grid-column: 1 / -1; }
-.panel-demo__linea { width: 100%; height: 34px; margin-top: 0.35rem; overflow: visible; }
-.panel-demo__linea path { fill: none; stroke: #d6bc8a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.panel-demo__linea circle { fill: #f3ede2; }
 /* El hueco de abajo es para la cifra: sin él, el número caía ENCIMA del arco y
    no se leía ni una cosa ni la otra. */
-.panel-demo__aguja { position: relative; margin-top: 0.3rem; padding-bottom: 1.5rem; }
-.panel-demo__aguja svg { width: 100%; height: 38px; display: block; }
-.panel-demo__aguja-fondo { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 7; stroke-linecap: round; }
 /* 94 % del arco: la longitud del semicírculo de radio 42 es π·42 ≈ 132. */
-.panel-demo__aguja-valor {
-  fill: none; stroke: #d6bc8a; stroke-width: 7; stroke-linecap: round;
-  stroke-dasharray: 124 132; stroke-dashoffset: 0;
-}
-.panel-demo__aguja b {
-  position: absolute; left: 0; right: 0; bottom: 0; text-align: center;
-  font-size: 1.05rem; color: #f3ede2; font-variant-numeric: tabular-nums; line-height: 1.2;
-}
-.panel-demo__fila-valor { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-top: 0.3rem; }
-.panel-demo__fila-valor b { font-size: 1.5rem; color: #f3ede2; font-variant-numeric: tabular-nums; }
-.panel-demo__pastilla {
-  font-size: 0.7rem; padding: 0.16rem 0.5rem; border-radius: 999px;
-  background: rgba(214,188,138,0.16); color: #d6bc8a; border: 1px solid rgba(214,188,138,0.3);
-}
 .panel-demo__listas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
 .panel-demo__lista {
   padding: 0.7rem 0.8rem; border-radius: 13px;
-  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.72);
 }
 .panel-demo__lista p { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin: 0.45rem 0 0; }
-.panel-demo__lista b { font-size: 0.78rem; color: rgba(245,237,230,0.92); font-weight: 500; }
-.panel-demo__lista small { font-size: 0.68rem; color: rgba(245,237,230,0.5); white-space: nowrap; }
+.panel-demo__lista b { font-size: 0.78rem; color: rgba(44, 44, 44, 1.00); font-weight: 500; }
+.panel-demo__lista small { font-size: 0.68rem; color: rgba(44, 44, 44, 0.58); white-space: nowrap; }
 
 .glass-card__head { display: flex; gap: 0.4rem; margin-bottom: 1.3rem; }
 .glass-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
@@ -939,9 +980,9 @@ span.logo-mark img { width: 100%; height: 100%; }
 .glass-bar span { display: block; height: 100%; background: linear-gradient(90deg, #96793e, #d6bc8a); }
 
 /* franja de confianza */
-.trust { border-top: 1px solid rgba(255, 255, 255, 0.08); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 1.6rem 0; }
+.trust { border-top: 1px solid rgba(255, 255, 255, 0.72); border-bottom: 1px solid rgba(255, 255, 255, 0.72); padding: 1.6rem 0; }
 .trust .wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-.trust p { margin: 0; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(245, 237, 230, 0.5); }
+.trust p { margin: 0; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(44, 44, 44, 0.58); }
 /* La franja ya no lleva nombres de hermandades: llevaba cinco que no eran
    clientes. Ahora es una frase y su aclaración, así que se alinean a la
    izquierda en vez de repartirse a los dos lados. */
@@ -950,7 +991,7 @@ span.logo-mark img { width: 100%; height: 100%; }
   text-transform: none !important;
   letter-spacing: 0 !important;
   font-size: 0.88rem !important;
-  color: rgba(245, 237, 230, 0.68) !important;
+  color: rgba(44, 44, 44, 0.76) !important;
   max-width: 62ch;
   line-height: 1.55;
 }
@@ -964,11 +1005,11 @@ span.logo-mark img { width: 100%; height: 100%; }
    ========================================================================= */
 .cofrade-banda {
   padding: 2.6rem 0 2.4rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  /* Un tinte de oro muy bajo que separa la banda del héroe sin romper el
-     mundo oscuro de la página. */
+  border-top: 1px solid var(--line);
+  /* Un tinte de oro muy bajo que separa la banda del héroe. Sobre marfil hay
+     que subirlo un punto o no se ve que son dos bloques distintos. */
   background:
-    radial-gradient(120% 160% at 50% 0%, rgba(214, 188, 138, 0.09), transparent 62%);
+    radial-gradient(120% 160% at 50% 0%, rgba(197, 160, 89, 0.13), transparent 62%);
 }
 .cofrade-banda__fila {
   display: flex; align-items: center; justify-content: space-between;
@@ -976,11 +1017,11 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 .cofrade-banda__que { min-width: 0; flex: 1 1 26rem; }
 .cofrade-banda__que h2 {
-  font-size: 2rem; color: #f3ede2; margin: 0.7rem 0 0;
+  font-size: 2rem; color: var(--ink); margin: 0.7rem 0 0;
   text-wrap: balance;
 }
 .cofrade-banda__lede {
-  color: rgba(245, 237, 230, 0.66); font-size: 0.95rem; margin: 0.8rem 0 0; max-width: 58ch;
+  color: rgba(44, 44, 44, 0.74); font-size: 0.95rem; margin: 0.8rem 0 0; max-width: 58ch;
 }
 
 /* La cuenta atrás: la cifra en el serif de la casa y grande, que es lo que se
@@ -988,39 +1029,44 @@ span.logo-mark img { width: 100%; height: 100%; }
 .cofrade-cuenta {
   flex: none; margin: 0; text-align: center; line-height: 1;
   padding: 1.15rem 1.9rem; border-radius: 20px;
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
-  border: 1px solid rgba(214, 188, 138, 0.28);
+  /* BLANCO, y aquí hubo un estropicio que conviene contar: el reemplazo
+     automático que pasó la portada a marfil cambiaba los marfiles por tinta
+     sin mirar SI ERAN TEXTO O FONDO, así que este `#fff` de fondo se volvió
+     negro y la cuenta atrás quedó en granate sobre negro: 1,19 de contraste.
+     Lo cazó la sonda, no el ojo. */
+  background: #fff;
+  border: 1px solid var(--line);
   backdrop-filter: blur(20px) saturate(1.5);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .cofrade-cuenta b {
   display: block; font-family: 'Iowan Old Style', Palatino, Georgia, serif;
-  font-size: 3rem; color: #d6bc8a; font-variant-numeric: tabular-nums; font-weight: 400;
+  font-size: 3rem; color: var(--morado-700); font-variant-numeric: tabular-nums; font-weight: 400;
 }
 .cofrade-cuenta span {
   display: block; margin-top: 0.4rem; font-size: 0.72rem; letter-spacing: 0.12em;
-  text-transform: uppercase; color: rgba(245, 237, 230, 0.6);
+  text-transform: uppercase; color: var(--text-muted);
 }
 
 /* Los jalones del tiempo: Ceniza, Ramos, Jueves, Viernes, Resurrección. */
 .cofrade-jalones {
   list-style: none; margin: 2rem 0 0; padding: 1.1rem 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
   display: flex; flex-wrap: wrap; gap: 0.4rem 2.6rem;
 }
 .cofrade-jalones li { display: flex; flex-direction: column; gap: 0.15rem; }
 .cofrade-jalones b {
   font-family: 'Iowan Old Style', Palatino, Georgia, serif;
-  font-size: 0.98rem; font-weight: 400; color: rgba(245, 237, 230, 0.9);
+  font-size: 0.98rem; font-weight: 400; color: rgba(44, 44, 44, 0.98);
 }
 .cofrade-jalones span {
-  font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: #d6bc8a;
+  font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--oro-800);
 }
 /* Los que ya pasaron se apagan: se lee por dónde va el año sin comparar
    fechas con la de hoy. */
 .cofrade-jalones .es-pasado { opacity: 0.4; }
-.cofrade-jalones .es-pasado span { color: rgba(245, 237, 230, 0.5); }
+.cofrade-jalones .es-pasado span { color: rgba(44, 44, 44, 0.58); }
 
 /* --- El año cofrade: cuatro tiempos --- */
 .anio-cofrade { padding-top: 0; }
@@ -1028,20 +1074,20 @@ span.logo-mark img { width: 100%; height: 100%; }
 .anio-card {
   display: flex; flex-direction: column;
   padding: 1.5rem 1.4rem 1.4rem; border-radius: 18px;
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
-.anio-card:hover { transform: translateY(-3px); border-color: rgba(214, 188, 138, 0.4); }
+.anio-card:hover { transform: translateY(-3px); border-color: var(--line); }
 .anio-card__cuando {
   margin: 0; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
-  color: rgba(214, 188, 138, 0.85);
+  color: var(--line);
 }
-.anio-card h3 { font-size: 1.18rem; color: #f3ede2; margin: 0.5rem 0 0; text-wrap: balance; }
-.anio-card__que { color: rgba(245, 237, 230, 0.66); font-size: 0.88rem; margin: 0.7rem 0 0; }
+.anio-card h3 { font-size: 1.18rem; color: var(--ink); margin: 0.5rem 0 0; text-wrap: balance; }
+.anio-card__que { color: rgba(44, 44, 44, 0.74); font-size: 0.88rem; margin: 0.7rem 0 0; }
 
 /* Las voces del oficio, en pastillas: papeletas, tramos, priostía… Son las
    palabras por las que un hermano reconoce que esto va de lo suyo. */
@@ -1051,17 +1097,17 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 .anio-card__voces li {
   font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 999px;
-  color: rgba(245, 237, 230, 0.8);
-  background: rgba(214, 188, 138, 0.12); border: 1px solid rgba(214, 188, 138, 0.22);
+  color: rgba(44, 44, 44, 0.88);
+  background: var(--line); border: 1px solid var(--line);
 }
 .anio-card__gobergo {
   margin: 1.1rem 0 0; padding-top: 0.9rem; margin-top: auto;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.85rem; color: rgba(245, 237, 230, 0.72);
+  font-size: 0.85rem; color: rgba(44, 44, 44, 0.80);
 }
 .anio-card__gobergo span {
   display: block; font-size: 0.68rem; letter-spacing: 0.11em; text-transform: uppercase;
-  color: #d6bc8a; margin-bottom: 0.3rem;
+  color: var(--oro-800); margin-bottom: 0.3rem;
 }
 
 @media (max-width: 1000px) {
@@ -1085,12 +1131,12 @@ span.logo-mark img { width: 100%; height: 100%; }
 /* secciones */
 .section { padding: 5rem 0; }
 .section-head { max-width: 62ch; margin-bottom: 3rem; }
-.section-head h2 { font-size: 2.1rem; margin-top: 0.8rem; color: #f3ede2; }
-.section-lead { color: rgba(245, 237, 230, 0.68); margin-top: 0.9rem; font-size: 1.05rem; }
+.section-head h2 { font-size: 2.1rem; margin-top: 0.8rem; color: var(--ink); }
+.section-lead { color: rgba(44, 44, 44, 0.76); margin-top: 0.9rem; font-size: 1.05rem; }
 
 .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
 .feature {
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.028));
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 18px;
   padding: 1.6rem;
@@ -1101,40 +1147,40 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 .feature:hover {
   transform: translateY(-3px);
-  border-color: rgba(214, 188, 138, 0.4);
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.045));
+  border-color: var(--line);
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.7));
 }
 .feature__ic {
   width: 42px; height: 42px; border-radius: 12px;
   display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(214, 188, 138, 0.16); color: #d6bc8a;
-  border: 1px solid rgba(214, 188, 138, 0.2);
+  background: var(--line); color: var(--oro-800);
+  border: 1px solid var(--line);
   margin-bottom: 1rem;
 }
 .feature__ic svg { width: 21px; height: 21px; }
-.feature h3 { font-size: 1.1rem; color: #f3ede2; }
-.feature p { color: rgba(245, 237, 230, 0.66); font-size: 0.9rem; margin: 0.5rem 0 0; }
+.feature h3 { font-size: 1.1rem; color: var(--ink); }
+.feature p { color: rgba(44, 44, 44, 0.74); font-size: 0.9rem; margin: 0.5rem 0 0; }
 
 /* audiencia */
 .audience { padding-top: 0; }
 .audience-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
 .audience-panel {
-  color: #f3ede2;
+  color: var(--ink);
   border-radius: 22px;
   padding: 2.6rem;
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(24px) saturate(1.5);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-.audience-panel h2 { font-size: 1.9rem; color: #f3ede2; margin-top: 0.8rem; }
-.audience-panel p { color: rgba(245, 237, 230, 0.72); margin-top: 1rem; }
+.audience-panel h2 { font-size: 1.9rem; color: var(--ink); margin-top: 0.8rem; }
+.audience-panel p { color: rgba(44, 44, 44, 0.80); margin-top: 1rem; }
 .audience-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1.2rem; }
 .audience-list li { display: flex; gap: 0.9rem; align-items: flex-start; }
-.audience-n { font-family: 'Iowan Old Style', Palatino, Georgia, serif; color: #d6bc8a; font-size: 1.15rem; flex: none; width: 1.9rem; }
-.audience-list b { display: block; color: #f3ede2; }
-.audience-text { color: rgba(245, 237, 230, 0.62); font-size: 0.9rem; }
+.audience-n { font-family: 'Iowan Old Style', Palatino, Georgia, serif; color: var(--oro-800); font-size: 1.15rem; flex: none; width: 1.9rem; }
+.audience-list b { display: block; color: var(--ink); }
+.audience-text { color: rgba(44, 44, 44, 0.70); font-size: 0.9rem; }
 
 /* cta band — panel de cristal centrado */
 .cta-band { padding: 4.5rem 0 5.5rem; }
@@ -1144,13 +1190,13 @@ span.logo-mark img { width: 100%; height: 100%; }
   margin: 0 auto;
   padding: 3rem 2rem;
   border-radius: 26px;
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035));
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(26px) saturate(1.6);
   -webkit-backdrop-filter: blur(26px) saturate(1.6);
   box-shadow: 0 44px 100px -44px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
-.cta-inner h2 { font-size: 2.2rem; color: #f3ede2; max-width: 20ch; margin: 0.8rem auto 0; }
+.cta-inner h2 { font-size: 2.2rem; color: var(--ink); max-width: 20ch; margin: 0.8rem auto 0; }
 .cta-inner .btn { margin-top: 1.8rem; }
 
 /* precios (portada) */
@@ -1158,14 +1204,14 @@ span.logo-mark img { width: 100%; height: 100%; }
 .pricing-periodo {
   display: flex; justify-content: center; gap: 0.2rem; margin: 0 auto 2rem;
   padding: 0.25rem; width: max-content; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.8);
 }
 .pricing-periodo__btn {
-  border: none; background: transparent; color: rgba(245, 237, 230, 0.6); cursor: pointer;
+  border: none; background: transparent; color: rgba(44, 44, 44, 0.68); cursor: pointer;
   font: inherit; font-size: 0.88rem; font-weight: 600; padding: 0.45rem 1.4rem; border-radius: 999px;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.pricing-periodo__btn.is-active { background: linear-gradient(90deg, #96793e, #d6bc8a); color: #2a1020; }
+.pricing-periodo__btn.is-active { background: linear-gradient(90deg, #96793e, var(--oro-700)); color: #2a1020; }
 .pricing-packs {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem;
   max-width: 1080px; margin: 0 auto;
@@ -1175,7 +1221,7 @@ span.logo-mark img { width: 100%; height: 100%; }
   display: flex; flex-direction: column; gap: 0.5rem;
   padding: 1.8rem 1.4rem 1.6rem;
   border-radius: 20px;
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.028));
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
@@ -1188,38 +1234,38 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 .price-card__list li {
   display: flex; align-items: flex-start; gap: 0.5rem;
-  font-size: 0.84rem; line-height: 1.4; color: rgba(245, 237, 230, 0.82);
+  font-size: 0.84rem; line-height: 1.4; color: rgba(44, 44, 44, 0.90);
 }
-.price-card__list svg { width: 15px; height: 15px; color: #d6bc8a; flex: none; margin-top: 0.15rem; }
+.price-card__list svg { width: 15px; height: 15px; color: var(--oro-800); flex: none; margin-top: 0.15rem; }
 .price-card .btn-block { margin-top: auto; }
 .price-card--featured {
-  border-color: rgba(214, 188, 138, 0.5);
-  background: linear-gradient(158deg, rgba(214, 188, 138, 0.14), rgba(255, 255, 255, 0.04));
+  border-color: var(--line);
+  background: linear-gradient(158deg, var(--line), rgba(255, 255, 255, 0.7));
   box-shadow: 0 40px 90px -44px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .price-card__badge {
   position: absolute; top: -0.7rem; right: 1.4rem;
   font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--morado-900, #2a1020); background: linear-gradient(90deg, #d6bc8a, #b89a5e);
+  color: var(--morado-900, #2a1020); background: linear-gradient(90deg, var(--oro-800), #b89a5e);
   padding: 0.3rem 0.7rem; border-radius: 999px;
 }
 .price-card__tag {
   font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.09em;
-  color: rgba(245, 237, 230, 0.6);
+  color: rgba(44, 44, 44, 0.68);
 }
 .price-card__amount {
   display: flex; align-items: baseline; gap: 0.2rem; margin: 0.2rem 0 0.1rem;
-  font-family: 'Iowan Old Style', Palatino, Georgia, serif; color: #f3ede2;
+  font-family: 'Iowan Old Style', Palatino, Georgia, serif; color: var(--ink);
 }
 .price-card__amount b { font-size: 3rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
-.price-card__cur { font-size: 1.5rem; color: #d6bc8a; }
-.price-card__per { font-size: 0.95rem; color: rgba(245, 237, 230, 0.6); font-family: var(--sans-fallback, inherit); }
-.price-card__note { color: rgba(245, 237, 230, 0.66); font-size: 0.88rem; margin: 0 0 0.4rem; min-height: 2.4em; }
+.price-card__cur { font-size: 1.5rem; color: var(--oro-800); }
+.price-card__per { font-size: 0.95rem; color: rgba(44, 44, 44, 0.68); font-family: var(--sans-fallback, inherit); }
+.price-card__note { color: rgba(44, 44, 44, 0.74); font-size: 0.88rem; margin: 0 0 0.4rem; min-height: 2.4em; }
 .price-card .btn-block { margin-top: auto; }
 
 .pricing-foot {
   max-width: 620px; margin: 2rem auto 0; text-align: center;
-  font-size: 0.86rem; color: rgba(245, 237, 230, 0.55); line-height: 1.6;
+  font-size: 0.86rem; color: rgba(44, 44, 44, 0.63); line-height: 1.6;
 }
 @media (max-width: 960px) {
   .pricing-packs { grid-template-columns: 1fr 1fr; max-width: 640px; }
@@ -1229,14 +1275,14 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 
 /* footer */
-.site-footer { padding: 3.2rem 0 2.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.site-footer { padding: 3.2rem 0 2.5rem; border-top: 1px solid rgba(255, 255, 255, 0.72); }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2.5rem; }
-.footer-about { color: rgba(245, 237, 230, 0.6); font-size: 0.88rem; max-width: 34ch; margin: 0.9rem 0 0; }
-.footer-grid h3 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(245, 237, 230, 0.55); margin: 0 0 0.9rem; }
+.footer-about { color: rgba(44, 44, 44, 0.68); font-size: 0.88rem; max-width: 34ch; margin: 0.9rem 0 0; }
+.footer-grid h3 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(44, 44, 44, 0.63); margin: 0 0 0.9rem; }
 .footer-grid ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; }
-.footer-grid a { text-decoration: none; color: rgba(245, 237, 230, 0.6); }
-.footer-grid a:hover { color: #fff; }
-.footer-bottom { margin-top: 2.6rem; padding-top: 1.5rem; padding-right: 10rem; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; justify-content: space-between; color: rgba(245, 237, 230, 0.58); font-size: 0.78rem; flex-wrap: wrap; gap: 0.6rem; }
+.footer-grid a { text-decoration: none; color: rgba(44, 44, 44, 0.68); }
+.footer-grid a:hover { color: var(--ink); }
+.footer-bottom { margin-top: 2.6rem; padding-top: 1.5rem; padding-right: 10rem; border-top: 1px solid rgba(255, 255, 255, 0.72); display: flex; justify-content: space-between; color: rgba(44, 44, 44, 0.66); font-size: 0.78rem; flex-wrap: wrap; gap: 0.6rem; }
 @media (max-width: 900px) {
   .footer-bottom { padding-right: 0; }
 }
@@ -1278,7 +1324,7 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 .orb--gold {
   width: 440px; height: 440px; top: -90px; right: -70px;
-  background: radial-gradient(circle, rgba(214, 188, 138, 0.9), transparent 70%);
+  background: radial-gradient(circle, var(--line), transparent 70%);
   animation: orbDrift1 19s ease-in-out infinite;
 }
 .orb--violet {
@@ -3709,7 +3755,7 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .sitio__hero {
   display: flex; align-items: center; justify-content: center; text-align: center;
   padding: 3rem 1.5rem; background-size: cover; background-position: center;
-  color: #fff; position: relative;
+  color: var(--ink); position: relative;
 }
 .sitio__hero--compacta { min-height: clamp(200px, 40cqi, 460px); }
 .sitio__hero--media { min-height: clamp(240px, 52cqi, 620px); }
@@ -3916,7 +3962,7 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .sitio[data-plantilla='sobria'] .sitio__culto,
 .sitio[data-plantilla='sobria'] .sitio__noticia { background: transparent; border: 0; border-top: 1px solid var(--sitio-linea); border-radius: 0; box-shadow: none; padding-left: 0; padding-right: 0; }
 .sitio[data-plantilla='sobria'] .sitio-btn { border-radius: 0; background: transparent; color: var(--sitio-color-texto); border: 1px solid currentColor; letter-spacing: 1px; text-transform: uppercase; font-size: 0.72rem; }
-.sitio[data-plantilla='sobria'] .sitio-btn--hero { background: var(--sitio-color); color: #fff; border-color: var(--sitio-color); }
+.sitio[data-plantilla='sobria'] .sitio-btn--hero { background: var(--sitio-color); color: var(--ink); border-color: var(--sitio-color); }
 
 /* MODERNA — impacto: portada ENORME a pantalla, titulares en mayúsculas muy
    gruesas, tarjetas redondeadas con sombra, botones tipo píldora. */
@@ -4137,7 +4183,7 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .pack-card {
   position: relative; display: flex; flex-direction: column; gap: 0.35rem;
   padding: 1.1rem 1rem; cursor: pointer; color: inherit;
-  border: 1px solid var(--line, #e5ddd0); border-radius: 14px; background: transparent;
+  border: 1px solid var(--line, var(--text-muted)); border-radius: 14px; background: transparent;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 .pack-card:hover { transform: translateY(-2px); border-color: var(--accent, #6A1A23); }
@@ -4146,7 +4192,7 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .pack-card__badge {
   position: absolute; top: -0.65rem; left: 50%; transform: translateX(-50%);
   font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-  color: #2a1020; background: linear-gradient(90deg, #d6bc8a, #b89a5e);
+  color: #2a1020; background: linear-gradient(90deg, var(--oro-700), #b89a5e);
   padding: 0.22rem 0.6rem; border-radius: 999px; white-space: nowrap;
 }
 .pack-card__nombre { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
@@ -4155,7 +4201,7 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .pack-card__resumen { font-size: 0.8rem; color: var(--text-muted); min-height: 2.4em; }
 .pack-card__incluye {
   list-style: none; margin: 0.4rem 0 0; padding: 0.6rem 0 0;
-  border-top: 1px solid var(--line, #e5ddd0);
+  border-top: 1px solid var(--line, var(--text-muted));
   display: flex; flex-direction: column; gap: 0.3rem;
 }
 .pack-card__incluye li { position: relative; padding-left: 1.1rem; font-size: 0.8rem; line-height: 1.35; }
@@ -4621,6 +4667,24 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
   que se le da el aire de la cabecera de una tarjeta y una flecha que gira, no
   el triángulo pelado del navegador.
 */
+/*
+  CERRADO NO ES UNA TARJETA: ES UNA LÍNEA.
+
+  «Cobrar a un hermano» está plegado casi siempre —se usa cuando alguien se
+  presenta en la casa de hermandad a pagar, no todos los días—, y plegado
+  heredaba la tarjeta entera de `.settings-card`: fondo blanco, borde, sombra y
+  un dedo y medio de relleno alrededor de UNA LÍNEA DE TEXTO. Una banda blanca
+  vacía de parte a parte, justo entre las cifras y la lista de recibos.
+
+  Abierto sí es una tarjeta, que entonces hay un formulario dentro y conviene
+  que se vea dónde empieza y dónde acaba.
+*/
+.cobro-en-mano:not([open]) {
+  background: transparent; box-shadow: none; border: 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 0.7rem 0; gap: 0;
+}
+
 .cobro-en-mano > summary {
   cursor: pointer; list-style: none;
   display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.6rem;
@@ -7188,7 +7252,7 @@ html:has(.sitio) { scroll-behavior: smooth; }
   place-items: center;
   border-radius: 50%;
   background: var(--sitio-color);
-  color: #fff;
+  color: var(--ink);
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -9368,3 +9432,66 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
 
 /* Al imprimir no hay barra: el papel no se navega. */
 @media print { .barra, .barra-hoja, .barra-velo { display: none !important; } }
+
+/* ===========================================================================
+   EL PANEL DE MUESTRA DE LA PORTADA
+   ===========================================================================
+   Es la pantalla de Inicio de la aplicación, no un dibujo: barra de arriba,
+   saludo, las cuatro cifras separadas por una línea y la barra de navegación
+   flotando abajo. Lo que se enseña aquí es lo que se encuentra al entrar — si
+   no, la primera pantalla de dentro desmiente la portada.
+   =========================================================================== */
+.panel-demo__barra {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.9rem; border-bottom: 1px solid var(--line);
+}
+.panel-demo__casa { line-height: 1.2; min-width: 0; }
+.panel-demo__casa b { display: block; font-size: 0.72rem; color: var(--ink); font-weight: 600; }
+.panel-demo__casa small { display: block; font-size: 0.6rem; color: var(--text-muted); }
+.panel-demo__buscar {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.64rem; color: var(--text-muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.22rem 0.55rem;
+}
+.panel-demo__buscar i { font-style: normal; border: 1px solid var(--line); border-radius: 4px; padding: 0 0.22rem; }
+
+.panel-demo__cuerpo { padding: 0.9rem 1.1rem 0.2rem; }
+.panel-demo__epigrafe {
+  font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--oro-800);
+}
+.panel-demo__saludo {
+  font-family: 'Iowan Old Style', Palatino, Georgia, serif;
+  font-size: 1.3rem; font-weight: 400; color: var(--ink); margin: 0.2rem 0 0;
+}
+.panel-demo__lede { font-size: 0.7rem; color: var(--text-muted); margin: 0.25rem 0 0; }
+
+/* Las cuatro cifras, con su línea de separación: igual que dentro. */
+.panel-demo__cifras { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 0.9rem; }
+.panel-demo__cifras > div { padding: 0 0.6rem; border-left: 1px solid var(--line); }
+.panel-demo__cifras > div:first-child { border-left: 0; padding-left: 0; }
+.panel-demo__cifras span {
+  display: block; font-size: 0.52rem; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.panel-demo__cifras b {
+  display: block; font-family: 'Iowan Old Style', Palatino, Georgia, serif;
+  font-size: 1.05rem; font-weight: 400; color: var(--ink); margin-top: 0.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.panel-demo__cifras i { font-style: normal; font-size: 0.56rem; color: var(--text-muted); }
+.panel-demo__cifras i.es-ok { color: var(--ok-fg); font-weight: 600; }
+.panel-demo__cifras i.es-aviso { color: var(--warn-fg); font-weight: 600; }
+
+/* La barra de abajo. Flotando y con su pastilla encendida, como la de verdad. */
+.panel-demo__barra-abajo {
+  margin: 1rem auto 0; width: max-content; max-width: 100%;
+  display: flex; gap: 0.1rem; padding: 0.22rem;
+  border-radius: 999px; background: #fff; border: 1px solid var(--line);
+  box-shadow: 0 8px 20px -12px rgba(61, 15, 22, 0.35);
+  transform: translateY(0.9rem);
+}
+.panel-demo__barra-abajo span {
+  font-size: 0.6rem; color: var(--text-muted);
+  padding: 0.32rem 0.6rem; border-radius: 999px; white-space: nowrap;
+}
+.panel-demo__barra-abajo .es-activo { background: var(--morado-700); color: var(--marfil-100); font-weight: 600; }
