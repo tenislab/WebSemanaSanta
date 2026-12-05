@@ -145,13 +145,27 @@ async function laMarcaEsUnaSola({ caso }) {
    * en cuanto el fondo también es oscuro — y en tema oscuro lo son la pantalla
    * de suscripción y la cabecera de cada recibo.
    *
-   * `--accent` es granate en claro y oro en oscuro. Un `--morado-*` o un
+   * `--accent-text` es granate en claro y oro en oscuro. Un `--morado-*` o un
    * hexadecimal a pelo NO cambian, y por eso están prohibidos aquí.
+   *
+   * ANTES ESTO DECÍA `--accent`, y era verdad hasta que el token se partió en
+   * dos: `--accent` pasó a ser SOLO el relleno de los botones —morado en los
+   * dos temas, con el texto encima— y `--accent-text` se quedó con el papel
+   * que este dibujo necesita, que es el de verse CONTRA el fondo. Un trazo
+   * morado sobre el negro del tema oscuro da 2,15 de contraste: medido, eso no
+   * es poco, es invisible.
    */
   caso('la marca usa el token que cambia con el tema', true,
-    /\.logo-mark \{[\s\S]{0,1400}color: var\(--accent\);/.test(css))
+    /\.logo-mark \{[\s\S]{0,2600}color: var\(--accent-text\);/.test(css))
   caso('y ese token de verdad cambia en tema oscuro', true,
-    /prefers-color-scheme: dark[\s\S]{0,900}--accent: var\(--oro-300\)/.test(css))
+    /prefers-color-scheme: dark[\s\S]{0,1200}--accent-text: var\(--oro-300\)/.test(css))
+  /*
+   * Y QUE EL OTRO NO SIRVA PARA ESTO. Si alguien volviera a poner `--accent`
+   * en el dibujo «para que sea el color de la casa», en oscuro desaparecería
+   * otra vez. Esto lo dice en el momento, no tres meses después.
+   */
+  caso('el relleno NO vale para el trazo: es morado en los dos temas', true,
+    /prefers-color-scheme: dark[\s\S]{0,1200}--accent: var\(--morado-500\)/.test(css))
 
   /*
    * --- EL LACRE DEL PORTAL, QUE ES DONDE SE VIO ---

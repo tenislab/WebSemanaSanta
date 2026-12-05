@@ -60,10 +60,11 @@ import type { ErrorTraducido } from '../lib/errorDeBaseDeDatos'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { copiaSemanalSiTocaba } from '../lib/copiaAutomatica'
 import { hidratarPlantillas } from '../lib/hidratar'
-import { NavLink, Outlet, Navigate, Link, useLocation, useNavigate } from 'react-router-dom'
+import { Outlet, Navigate, Link, useLocation, useNavigate } from 'react-router-dom'
+import BarraInferior from './BarraInferior'
 import BarraDeshacer from './BarraDeshacer'
 import { papelesDeLaCuenta, type PapelesDeLaCuenta } from '../lib/multiHermandad'
-import Logo, { LogoMark } from './Logo'
+import Logo from './Logo'
 import AltaHermandad from './AltaHermandad'
 import { altaPendiente } from '../lib/altaHermandad'
 import { useHermandadSettingsConEstado } from '../lib/hermandadSettings'
@@ -437,7 +438,14 @@ export default function AppShell() {
     yaSeDecidio.current = true
     if (altaPendiente(ajustesHermandad)) setMostrarAlta(true)
   }, [ajustesResueltos, ajustesHermandad])
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  /*
+   * QUÉ GRUPO DE LA BARRA ESTÁ DESPLEGADO, o null. El estado vive AQUÍ y no
+   * dentro de `BarraInferior` por una razón concreta: hay que poder cerrarlo
+   * desde fuera. Se cierra al cambiar de ruta (abajo), y si viviera dentro de
+   * la barra, volver atrás con el navegador dejaba la hoja abierta encima de
+   * una pantalla que ya no era la suya.
+   */
+  const [grupoAbierto, setGrupoAbierto] = useState<string | null>(null)
   const { suscripcion, activar, error: errorSuscripcion } = useSuscripcion()
 
   const hermandad = (user?.user_metadata?.hermandad as string | undefined) ?? 'Tu hermandad'
@@ -499,6 +507,10 @@ export default function AppShell() {
     [navFiltrado],
   )
 
+  // Al navegar, la hoja desplegada se cierra. También al volver atrás con el
+  // navegador, que es el caso que se olvida.
+  useEffect(() => { setGrupoAbierto(null) }, [location.pathname])
+
   const moduloActual = moduloIdDeRuta(location.pathname)
 
   useEffect(() => {
@@ -559,111 +571,30 @@ export default function AppShell() {
       {/* Con teclado había que pasar por los quince enlaces del menú en cada
           página antes de llegar al contenido. */}
       <a className="saltar-al-contenido" href="#contenido">Saltar al contenido</a>
-      <aside className={`app-side${drawerOpen ? ' app-side--open' : ''}`}>
-        <div className="app-side__brand">
-          {/* La barra lateral es granate oscura: la G va en marfil o se pierde. */}
-          <LogoMark size={30} claro />
-          <span>
-            <b>{hermandad}</b>
-            <small>Panel de gestión</small>
-          </span>
-        </div>
-
-        <nav className="app-nav">
-          {navFiltrado.map((group, gi) => (
-            <div className="app-nav__group" key={group.label ?? gi}>
-              {group.label && <p className="app-nav__label">{group.label}</p>}
-              {group.items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === '/app'}
-                  className={({ isActive }) => `app-nav__link${isActive ? ' is-active' : ''}`}
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  <span className="app-nav__ic">{item.icon}</span>
-                  {item.label}
-                  {/*
-                    LA LUZ DEL BUZÓN. Sin esto, la pantalla de Notificaciones lo
-                    enseña todo… y solo si a alguien se le ocurre entrar. Una
-                    baja pedida el martes seguía esperando el jueves.
-
-                    `aria-label` aparte del número porque un «3» suelto no dice
-                    nada a quien navega con lector de pantalla.
-                  */}
-                  {item.to === '/app/notificaciones' && avisosEsperando > 0 && (
-                    <span
-                      className="app-nav__cuantos"
-                      aria-label={`${avisosEsperando} ${avisosEsperando === 1 ? 'cosa espera' : 'cosas esperan'} respuesta`}
-                    >
-                      {avisosEsperando > 99 ? '99+' : avisosEsperando}
-                    </span>
-                  )}
-                </NavLink>
-              ))}
-            </div>
-          ))}
-        </nav>
-
-        {/*
-          CON QUÉ CUENTA SE ESTÁ DENTRO, escrito y siempre.
-
-          Aquí ponía el nombre y el cargo, y con eso no se puede saber en qué
-          cuenta estás. El nombre sale de `user_metadata.nombre`, así que dos
-          cuentas distintas de la misma persona —la del titular y la del
-          tesorero, o la de pruebas y la de verdad— se ven EXACTAMENTE IGUAL:
-          «Jaime Rivas · Titular de la hermandad» las dos.
-
-          Y la sesión se queda guardada en el navegador, que es lo normal y lo
-          que todo el mundo espera. Así que al abrir la aplicación te devuelve a
-          la última cuenta con la que entraste, sea cual sea — y sin el correo
-          delante, eso se lee como que la aplicación ha hecho algo raro.
-
-          El correo es lo único que distingue una cuenta de otra, así que va
-          escrito. No es un dato de más: es la respuesta a «¿quién soy aquí?».
-        */}
-        <div className="app-side__foot">
-          <span className="app-avatar">{initialsOf(nombre)}</span>
-          <span className="app-side__who">
-            <b>{nombre}</b>
-            <small>{cargoEnCristiano(cargo, user?.email)}</small>
-            {/* Solo si no lo está diciendo ya la línea de arriba: a quien no se
-                le reconoce el cargo, `cargoEnCristiano` ya devuelve el correo. */}
-            {user?.email && cargoEnCristiano(cargo, user.email) !== user.email && (
-              <small className="app-side__correo" title={user.email}>{user.email}</small>
-            )}
-          </span>
-        </div>
-      </aside>
 
       <PaletaComandos destinos={destinosPaleta} onCerrarSesion={handleSignOut} />
 
-      {drawerOpen && <button className="app-scrim" aria-label="Cerrar menú" onClick={() => setDrawerOpen(false)} />}
-
       <div className="app-main">
         <header className="app-topbar">
-          <button
-            className="app-menu-btn"
-            aria-label="Abrir menú"
-            onClick={() => setDrawerOpen(true)}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-          </button>
           {/*
-            LA MARCA, SOLO CUANDO NO ESTÁ LA BARRA LATERAL.
+            LA MARCA Y DE QUÉ HERMANDAD ES ESTO, ARRIBA A LA IZQUIERDA.
 
-            En escritorio salía SIEMPRE, y quedaba huérfana: un nazareno de 26
-            píxeles solo en una barra blanca ancha, con la marca de verdad ya
-            puesta justo encima en la barra lateral. Dos veces la misma cosa, y
-            la de aquí a un tamaño en el que el dibujo se convierte en un
-            garabato.
+            Antes esto se escondía en escritorio, y con razón: la barra lateral
+            ya llevaba la marca y el nombre de la hermandad en su cabecera, así
+            que repetirlo dejaba un nazareno de 26 píxeles huérfano al lado.
 
-            Se oculta con la misma regla que el botón del menú de al lado: los
-            dos existen para cuando la barra lateral está escondida, y hasta
-            ahora solo uno de los dos lo sabía.
+            Al irse la navegación abajo, la barra lateral desapareció — y con
+            ella el nombre de la hermandad, que no estaba en ningún otro sitio.
+            Se quedó la esquina vacía y la aplicación sin decir en qué casa
+            estabas, que para quien lleva dos hermandades es justo el dato que
+            hace falta antes de tocar nada.
           */}
           <span className="app-topbar__marca">
-            <Logo size={30} withText={false} />
+            <Logo size={28} withText={false} />
+            <span className="app-topbar__casa">
+              <b>{hermandad}</b>
+              <small>Panel de gestión</small>
+            </span>
           </span>
           {/* Ir a cualquier módulo sin buscar el menú: el atajo se enseña aquí
               porque si no, nadie descubre que existe. */}
@@ -879,6 +810,30 @@ export default function AppShell() {
           }}
         />
       </div>
+
+      {/* La navegación. Recibe las secciones YA filtradas por permisos: ver
+          la cabecera de `BarraInferior`. */}
+      <BarraInferior
+        secciones={navFiltrado.flatMap((g) => g.items)}
+        rutaActual={location.pathname}
+        abierto={grupoAbierto}
+        onAbrir={setGrupoAbierto}
+        avisos={avisosEsperando}
+        pie={(
+        <div className="barra-hoja__quien">
+            <span className="barra-hoja__avatar">{initialsOf(nombre)}</span>
+            <span className="barra-hoja__quien-txt">
+              <b>{nombre}</b>
+              <small>{cargoEnCristiano(cargo, user?.email)}</small>
+              {/* Solo si no lo está diciendo ya la línea de arriba: a quien no se
+                  le reconoce el cargo, `cargoEnCristiano` ya devuelve el correo. */}
+              {user?.email && cargoEnCristiano(cargo, user.email) !== user.email && (
+                <small className="barra-hoja__correo" title={user.email}>{user.email}</small>
+              )}
+            </span>
+          </div>
+        )}
+      />
     </div>
   )
 }

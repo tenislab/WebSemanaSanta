@@ -379,7 +379,27 @@ async function elEscudoSeVeSobreSuCaja({ cargar, caso }) {
   caso('se encuentran los dos temas en el CSS', true, Boolean(claro && oscuro))
   // Y se resuelven de verdad: si `valor` devolviera nulo, todo lo de abajo
   // compararía vacío contra vacío y pasaría sin comprobar nada.
+  /*
+   * EL TOKEN QUE SE MIRA AQUÍ ES `--accent-text`, Y ANTES ERA `--accent`.
+   *
+   * No es un cambio de criterio: el acento se partió en dos. `--accent` pasó a
+   * ser solo el RELLENO de los botones (morado en los dos temas, con el texto
+   * encima) y `--accent-text` se quedó con el papel de verse CONTRA el fondo,
+   * que es el que necesita el trazo del escudo.
+   *
+   * Y los dos valores esperados son los MISMOS de siempre —granate en claro,
+   * oro en oscuro—, que es justo lo que demuestra que la partición no cambió
+   * el significado de nada: solo le puso nombre propio.
+   */
   caso('los colores se resuelven', ['#6a1a23', '#d6bc8a'],
+    [valor('--accent-text', claro), valor('--accent-text', oscuro)])
+  /*
+   * Y EL OTRO, EL DEL RELLENO: morado en los dos temas. Se comprueba aquí
+   * porque es lo que impide volver atrás sin enterarse — si alguien le
+   * devolviera el oro al tema oscuro, la aplicación entera volvería a quedarse
+   * arenosa y ninguna otra prueba lo diría.
+   */
+  caso('el relleno es morado en los dos temas', ['#6a1a23', '#8c2a36'],
     [valor('--accent', claro), valor('--accent', oscuro)])
 
   const arregloPuesto = /\.recibo-doc__logo\s+\.logo-mark\s*\{[^}]*color:\s*inherit/.test(css)
@@ -387,7 +407,7 @@ async function elEscudoSeVeSobreSuCaja({ cargar, caso }) {
   for (const [nombre, bloque] of [['claro', claro], ['oscuro', oscuro]]) {
     // El fondo de la caja sale del bloque claro: no lo redefine ningún tema.
     const fondo = valor('--morado-700', claro)
-    const sinArreglo = valor('--accent', bloque)
+    const sinArreglo = valor('--accent-text', bloque)
     const contraste = m.contraste(sinArreglo, fondo)
     /*
      * Si sin el arreglo el trazo se distinguiría del fondo, no hay nada que

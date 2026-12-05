@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 const port = 9500 + Math.floor(Math.random() * 90)
-const chrome = spawn('/opt/pw-browsers/chromium-1194/chrome-linux/chrome', [
+const chrome = spawn('/opt/pw-browsers/chromium', [
   '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-background-networking',
   '--disable-component-update', `--remote-debugging-port=${port}`, 'about:blank',
 ], { stdio: 'ignore' })

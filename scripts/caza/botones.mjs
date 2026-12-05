@@ -15,7 +15,7 @@ import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 const espera=(ms)=>new Promise(r=>setTimeout(r,ms))
 const port=10300+Math.floor(Math.random()*90)
-const chrome=spawn('/opt/pw-browsers/chromium-1194/chrome-linux/chrome',['--headless=new','--disable-gpu','--no-sandbox','--disable-background-networking','--disable-component-update',`--remote-debugging-port=${port}`,'about:blank'],{stdio:'ignore'})
+const chrome=spawn('/opt/pw-browsers/chromium',['--headless=new','--disable-gpu','--no-sandbox','--disable-background-networking','--disable-component-update',`--remote-debugging-port=${port}`,'about:blank'],{stdio:'ignore'})
 let wsUrl
 for(let i=0;i<60&&!wsUrl;i++){await espera(200);try{wsUrl=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t=>t.type==='page')?.webSocketDebuggerUrl}catch{}}
 const ws=new WebSocket(wsUrl);await new Promise(r=>(ws.onopen=r))

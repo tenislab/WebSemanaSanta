@@ -26,6 +26,28 @@
   --accent: var(--morado-700);
   --accent-hover: #82212b;
   --accent-ink: var(--marfil-100);
+  /*
+   * DOS TOKENS PARA EL ACENTO, Y LA REGLA ES DE FÍSICA, NO DE GUSTO.
+   *
+   *   · `--accent`      → RELLENOS. El fondo de un botón, de un chip activo.
+   *                       El contraste lo pone `--accent-ink` encima.
+   *   · `--accent-text` → TEXTO Y BORDES, lo que se tiene que ver CONTRA EL
+   *                       FONDO DE LA PÁGINA.
+   *
+   * En tema claro los dos son el mismo morado y esto parece una tontería. En
+   * tema oscuro no: el morado contra el fondo negro da 2,15 de contraste
+   * —medido— o sea que como texto o como línea fina NO SE VE. Por eso ahí
+   * `--accent` es morado (relleno, con marfil encima: 7,21) y `--accent-text`
+   * es oro (9,83 contra el fondo).
+   *
+   * Antes había UN SOLO token y en oscuro valía oro, así que el oro hacía los
+   * dos trabajos y la pantalla entera quedaba arenosa: ni un morado a la
+   * vista en la aplicación de una hermandad.
+   *
+   * SI AÑADES UN USO: ¿va encima del color o al lado? Encima → `--accent`.
+   * Al lado → `--accent-text`.
+   */
+  --accent-text: var(--morado-700);
   --gold: var(--oro-700);
   --line: rgba(61, 15, 22, 0.13);
   --line-strong: rgba(61, 15, 22, 0.22);
@@ -82,9 +104,10 @@
     --bg-sunken: #121110;
     --text: #f3ede2;
     --text-muted: #b8afa2;
-    --accent: var(--oro-300);
-    --accent-hover: #e4d3ac;
-    --accent-ink: #1e1d1c;
+    --accent: var(--morado-500);
+    --accent-hover: #a33240;
+    --accent-ink: var(--marfil-100);
+    --accent-text: var(--oro-300);
     --gold: var(--oro-300);
     --line: rgba(214, 188, 138, 0.16);
     --line-strong: rgba(214, 188, 138, 0.28);
@@ -112,9 +135,10 @@
   --bg-sunken: #121110;
   --text: #f3ede2;
   --text-muted: #b8afa2;
-  --accent: var(--oro-300);
-  --accent-hover: #e4d3ac;
-  --accent-ink: #1e1d1c;
+  --accent: var(--morado-500);
+  --accent-hover: #a33240;
+  --accent-ink: var(--marfil-100);
+  --accent-text: var(--oro-300);
   --gold: var(--oro-300);
   --line: rgba(214, 188, 138, 0.16);
   --line-strong: rgba(214, 188, 138, 0.28);
@@ -153,6 +177,28 @@
   --accent: var(--morado-700);
   --accent-hover: #82212b;
   --accent-ink: var(--marfil-100);
+  /*
+   * DOS TOKENS PARA EL ACENTO, Y LA REGLA ES DE FÍSICA, NO DE GUSTO.
+   *
+   *   · `--accent`      → RELLENOS. El fondo de un botón, de un chip activo.
+   *                       El contraste lo pone `--accent-ink` encima.
+   *   · `--accent-text` → TEXTO Y BORDES, lo que se tiene que ver CONTRA EL
+   *                       FONDO DE LA PÁGINA.
+   *
+   * En tema claro los dos son el mismo morado y esto parece una tontería. En
+   * tema oscuro no: el morado contra el fondo negro da 2,15 de contraste
+   * —medido— o sea que como texto o como línea fina NO SE VE. Por eso ahí
+   * `--accent` es morado (relleno, con marfil encima: 7,21) y `--accent-text`
+   * es oro (9,83 contra el fondo).
+   *
+   * Antes había UN SOLO token y en oscuro valía oro, así que el oro hacía los
+   * dos trabajos y la pantalla entera quedaba arenosa: ni un morado a la
+   * vista en la aplicación de una hermandad.
+   *
+   * SI AÑADES UN USO: ¿va encima del color o al lado? Encima → `--accent`.
+   * Al lado → `--accent-text`.
+   */
+  --accent-text: var(--morado-700);
   --gold: var(--oro-700);
   --line: rgba(61, 15, 22, 0.13);
   --line-strong: rgba(61, 15, 22, 0.22);
@@ -403,19 +449,26 @@ h1, h2, h3,
     `currentColor`. Era el motivo de meterlo en línea en vez de dejarlo como
     imagen: una imagen no se puede repintar desde fuera.
 
-    VA CON `--accent` Y NO CON UN GRANATE FIJO, y esto es un arreglo:
+    VA CON `--accent-text` Y NO CON UN GRANATE FIJO, y esto es un arreglo:
 
       · La marca de antes era una ilustración en oro Y granate, así que se veía
         sobre cualquier fondo. Esta es de UN SOLO COLOR, y un granate fijo
         desaparece en cuanto el fondo también es oscuro.
-      · `--accent` es granate en tema claro y ORO en tema oscuro, que es
+      · `--accent-text` es granate en tema claro y ORO en tema oscuro, que es
         exactamente lo que hace falta. Sin esto, en tema oscuro la marca se
         perdía en la pantalla de suscripción y en la cabecera de cada recibo.
+
+        (Antes esto decía `--accent` a secas, y era verdad. Dejó de serlo al
+        partir el token en dos: `--accent` pasó a ser SOLO el relleno de los
+        botones —morado en los dos temas— y `--accent-text` se quedó con el
+        papel que este dibujo necesita, que es el de verse sobre el fondo.
+        Un trazo morado sobre el negro del tema oscuro da 2,15 de contraste:
+        medido, no es poco, es invisible.)
       · Y AL IMPRIMIR no manda ninguno de los dos: `@media print` pone todo el
         documento en tinta negra, la marca incluida. Es lo correcto — un logo
         en oro pálido sobre papel blanco no se ve.
   */
-  color: var(--accent);
+  color: var(--accent-text);
 }
 /* Sobre fondo oscuro cuando el token no basta: la cabecera del panel. */
 .logo-mark--claro { color: var(--marfil-100); }
@@ -1507,103 +1560,31 @@ span.logo-mark img { width: 100%; height: 100%; }
    diario: prioriza la lectura y el escaneo sobre el efecto visual).
    ========================================================================= */
 .app-shell {
-  min-height: 100vh; display: grid; grid-template-columns: 260px 1fr;
+  /*
+   * UNA SOLA COLUMNA. Antes eran dos: 260 píxeles de barra lateral y el resto
+   * para el contenido. La navegación se fue abajo (ver `BarraInferior.tsx`) y
+   * esos 260 píxeles vuelven al contenido, que en un portátil de 1280 es un
+   * 20 % más de ancho para la tabla del censo.
+   */
+  min-height: 100vh; display: grid; grid-template-columns: 1fr;
   background:
     radial-gradient(60% 50% at 10% -8%, var(--glass-bloom-1), transparent 60%),
     radial-gradient(55% 45% at 100% 22%, var(--glass-bloom-2), transparent 55%),
     var(--bg-sunken);
 }
 
-.app-side {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015) 55%), rgba(61, 15, 22, 0.95);
-  color: var(--marfil-100);
-  display: flex; flex-direction: column;
-  padding: 1.2rem 0.9rem;
-  position: sticky; top: 0; height: 100vh; overflow-y: auto;
-  border-right: 1px solid rgba(214, 188, 138, 0.14);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-}
-.app-side__brand {
-  display: flex; align-items: center; gap: 0.65rem;
-  padding: 0.5rem 0.55rem 1.2rem;
-  border-bottom: 1px solid rgba(214, 188, 138, 0.18);
-  margin-bottom: 0.9rem;
-}
-.app-side__brand b { display: block; font-size: 0.86rem; font-weight: 600; font-family: var(--sans-fallback, inherit); }
-.app-side__brand small { font-size: 0.72rem; color: var(--oro-300); opacity: 0.85; }
-
-.app-nav { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; }
-.app-nav__group + .app-nav__group { margin-top: 0.4rem; }
-.app-nav__label {
-  font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.09em;
-  color: rgba(243, 237, 226, 0.4);
-  padding: 0.9rem 0.6rem 0.3rem; margin: 0;
-}
-.app-nav__link {
-  display: flex; align-items: center; gap: 0.65rem;
-  padding: 0.55rem 0.6rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  color: rgba(243, 237, 226, 0.72);
-  text-decoration: none;
-}
-.app-nav__ic { width: 18px; height: 18px; flex: none; display: inline-flex; }
-.app-nav__ic svg { width: 100%; height: 100%; }
-.app-nav__link:hover { background: rgba(243, 237, 226, 0.06); color: var(--marfil-100); }
-.app-nav__link.is-active { background: rgba(214, 188, 138, 0.14); color: var(--oro-300); font-weight: 600; }
-
 /*
-  EL NUMERITO DE NOTIFICACIONES.
+  AQUÍ ESTABA LA BARRA LATERAL.
 
-  `margin-left: auto` lo empuja al borde derecho del enlace, que es donde se
-  busca sin pensar: los tres o cuatro numeritos de cualquier aplicación están
-  ahí y el ojo ya va solo.
+  Ciento y pico líneas: el fondo granate, los diecisiete enlaces, sus epígrafes,
+  el velo del cajón en móvil y el botón de hamburguesa que lo abría. Todo eso se
+  fue cuando la navegación bajó a `.barra` — ver `src/components/BarraInferior.tsx`.
 
-  VA EN ORO Y NO EN ROJO. El menú entero es morado y marfil, y un rojo de aviso
-  ahí dentro no dice «tienes cosas»: dice «algo se ha roto». El oro es el color
-  con el que esta aplicación señala lo importante desde el principio, y sobre el
-  morado destaca igual.
-
-  `tabular-nums` para que el 1 ocupe lo mismo que el 8 y el numerito no cambie
-  de ancho al pasar de 9 a 10, dando un salto en el menú.
+  Lo único que sobrevivió es el pie de «¿con qué cuenta estoy dentro?», que se
+  mudó dentro de la hoja de «Más» y se llama ahora `.barra-hoja__quien`: el dato
+  no se podía perder y el nombre viejo mentía sobre dónde vive.
 */
-.app-nav__cuantos {
-  margin-left: auto;
-  min-width: 1.35rem;
-  padding: 0.05rem 0.35rem;
-  border-radius: 999px;
-  background: var(--oro-500);
-  color: var(--morado-900);
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1.5;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-/* Sobre el enlace activo el fondo ya es dorado claro: el numerito se invierte
-   para no desaparecer dentro de él. */
-.app-nav__link.is-active .app-nav__cuantos { background: var(--oro-300); }
 
-.app-side__foot {
-  border-top: 1px solid rgba(214, 188, 138, 0.18);
-  padding-top: 0.9rem; margin-top: 0.9rem;
-  display: flex; align-items: center; gap: 0.6rem;
-}
-.app-avatar {
-  width: 30px; height: 30px; border-radius: 50%; flex: none;
-  background: var(--oro-500); color: var(--morado-900);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 0.72rem; font-weight: 700;
-}
-.app-side__who { font-size: 0.78rem; color: rgba(243, 237, 226, 0.65); min-width: 0; }
-.app-side__who b { display: block; color: var(--marfil-100); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-side__who small { display: block; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* El correo, más apagado que el cargo: es el dato que se consulta cuando hay
-   duda, no el que se lee todo el rato. */
-.app-side__who .app-side__correo { opacity: 0.55; font-size: 0.72rem; }
-
-.app-scrim { position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, 0.45); border: none; display: none; }
 
 .app-main { display: flex; flex-direction: column; min-width: 0; }
 .app-topbar {
@@ -1635,12 +1616,6 @@ span.logo-mark img { width: 100%; height: 100%; }
   .app-topbar__right .app-topbar__texto { display: none; }
   .app-topbar__right .btn svg { width: 20px; height: 20px; }
 }
-.app-menu-btn {
-  display: none; width: 34px; height: 34px; border-radius: 8px;
-  border: 1px solid var(--line); background: transparent; color: var(--text);
-  align-items: center; justify-content: center; cursor: pointer;
-}
-.app-menu-btn svg { width: 18px; height: 18px; }
 /*
    LA MARCA DE LA BARRA DE ARRIBA VA CON EL BOTÓN DEL MENÚ.
 
@@ -1651,7 +1626,20 @@ span.logo-mark img { width: 100%; height: 100%; }
    Van juntas y en el mismo sitio del fichero a propósito: separarlas es cómo se
    quedó una sin la regla de la otra.
 */
-.app-topbar__marca { display: none; }
+/*
+  SE VE SIEMPRE desde que la navegación se fue abajo: es el único sitio donde
+  pone de qué hermandad es este panel. Antes se escondía en escritorio porque
+  lo decía la barra lateral, que ya no existe.
+*/
+.app-topbar__marca { display: inline-flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.app-topbar__casa { min-width: 0; line-height: 1.2; }
+.app-topbar__casa b {
+  display: block; font-size: 0.86rem; font-weight: 600; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.app-topbar__casa small { display: block; font-size: 0.71rem; color: var(--text-muted); }
+/* En móvil, solo el dibujo: el nombre se come la fila del buscador. */
+@media (max-width: 560px) { .app-topbar__casa { display: none; } }
 
 .app-content { flex: 1; padding: 1.8rem 2rem 3rem; }
 
@@ -1791,14 +1779,28 @@ span.logo-mark img { width: 100%; height: 100%; }
   .guia__paso .btn { margin-left: 2.1rem; }
 }
 
-.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.4rem; }
+/*
+  LAS CIFRAS DE CABECERA, SIN CAJA.
+  ---------------------------------------------------------------------------
+  Eran cuatro recuadros con borde, fondo propio, sombra y desenfoque, uno al
+  lado del otro. Cuatro cajas para cuatro números: la pantalla empezaba con una
+  franja de marcos antes de llegar a lo que se viene a hacer, y lo mismo pasaba
+  en las VEINTITRÉS pantallas que usan esta pieza.
+
+  Ahora el número se sostiene solo y lo único que separa una cifra de la de al
+  lado es una línea de un píxel. Se lee igual de bien —lo que ordena no era el
+  marco, era el tamaño de la cifra y el rótulo en versalitas— y la pantalla
+  empieza una franja antes.
+
+  La línea va con `border-left` en cada baldosa menos la primera, y no con un
+  separador aparte, para que al bajar a móvil (una columna) desaparezca sola.
+*/
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-bottom: 1.6rem; }
 .stat-tile {
-  background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius);
-  padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.3rem;
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  padding: 0.2rem 1.4rem; display: flex; flex-direction: column; gap: 0.25rem;
+  border-left: 1px solid var(--line);
 }
+.stat-grid > .stat-tile:first-child { border-left: 0; padding-left: 0; }
 .stat-tile__label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .stat-tile__value { font-size: 1.7rem; font-variant-numeric: tabular-nums; font-family: 'Iowan Old Style', Palatino, Georgia, serif; }
 .stat-tile__trend { font-size: 0.78rem; font-weight: 600; }
@@ -1914,12 +1916,17 @@ span.logo-mark img { width: 100%; height: 100%; }
 .filters__vista { margin-left: auto; }
 /* Celdas que no deben partir en dos líneas (fechas, "39 años · 1988"…) */
 .table-card td.td-nowrap { white-space: nowrap; }
+/* Sin caja, la primera columna se alinea con el título de la pantalla. */
+.table-card thead th:first-child, .table-card tbody td:first-child { padding-left: 0; }
+.table-card thead th:last-child, .table-card tbody td:last-child { padding-right: 0; }
 .chip {
-  border: 1px solid var(--line-strong); background: var(--bg-raised); color: var(--text-muted);
+  /* Línea suave y sin fondo propio: son seis seguidos y con el borde fuerte
+     la fila de filtros pesaba más que la tabla que filtra. */
+  border: 1px solid var(--line); background: transparent; color: var(--text-muted);
   padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.8rem; cursor: pointer;
 }
 .chip:hover { border-color: var(--gold); color: var(--text); }
-.chip--active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip--active { background: var(--accent); border-color: var(--accent-text); color: var(--accent-ink); }
 /*
  * Y EL ACTIVO NO CAMBIA DE COLOR AL PASAR POR ENCIMA.
  *
@@ -1931,18 +1938,37 @@ span.logo-mark img { width: 100%; height: 100%; }
  * Pasaba en todos los conmutadores del panel —Cuotas, Campañas, la Tienda— y no
  * se veía en las capturas porque el ratón no sale en ellas.
  */
-.chip--active:hover { color: var(--accent-ink); border-color: var(--accent); }
+.chip--active:hover { color: var(--accent-ink); border-color: var(--accent-text); }
 
-.table-card { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; box-shadow: var(--glass-shadow); }
+/*
+  LA TABLA, SIN EL MARCO.
+  ---------------------------------------------------------------------------
+  Era una caja con fondo propio, borde, esquinas redondeadas y sombra, metida
+  dentro de la página — y la página ya es una caja. Dos marcos concéntricos
+  alrededor de unas filas que ya venían separadas por su propia línea.
+
+  Se queda lo que de verdad ordena una tabla: la línea bajo la cabecera y la
+  línea entre filas. Lo que se va es el contorno. Son 24 pantallas con tabla.
+
+  `overflow-x` se queda: una tabla ancha tiene que poder arrastrarse SOLA, sin
+  arrastrar la página entera de lado.
+*/
+.table-card { overflow-x: auto; }
 .table-card table { width: 100%; border-collapse: collapse; min-width: 720px; }
 .table-card thead th {
   text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--text-muted); font-weight: 600; padding: 0.85rem 1.1rem;
-  border-bottom: 1px solid var(--line); white-space: nowrap;
+  color: var(--text-muted); font-weight: 600; padding: 0.85rem 1.1rem 0.7rem;
+  /* Sin marco alrededor, esta es la línea que dice dónde empieza la tabla. */
+  border-bottom: 1px solid var(--line-strong); white-space: nowrap;
 }
 .table-card tbody td { padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--line); font-size: 0.86rem; vertical-align: middle; }
 .table-card tbody tr:last-child td { border-bottom: none; }
-.table-card tbody tr:hover td { background: var(--bg-sunken); }
+/*
+  Al quitar el fondo de la caja, `--bg-sunken` dejó de servir para marcar la
+  fila: era el mismo color que la página, o sea que pasar por encima no hacía
+  nada. `--surface-2` sí contrasta con el fondo en los dos temas.
+*/
+.table-card tbody tr:hover td { background: var(--surface-2); }
 .table-card .num { font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .table-empty { text-align: center; color: var(--text-muted); padding: 2rem 1rem !important; }
 
@@ -2020,7 +2046,7 @@ span.logo-mark img { width: 100%; height: 100%; }
 .form-hint--aviso {
   margin-top: 0.7rem;
   padding: 0.55rem 0.75rem;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--accent-text);
   background: var(--surface-2);
   border-radius: 0 6px 6px 0;
 }
@@ -2046,7 +2072,7 @@ span.logo-mark img { width: 100%; height: 100%; }
 .form-hint--warn { color: var(--warn-fg); }
 
 .checkbox-row { display: flex; align-items: center; gap: 0.55rem; font-size: 0.86rem; font-weight: 600; color: var(--text); cursor: pointer; }
-.checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+.checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent-text); }
 .checkbox-row input:disabled { cursor: not-allowed; }
 
 /* columna "Cobro" de la tabla de cuotas: fecha + etiqueta domiciliada/manual */
@@ -2370,7 +2396,7 @@ span.logo-mark img { width: 100%; height: 100%; }
   y este recuadro es morado con el trazo en oro — por eso la caja pone
   `color: var(--oro-300)` ahí arriba.
 
-  Pero `.logo-mark` se pinta con `var(--accent)`, que en tema CLARO es
+  Pero `.logo-mark` se pinta con `var(--accent-text)`, que en tema CLARO es
   `var(--morado-700)`… o sea el mismísimo color del fondo de esta caja. Mismo
   hexadecimal: el trazo no es que se viera poco, es que no se veía en absoluto,
   y en su sitio salía un cuadrado morado macizo.
@@ -2380,7 +2406,7 @@ span.logo-mark img { width: 100%; height: 100%; }
   informe—, que son justo los que la hermandad sella y entrega, y donde un
   borrón donde va el escudo parece un fallo de la imprenta.
 
-  Y no se veía en tema oscuro, donde `--accent` sí es oro. Igual que el zigzag
+  Y no se veía en tema oscuro, donde `--accent-text` sí es oro. Igual que el zigzag
   de los desplegables: mal en un contexto de dos, y quien mira mira uno.
 
   `inherit` y no el token directo: así esta caja decide el color de su
@@ -2609,7 +2635,7 @@ span.logo-mark img { width: 100%; height: 100%; }
 .memoria-doc__nota {
   margin: 0 0 0.7rem;
   padding: 0.5rem 0.7rem;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--accent-text);
   background: var(--surface-2);
   font-size: 0.76rem;
   line-height: 1.45;
@@ -3295,7 +3321,7 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
 .cms-rail__item--on:hover {
   position: relative;
   background: color-mix(in srgb, var(--accent) 14%, var(--bg-raised));
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 650;
 }
 .cms-rail__item--on::before {
@@ -3383,7 +3409,7 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
 .cms-preview__icono { display: block; width: 16px; height: 16px; }
 .cms-preview__icono svg { width: 100%; height: 100%; display: block; }
 .cms-preview__dispositivo:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.cms-preview__dispositivo--on { background: var(--bg-raised); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
+.cms-preview__dispositivo--on { background: var(--bg-raised); color: var(--accent-text); box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
 .cms-preview__pie { margin-top: 0.45rem; font-size: 0.74rem; color: var(--text-muted); text-align: center; font-variant-numeric: tabular-nums; }
 
 /* Solo para lectores de pantalla */
@@ -3399,8 +3425,8 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
   padding: 0.6rem; border: 1px solid var(--border); border-radius: 10px;
   background: var(--bg-raised); cursor: pointer; text-align: left; font-size: 0.82rem;
 }
-.paleta-card:hover { border-color: var(--accent); }
-.paleta-card--sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.paleta-card:hover { border-color: var(--accent-text); }
+.paleta-card--sel { border-color: var(--accent-text); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-text) 30%, transparent); }
 .paleta-card__muestra { display: flex; width: 100%; height: 30px; border-radius: 7px; overflow: hidden; }
 .paleta-card__muestra > span { flex: 1; }
 .paleta-card__muestra > span:last-child { flex: 0 0 34%; }
@@ -3412,8 +3438,8 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
   padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 10px;
   background: var(--bg-raised); cursor: pointer; text-align: left;
 }
-.pareja-card:hover { border-color: var(--accent); }
-.pareja-card--sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.pareja-card:hover { border-color: var(--accent-text); }
+.pareja-card--sel { border-color: var(--accent-text); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-text) 30%, transparent); }
 .pareja-card__muestra { display: flex; flex-direction: column; gap: 0.1rem; margin-bottom: 0.3rem; }
 .pareja-card__muestra > span { font-size: 1.15rem; line-height: 1.15; color: var(--text); }
 .pareja-card__muestra > small { font-size: 0.82rem; color: var(--text-muted); }
@@ -3434,7 +3460,7 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
 /* La que se acaba de mover, marcada un momento. En una lista de quince filas
    iguales, un intercambio no se distingue de que no haya pasado nada. */
 .seccion-item--movida {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 /* Quien haya pedido menos movimiento no ve el destello, pero sí el borde: la
@@ -5409,11 +5435,18 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
  * pasar por encima, igual que `.quick-action`. Tres botones grandes ahí arriba
  * competirían con el de cobrar, que es el que tiene que ganar siempre.
  */
+/*
+  La baldosa PULSABLE. Antes se delataba cambiando el color de su borde al pasar
+  por encima; sin borde no hay nada que cambiar, así que ahora se enciende el
+  fondo. Hace falta `border-radius` aquí —y no en `.stat-tile`— porque el fondo
+  encendido en una esquina viva parece un error de pintado.
+*/
 .stat-tile--accion {
   text-align: left; font: inherit; color: inherit; cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease;
 }
-.stat-tile--accion:hover { border-color: var(--gold); transform: translateY(-1px); }
+.stat-tile--accion:hover { background: var(--surface-2); }
 .stat-tile--accion:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .stat-tile--accion { transition: none; }
@@ -5444,8 +5477,14 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
  * `TiendaCaja.tsx` escribía esta clase desde el primer día y NO EXISTÍA EN
  * NINGUNA HOJA: la tarjeta del total se veía exactamente igual que la del IVA.
  */
-.stat-tile--destacada { border-color: var(--accent); }
-.stat-tile--destacada .stat-tile__value { color: var(--accent); }
+/*
+  La DESTACADA. Se distinguía por el color del borde; ahora, por una barra de
+  tres píxeles a su izquierda. Se mantiene además la cifra en color, que era lo
+  que de verdad la hacía saltar a la vista.
+*/
+.stat-tile--destacada { border-left: 3px solid var(--accent-text); }
+.stat-grid > .stat-tile--destacada:first-child { border-left: 3px solid var(--accent-text); padding-left: 1.4rem; }
+.stat-tile--destacada .stat-tile__value { color: var(--accent-text); }
 
 /* Las tres cifras de la cesta caben en tres columnas; la rejilla de cuatro
    dejaba la del total sola en una fila. */
@@ -5941,17 +5980,7 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 
   /* panel interno: sidebar pasa a menú deslizante */
   .app-shell { grid-template-columns: 1fr; }
-  .app-side {
-    position: fixed; top: 0; left: 0; z-index: 50;
-    width: 270px; transform: translateX(-100%);
-    transition: transform 0.22s ease;
-    box-shadow: 24px 0 60px -30px rgba(0, 0, 0, 0.6);
-  }
-  .app-side--open { transform: translateX(0); }
-  .app-scrim { display: block; }
-  .app-menu-btn { display: inline-flex; }
-  .app-topbar__marca { display: inline-flex; }
-  .stat-grid { grid-template-columns: 1fr 1fr; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
   .quick-actions { grid-template-columns: 1fr 1fr; }
   .dash-grid { grid-template-columns: 1fr; }
 }
@@ -5983,7 +6012,12 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
   /* Y los de tres: la regla de 1000px se los lleva a una columna con
      `!important` (ver el comentario de allí), así que aquí hay que insistir. */
   .stat-grid--3 { grid-template-columns: 1fr 1fr !important; }
-  .stat-tile { padding: 0.75rem 0.85rem; gap: 0.15rem; }
+  /* Una columna: la línea de separación pasa de izquierda a arriba. */
+  .stat-tile { padding: 0.75rem 0; gap: 0.15rem; border-left: 0; border-top: 1px solid var(--line); }
+  .stat-grid > .stat-tile:first-child { border-top: 0; padding-top: 0; }
+  .stat-tile--destacada, .stat-grid > .stat-tile--destacada:first-child {
+    border-left: 3px solid var(--accent-text); padding-left: 0.9rem;
+  }
   .stat-tile__value { font-size: 1.35rem; }
   .stat-tile__label { font-size: 0.66rem; letter-spacing: 0.04em; }
   .quick-actions { grid-template-columns: 1fr; }
@@ -6033,11 +6067,11 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 }
 .sesgos-barra__quitar { padding: 0.32rem 0.5rem !important; color: var(--text-muted) !important; border-left: 1px solid var(--border) !important; }
 .sesgos-barra__quitar:hover { color: var(--err-fg) !important; }
-.sesgos-barra .chip--on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.sesgos-barra .chip--on { border-color: var(--accent-text); color: var(--accent-text); font-weight: 600; }
 
 /* «Mis tareas»: lo que le toca a quien está usando la aplicación. Va marcado
    porque es lo primero que quiere ver al entrar. */
-.panel--mias { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.panel--mias { border-color: color-mix(in srgb, var(--accent-text) 40%, var(--border)); }
 .panel--mias .panel__head { align-items: center; gap: 0.6rem; }
 .eventos-mias { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.4rem; }
 .eventos-mias li { display: flex; flex-direction: column; gap: 0.15rem; padding-bottom: 0.55rem; border-bottom: 1px dashed var(--line); }
@@ -6154,7 +6188,7 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 /* Foco visible y consistente en TODO lo que se puede enfocar con el teclado.
    Antes cada control tenía el suyo (o ninguno) y con teclado te perdías. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -6173,7 +6207,7 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 /* Casillas, radios y barras con el color de la casa. Iban en el azul del
    navegador, que chocaba con el burdeos y el oro de toda la aplicación. */
 input[type="checkbox"], input[type="radio"], input[type="range"], progress {
-  accent-color: var(--accent);
+  accent-color: var(--accent-text);
 }
 
 /* Fechas e importes no se parten en dos líneas: partían la fila entera y la
@@ -6204,7 +6238,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress {
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 .soltar-fotos--activa {
-  border-color: var(--accent); color: var(--accent);
+  border-color: var(--accent-text); color: var(--accent-text);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
@@ -6218,7 +6252,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress {
      cabeceras ordenables salían en minúsculas y el resto en mayúsculas. */
   text-transform: inherit; letter-spacing: inherit;
 }
-.th-ordenable button:hover { color: var(--accent); }
+.th-ordenable button:hover { color: var(--accent-text); }
 .th-flecha { font-size: 0.62rem; opacity: 0.45; }
 .th-ordenable button:hover .th-flecha { opacity: 0.9; }
 
@@ -6300,10 +6334,10 @@ html:has(.sitio) { scroll-behavior: smooth; }
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.estilo-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.estilo-card:hover { border-color: var(--accent-text); transform: translateY(-2px); }
 .estilo-card--sel {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-text) 30%, transparent);
 }
 .estilo-card__pie {
   display: block;
@@ -6319,7 +6353,7 @@ html:has(.sitio) { scroll-behavior: smooth; }
 }
 .estilo-card__marca {
   margin-left: auto;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -7591,8 +7625,8 @@ html:has(.sitio) { scroll-behavior: smooth; }
 /* Botón redondo en estado «activo» (p. ej. el párrafo marcado como cita). */
 .icon-btn--on {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 /* ============ W7 · Accesibilidad e idioma ============ */
@@ -7708,7 +7742,7 @@ html:has(.sitio) { scroll-behavior: smooth; }
   border: 1px solid var(--line); border-radius: 999px; background: var(--bg-raised);
   padding: 0.3rem 0.8rem 0.3rem 0.4rem; font: inherit; font-size: 0.86rem; color: var(--text);
 }
-.vida-chip:hover { border-color: var(--gold, var(--accent)); }
+.vida-chip:hover { border-color: var(--gold, var(--accent-text)); }
 .vida-chip b { font-variant-numeric: tabular-nums; }
 
 /* Cuotas: un desplegable por ejercicio. */
@@ -7718,7 +7752,7 @@ html:has(.sitio) { scroll-behavior: smooth; }
   padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
   background: var(--bg-raised); cursor: pointer; font: inherit; color: var(--text); text-align: left;
 }
-.vida-anio__cabeza:hover { border-color: var(--gold, var(--accent)); }
+.vida-anio__cabeza:hover { border-color: var(--gold, var(--accent-text)); }
 .vida-anio__titulo { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
 .vida-anio__resumen {
   flex: 1 1 auto; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
@@ -7928,7 +7962,7 @@ html:has(.sitio) { scroll-behavior: smooth; }
 .pill-avisado {
   display: block; margin-top: 0.28rem;
   font-size: 0.68rem; font-weight: 700; line-height: 1.2;
-  color: var(--accent); letter-spacing: 0.01em;
+  color: var(--accent-text); letter-spacing: 0.01em;
 }
 .pill-avisado::before { content: '↑ '; }
 
@@ -8524,7 +8558,6 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
    dentro de un círculo son un icono, no un texto. */
 @media (max-width: 620px) {
   .pill { font-size: 0.76rem; }
-  .app-side__brand small { font-size: 0.76rem; }
   /* Lleva `!important` en su regla, así que aquí hace falta igualarlo. Es una
      línea monoespaciada y larga (DNI y contraseña): a 0,68rem se leía con lupa. */
   .demo-account__cred { font-size: 0.76rem !important; }
@@ -8570,7 +8603,7 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.portal__olvide:hover:not(:disabled) { color: var(--accent); }
+.portal__olvide:hover:not(:disabled) { color: var(--accent-text); }
 .portal__olvide:disabled { opacity: 0.6; cursor: default; }
 
 /* «Pon tu contraseña nueva», al volver del enlace del correo. */
@@ -8704,9 +8737,7 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
    ========================================================================= */
 @media (pointer: coarse) {
   /* --- la barra de arriba: lo que más se pulsa en un móvil --- */
-  .app-menu-btn { width: 44px; height: 44px; flex: none; }
-  .app-menu-btn svg { width: 22px; height: 22px; }
-  .theme-toggle { width: 44px; height: 44px; }
+      .theme-toggle { width: 44px; height: 44px; }
   .theme-toggle svg { width: 20px; height: 20px; }
   .app-buscar { min-height: 44px; min-width: 44px; justify-content: center; }
   .app-buscar svg { width: 18px; height: 18px; }
@@ -8715,7 +8746,6 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
   .app-topbar .brand-link { min-height: 44px; align-items: center; padding: 0 0.35rem; }
 
   /* --- el menú lateral: catorce enlaces seguidos, uno debajo de otro --- */
-  .app-nav__link { min-height: 44px; padding-block: 0.62rem; }
 
   /* --- botones --- */
   .icon-btn { width: 44px; height: 44px; }
@@ -9041,3 +9071,160 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
 /* Lo que la regla le hace al resultado, en su propia fila. Va en tinta normal
    y no en la floja de `small`: es la línea que contesta la pregunta. */
 .reglas-lista__efecto { color: var(--text); }
+
+
+/* ===========================================================================
+   LA BARRA DE ABAJO
+   ===========================================================================
+
+   La navegación. El componente y el reparto de las secciones están en
+   `src/components/BarraInferior.tsx`; aquí solo va cómo se ve.
+
+   FLOTA Y NO SE PEGA AL BORDE. Pegada abajo del todo se confunde con la barra
+   del navegador y con la del sistema en un móvil; separada un dedo se lee como
+   parte de la aplicación. `env(safe-area-inset-bottom)` es para el iPhone, que
+   tiene su propia franja ahí: sin eso, el último botón queda debajo de la rayita.
+
+   Y VA ENCIMA DE TODO MENOS DE LOS CAJONES. `z-index` por debajo del de los
+   paneles laterales (`.drawer`), que si no la barra se quedaba flotando sobre
+   la ficha del hermano abierta.
+   =========================================================================== */
+.barra {
+  position: fixed; z-index: 40;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 0.15rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), 0 2px 10px -4px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  max-width: calc(100vw - 1.6rem);
+  overflow-x: auto; scrollbar-width: none;
+}
+.barra::-webkit-scrollbar { display: none; }
+
+.barra__boton {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  border: 0; border-radius: 999px;
+  background: transparent; color: var(--text-muted);
+  font: inherit; font-size: 0.82rem; font-weight: 500;
+  white-space: nowrap; cursor: pointer;
+  text-decoration: none;
+  /* 44 px es el mínimo que se acierta con el pulgar sin mirar. */
+  min-height: 44px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.barra__boton:hover { background: var(--surface-2); color: var(--text); }
+.barra__boton.is-active {
+  background: var(--accent); color: var(--accent-ink); font-weight: 600;
+}
+/* Desplegado, que no es lo mismo que «estás aquí»: ver `BarraInferior.tsx`. */
+.barra__boton.is-abierto { background: var(--surface-2); color: var(--text); }
+.barra__boton.is-active.is-abierto { background: var(--accent); color: var(--accent-ink); }
+.barra__ic { position: relative; width: 19px; height: 19px; flex: none; display: inline-flex; }
+.barra__ic svg { width: 100%; height: 100%; }
+
+/*
+  EL TEXTO SE CAE ANTES QUE EL BOTÓN.
+
+  Con seis botones y pantalla estrecha algo tiene que ceder. Lo que se quita es
+  la palabra, no el botón: un icono sin nombre todavía se puede pulsar, y un
+  botón que no está no se puede. La pestaña ENCENDIDA conserva su palabra, que
+  es la que dice dónde estás.
+*/
+@media (max-width: 640px) {
+  .barra__boton { padding: 0.5rem 0.72rem; }
+  .barra__texto { display: none; }
+  .barra__boton.is-active .barra__texto { display: inline; }
+}
+
+/* El punto del buzón, cuando lo que espera está dentro de un grupo plegado. */
+.barra__punto {
+  position: absolute; top: -2px; right: -3px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-text);
+  box-shadow: 0 0 0 2px var(--glass-surface-strong);
+}
+.barra__cuantos {
+  margin-left: auto;
+  min-width: 20px; height: 20px; padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 0.7rem; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* --- La hoja que se despliega al pulsar un grupo --- */
+.barra-velo {
+  position: fixed; inset: 0; z-index: 39;
+  border: 0; padding: 0;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
+  cursor: default;
+}
+.barra-hoja {
+  position: fixed; z-index: 41;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px));
+  width: min(560px, calc(100vw - 1.6rem));
+  padding: 1rem 1rem 0.9rem;
+  border-radius: 18px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  animation: barra-sube 0.16s ease-out;
+}
+@keyframes barra-sube { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { .barra-hoja { animation: none; } }
+
+.barra-hoja__titulo {
+  margin: 0 0 0.7rem; font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--text-muted);
+}
+.barra-hoja__rejilla {
+  display: grid; gap: 0.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+.barra-hoja__enlace {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.62rem 0.7rem; min-height: 44px;
+  border-radius: 11px;
+  color: var(--text); text-decoration: none;
+  font-size: 0.88rem;
+}
+.barra-hoja__enlace:hover { background: var(--surface-2); }
+.barra-hoja__enlace.is-active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.barra-hoja__ic { width: 18px; height: 18px; flex: none; display: inline-flex; color: var(--accent-text); }
+.barra-hoja__enlace.is-active .barra-hoja__ic { color: inherit; }
+.barra-hoja__ic svg { width: 100%; height: 100%; }
+
+/* Con qué cuenta se está dentro. Venía del pie de la barra lateral. */
+.barra-hoja__pie {
+  display: flex; align-items: center; gap: 0.6rem;
+  margin-top: 0.8rem; padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+.barra-hoja__quien { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.barra-hoja__avatar {
+  width: 32px; height: 32px; flex: none; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 0.76rem; font-weight: 700;
+}
+.barra-hoja__quien-txt { color: var(--text-muted); font-size: 0.78rem; min-width: 0; line-height: 1.3; }
+.barra-hoja__quien-txt b { display: block; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-hoja__quien-txt small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-hoja__correo { opacity: 0.7; font-size: 0.72rem; }
+
+/* Que la barra no tape el final de la página. */
+.app-content { padding-bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); }
+
+/* Al imprimir no hay barra: el papel no se navega. */
+@media print { .barra, .barra-hoja, .barra-velo { display: none !important; } }

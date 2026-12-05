@@ -137,22 +137,29 @@ export default async function ({ caso }) {
   const shell = await readFile('src/components/AppShell.tsx', 'utf8')
 
   /*
-   * 1. LA MARCA DE LA BARRA DE ARRIBA SALÍA SIEMPRE.
+   * 1. LA MARCA DE LA BARRA DE ARRIBA, Y DE QUÉ HERMANDAD ES ESTO.
    *
-   * En escritorio quedaba huérfana: un nazareno de 26 píxeles solo en una barra
-   * blanca ancha, con la marca de verdad ya puesta justo encima en la barra
-   * lateral. Dos veces la misma cosa, y la de arriba a un tamaño en el que el
-   * dibujo se lee como un garabato.
+   * Esto vigilaba lo contrario, y era correcto en su día: la marca de arriba
+   * salía SIEMPRE y en escritorio quedaba huérfana —un nazareno de 26 píxeles
+   * solo en una barra ancha— porque la marca de verdad estaba justo encima, en
+   * la cabecera de la barra lateral. Así que se escondía en escritorio.
    *
-   * Va con el botón del menú: los dos existen para cuando la barra lateral está
-   * escondida, y hasta ahora solo uno de los dos lo sabía.
+   * La barra lateral ya no existe: la navegación se fue abajo. Con ella se fue
+   * el ÚNICO sitio donde ponía de qué hermandad era este panel, y la esquina
+   * se quedó vacía. Para quien lleva dos hermandades, ese es justo el dato que
+   * hace falta antes de tocar nada.
+   *
+   * Ahora se vigila que esté y que diga la casa, que es lo que importa de los
+   * dos lados del cambio.
    */
-  caso('la marca de la barra de arriba se puede ocultar', true,
-    /app-topbar__marca/.test(shell))
-  caso('y está oculta salvo cuando no hay barra lateral', true,
+  caso('la barra de arriba lleva la marca', true, /app-topbar__marca/.test(shell))
+  caso('y dice de qué hermandad es el panel', true,
+    /app-topbar__casa[\s\S]{0,120}\{hermandad\}/.test(shell))
+  caso('y ya no se esconde en escritorio', false,
     /\.app-topbar__marca \{ display: none; \}/.test(css))
-  caso('con la misma regla que el botón del menú', true,
-    /\.app-menu-btn \{ display: inline-flex; \}\n\s*\.app-topbar__marca \{ display: inline-flex; \}/.test(css))
+  /* En móvil solo el dibujo: el nombre se come la fila del buscador. */
+  caso('en móvil se queda solo el dibujo', true,
+    /@media \(max-width: 560px\) \{ \.app-topbar__casa \{ display: none; \} \}/.test(css))
 
   /*
    * 2. LAS ETIQUETAS DE ESTADO SE PARTÍAN EN DOS LÍNEAS.

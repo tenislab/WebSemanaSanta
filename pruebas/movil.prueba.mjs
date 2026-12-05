@@ -64,17 +64,35 @@ export default async function ({ caso }) {
 
   // La referencia son 44 px, que es lo que ocupa la yema de un pulgar adulto.
   const de44 = [
-    '.app-menu-btn { width: 44px; height: 44px;',
     '.theme-toggle { width: 44px; height: 44px; }',
     '.icon-btn { width: 44px; height: 44px; }',
     '.app-buscar { min-height: 44px;',
-    '.app-nav__link { min-height: 44px;',
     '.btn-sm { min-height: 44px; }',
     'select { min-height: 44px; }',
     '.pricing-periodo__btn { min-height: 44px; }',
     '.dash-head__link { display: inline-flex; align-items: center; min-height: 44px; }',
   ]
   for (const regla of de44) caso(regla.split(' ')[0] + ' llega a 44', true, dedo.includes(regla))
+
+  /*
+   * LA NAVEGACIÓN, QUE AHORA ESTÁ ABAJO.
+   *
+   * Aquí se pedían 44 px a `.app-nav__link` (los enlaces de la barra lateral)
+   * y a `.app-menu-btn` (el botón de hamburguesa que la abría). Las dos cosas
+   * desaparecieron al irse la navegación abajo, y la regla de la barra lateral
+   * se quedó un rato en el CSS sin que nadie la usara: esta prueba seguía en
+   * verde vigilando el tamaño de pulsación de algo que ya no se pulsa.
+   *
+   * Lo que de verdad se toca ahora son los seis botones de la barra. Y su
+   * altura no va dentro de `@media (pointer: coarse)` sino en la regla de
+   * siempre, a propósito: una barra flotante de seis botones se pulsa con el
+   * dedo también en una tableta que el navegador declara de puntero fino, así
+   * que se le da el tamaño bueno SIEMPRE y no solo cuando el navegador avisa.
+   */
+  caso('los botones de la barra llegan a 44 siempre, no solo con el dedo', true,
+    /\.barra__boton \{[^}]*min-height: 44px/.test(css))
+  caso('y los enlaces de la hoja desplegada también', true,
+    /\.barra-hoja__enlace \{[^}]*min-height: 44px/.test(css))
 
   // Las casillas de marcar: 24 px es el mínimo de la norma (WCAG 2.5.8), y en
   // una tabla que ya se desplaza a lo ancho agrandarlas no rompe nada.

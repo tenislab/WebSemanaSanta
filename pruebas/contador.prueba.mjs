@@ -139,12 +139,27 @@ export default async function ({ cargar, caso }) {
    */
   caso('sin base de datos el contador es cero', 0, await m.contarAvisosQueEsperan())
 
-  // --- Y EL NUMERITO ESTÁ EN EL MENÚ, no solo contado ---
+  /*
+   * --- Y EL NUMERITO ESTÁ EN LA NAVEGACIÓN, no solo contado ---
+   *
+   * Vivía en `AppShell.tsx`, en la barra lateral. Al irse la navegación abajo
+   * se mudó a `BarraInferior.tsx`, así que es ahí donde hay que mirar. Lo que
+   * se vigila es lo mismo de siempre: que se pinte, que sea solo el de
+   * Notificaciones, que con cero no salga nada y que se diga en palabras.
+   */
   const shell = await readFile('src/components/AppShell.tsx', 'utf8')
-  caso('el menú lo pinta', true, /app-nav__cuantos/.test(shell))
-  caso('solo en Notificaciones', true, /item\.to === '\/app\/notificaciones' && avisosEsperando > 0/.test(shell))
+  const barra = await readFile('src/components/BarraInferior.tsx', 'utf8')
+  caso('la navegación lo pinta', true, /barra__cuantos/.test(barra))
+  caso('solo en Notificaciones', true, /s\.to === '\/app\/notificaciones' && avisos > 0/.test(barra))
   // Con cero no se pinta nada: un «0» permanente es ruido, no información.
-  caso('y con cero no sale nada', true, /avisosEsperando > 0 &&/.test(shell))
+  caso('y con cero no sale nada', true, /avisos > 0 &&/.test(barra))
+  /*
+   * Y QUE SE VEA CON EL GRUPO PLEGADO. Notificaciones está dentro de «Más»:
+   * sin esto, lo que espera respuesta no se ve hasta que a alguien se le
+   * ocurre abrir el grupo, que es justo el agujero que este contador vino a
+   * tapar. Por eso la pestaña que lo contenga lleva su propio punto.
+   */
+  caso('y la pestaña del grupo avisa con un punto', true, /barra__punto/.test(barra))
   /*
    * Se vuelve a preguntar al entrar y al salir de Notificaciones, que es donde
    * se resuelven: si no, el número se quedaría clavado después de atenderlos.
@@ -152,8 +167,8 @@ export default async function ({ cargar, caso }) {
   caso('se actualiza al pasar por Notificaciones', true,
     /\}, \[enNotificaciones\]\)/.test(shell))
   // Un «3» suelto no dice nada a quien navega con lector de pantalla.
-  caso('y se dice en palabras para quien no lo ve', true, /cosas esperan/.test(shell))
+  caso('y se dice en palabras para quien no lo ve', true, /cosas esperan/.test(barra))
 
   const css = await readFile('src/styles/global.css', 'utf8')
-  caso('y tiene estilo', true, /\.app-nav__cuantos \{/.test(css))
+  caso('y tiene estilo', true, /\.barra__cuantos \{/.test(css) && /\.barra__punto \{/.test(css))
 }
