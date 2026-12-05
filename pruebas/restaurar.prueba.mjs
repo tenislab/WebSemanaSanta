@@ -23,6 +23,9 @@
  * lo que va a pasar. Por eso esto está aquí.
  */
 import { antesQue } from './fuentes.mjs'
+// `sql` se importa con otro nombre: en esta prueba `sql` ya es el TEXTO de
+// `restaurar-copia.sql`, y la importación lo tapaba.
+import { PUERTO, hayPostgres, sql as preguntar, baseLimpia } from './postgres.mjs'
 export default async function ({ cargar, caso }) {
   const { readFile } = await import('node:fs/promises')
   const sql = await readFile('supabase/restaurar-copia.sql', 'utf8')
@@ -39,6 +42,91 @@ export default async function ({ cargar, caso }) {
   caso('hay tablas que copiar (si no, esta prueba no vigila nada)', true, copiadas.length >= 15)
   caso('todo lo que se copia se vacía', [], copiadas.filter((t) => !vaciadas.includes(t)))
   caso('y todo lo que se vacía se copia', [], vaciadas.filter((t) => !copiadas.includes(t)))
+
+  /*
+   * --- EL ORDEN DE LA LISTA, QUE ES PARTE DE LA LISTA ---
+   *
+   * `restaurar.ts` INSERTA en el orden de `TABLAS_COPIA` y el SQL de arriba
+   * BORRA en el orden inverso. Las dos cosas piden lo mismo: que una tabla vaya
+   * DESPUÉS de aquellas de las que cuelga. Una línea de venta antes que su
+   * venta no entra — la clave ajena la rechaza— y la restauración se queda sin
+   * la tienda, diciéndolo tabla a tabla pero ya con las tablas vacías.
+   *
+   * Y esto hay que medirlo CONTRA EL CATÁLOGO DE POSTGRES, no leyendo el SQL:
+   * se probó sacar las claves ajenas del texto de `TODO-EN-UNO.sql` y se
+   * perdían 16 de las 77, porque muchas se añaden con `alter table` en una
+   * forma que la expresión regular no veía. Un guardia que ve el 79 % de lo
+   * que vigila da una tranquilidad falsa.
+   *
+   * Solo cuentan las claves ajenas entre tablas que estén LAS DOS en la lista:
+   * casi todas apuntan además a `hermandades`, que no se copia, y esa no
+   * condiciona ningún orden.
+   */
+  if (!(await hayPostgres())) {
+    caso(`sin Postgres en el puerto ${PUERTO}: el orden de la lista no se ha comprobado`, true, true)
+  } else {
+    await baseLimpia()
+    await preguntar(await readFile('supabase/TODO-EN-UNO.sql', 'utf8'))
+    const salida = await preguntar(
+      "select r.relname || '>' || cl.relname"
+      + ' from pg_constraint c'
+      + ' join pg_class r on r.oid = c.conrelid'
+      + ' join pg_class cl on cl.oid = c.confrelid'
+      + " where c.contype = 'f' and r.relname <> cl.relname"
+      + " and r.relnamespace = 'public'::regnamespace"
+      + " and cl.relnamespace = 'public'::regnamespace",
+    )
+    const enOrden = [...(listaDeLaCopia.matchAll(/'([a-z_]+)'/g))].map((m) => m[1])
+    const sitio = new Map(enOrden.map((t, i) => [t, i]))
+    const alReves = salida.trim().split('\n').map((l) => l.trim()).filter((l) => l.includes('>'))
+      .map((l) => l.split('>'))
+      .filter(([hijo, padre]) => sitio.has(hijo) && sitio.has(padre))
+      .filter(([hijo, padre]) => sitio.get(hijo) < sitio.get(padre))
+      .map(([hijo, padre]) => `${hijo} va antes que ${padre}, del que cuelga`)
+
+    caso('hay claves ajenas entre tablas de la lista (si no, esto no vigila nada)', true,
+      salida.trim().split('\n').map((l) => l.trim()).filter((l) => l.includes('>'))
+        .map((l) => l.split('>')).filter(([h, pa]) => sitio.has(h) && sitio.has(pa)).length >= 5)
+    caso('cada tabla va después de aquellas de las que cuelga', [], alReves)
+
+    /*
+     * --- Y QUE CADA TABLA DE LA LISTA SE PUEDA LEER Y ACOTAR ---
+     *
+     * Dos requisitos, y los dos tienen una consecuencia desagradable si
+     * fallan:
+     *
+     *   · `hermandad_id`. El bucle del SQL hace
+     *     `delete from %I where hermandad_id = $1` y SE SALTA la tabla que no
+     *     la tenga. O sea: se copiaría y no se vaciaría, y al restaurar las
+     *     filas viejas se mezclarían con las de la copia chocando por la clave.
+     *     (El SQL se la salta por prudencia, para no reventar con una base
+     *     atrasada; eso hace que el problema sea silencioso, no que no exista.)
+     *
+     *   · UNA POLÍTICA QUE DEJE LEER. Es el caso grave. Si una tabla de la
+     *     lista no tiene política de lectura, `crearCopia` apunta el error en
+     *     `fallos`, y `copiaAutomatica` se NIEGA a subir una copia con fallos.
+     *     Resultado: la hermandad se queda SIN NINGUNA COPIA, cada semana y
+     *     sin que nada avise. Medido: `intentos_acceso` y
+     *     `recuperaciones_hermano` están así hoy, y por eso no entran.
+     */
+    const sinHermandadId = []
+    const sinLectura = []
+    for (const tabla of enOrden) {
+      const tiene = (await preguntar(
+        'select count(*) from information_schema.columns'
+        + ` where table_schema = 'public' and table_name = '${tabla}'`
+        + " and column_name = 'hermandad_id'",
+      )).trim()
+      if (tiene !== '1') sinHermandadId.push(tabla)
+      const lee = (await preguntar(
+        `select count(*) from pg_policies where tablename = '${tabla}'`
+        + " and permissive = 'PERMISSIVE' and cmd in ('SELECT', 'ALL')",
+      )).trim()
+      if (lee === '0') sinLectura.push(tabla)
+    }
+    caso('todas las tablas de la copia se pueden acotar por hermandad', [], sinHermandadId)
+    caso('y todas tienen alguna política que deje leerlas', [], sinLectura)
+  }
 
   // --- LAS CUATRO CERRADURAS ---
   /* 1. Solo el titular. Ni el tesorero, ni el secretario, ni un hermano. */

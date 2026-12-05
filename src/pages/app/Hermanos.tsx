@@ -60,7 +60,8 @@ import InformeImpreso from '../../components/InformeImpreso'
 import MenuAcciones from '../../components/MenuAcciones'
 import { useAuth } from '../../context/AuthContext'
 import { CUOTAS_INICIALES, type Cuota } from '../../data/cuotas'
-import { HERMANOS_INICIALES, initials, type EstadoHermano, type Hermano } from '../../data/hermanos'
+import { HERMANOS_INICIALES, initials, type Hermano } from '../../data/hermanos'
+import { pasaElFiltro, cuantosPasan, type FiltroCenso } from '../../lib/censoFiltro'
 import { PAPELETAS_INICIALES } from '../../data/papeletas'
 import { asistenciaEnUnaFrase, getAsistencias, historialDeAsistencia } from '../../lib/asistencia'
 import { avisarPorCorreo, prepararAvisos } from '../../lib/avisosCorreo'
@@ -90,7 +91,6 @@ import {
   cumpleEsteMes,
   diaYMes,
   edadDe,
-  esMiembro,
   esSuCumpleHoy,
   fraseAntiguedad,
   mesEnCurso,
@@ -197,7 +197,13 @@ export default function Hermanos() {
   }, [params, setParams])
   // «Piden la baja» no es un estado del hermano: es que lo ha pedido y sigue
   // esperando a que la secretaría lo tramite.
-  const [filter, setFilter] = useState<'Todos' | 'Piden la baja' | EstadoHermano>('Todos')
+  /*
+   * `Debe` no es un estado del hermano: es su situación de cuota, que se
+   * calcula aparte (`situacionDe`). Va en la misma variable que los estados
+   * porque para quien usa la pantalla es un filtro más de la misma fila, y
+   * tenerlo en un interruptor suyo obligaba a pensar si se suman o se pisan.
+   */
+  const [filter, setFilter] = useState<FiltroCenso>('Todos')
   /** Cumpleaños del mes: las hermandades felicitan, y es un dato que estaba
    *  guardado y no se usaba para nada. */
   const [soloCumples, setSoloCumples] = useState(false)
@@ -469,7 +475,7 @@ export default function Hermanos() {
     // que el sesgo ya ha dejado.
     return sesgados
       .filter((h) =>
-        filter === 'Todos' ? true : filter === 'Piden la baja' ? Boolean(h.bajaSolicitada && h.estado !== 'Baja') : h.estado === filter,
+        pasaElFiltro(h, filter, situacionDe),
       )
       .filter((h) => (soloCumples ? cumpleEsteMes(h.fechaNacimiento) : true))
       // Los roles que salen de la papeleta cuentan igual que los puestos a
@@ -510,6 +516,16 @@ export default function Hermanos() {
         if (orden.campo === 'antiguedad') return signo * (a.antiguedad - b.antiguedad)
         return signo * ((a.numero || Infinity) - (b.numero || Infinity))
       })
+    /*
+     * `situacionDe` NO va en las dependencias a propósito. Es una función
+     * suelta que se vuelve a crear en cada pintado, así que ponerla aquí
+     * anularía el memo entero: se recalcularían el filtro y la ordenación del
+     * censo completo cada vez que se teclea una letra en cualquier sitio.
+     *
+     * Lo que de verdad lee está en la lista: `situacionesDeCuota`, que es el
+     * mapa del que sale. Si cambia, esto se recalcula.
+     */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sesgados, busqueda, filter, filtroEtiqueta, orden, soloCumples, roles, situacionesDeCuota])
 
   /*
@@ -537,16 +553,25 @@ export default function Hermanos() {
   }
 
   const stats = useMemo(() => {
+    /*
+     * LAS CIFRAS SALEN DE LA MISMA REGLA QUE LA LISTA (`lib/censoFiltro.ts`), y
+     * eso no es un adorno: antes cada una contaba por su lado y se habían
+     * separado sin que nadie se enterara — la cabecera decía 46 «Activos» y al
+     * pulsarla salían 44. Al ser la cifra el propio filtro, un número del que
+     * no te puedes fiar no sirve para nada.
+     *
+     * `cuantosPasan` y el filtro de abajo son la misma cuenta hecha dos veces:
+     * no pueden discrepar.
+     */
     const total = hermanos.length
-    // «Nuevo» también es miembro: ver esMiembro().
-    const activos = hermanos.filter(esMiembro).length
-    const nuevos = hermanos.filter((h) => h.estado === 'Nuevo').length
+    const activos = cuantosPasan(hermanos, 'Activo', situacionDe)
+    const nuevos = cuantosPasan(hermanos, 'Nuevo', situacionDe)
     /*
      * Los que DEBEN de verdad, con recibos sin cobrar detrás. Antes era «los
      * que no tienen el booleano puesto», o sea el censo entero menos los
      * civiles: la cifra de la cabecera decía siempre que debía todo el mundo.
      */
-    const pendientes = hermanos.filter((h) => situacionDe(h.id) === 'debe').length
+    const pendientes = cuantosPasan(hermanos, 'Debe', situacionDe)
     /* Y a cuántos no se les ha emitido nada, que es lo que hay que arreglar
        antes de poder hablar de morosos. */
     const sinEmitir = hermanos.filter((h) => situacionDe(h.id) === 'sinEmitir').length
@@ -899,27 +924,43 @@ export default function Hermanos() {
         </div>
       )}
 
+      {/*
+        LAS CUATRO CIFRAS SON EL FILTRO, y antes eran dos bandas distintas que
+        decían lo mismo.
+
+        Arriba iban cuatro números —Total, Activos, Altas nuevas, Cuota
+        pendiente— y justo debajo cuatro pastillas —Todos, Activos, Nuevos,
+        Baja—. Tres de las cuatro eran EXACTAMENTE el mismo recuento: el número
+        decía cuántos hay y la pastilla de al lado los enseñaba. Dos franjas de
+        pantalla, el mismo dato, y ninguna de las dos hacía lo que uno espera al
+        ver un número: poder pulsarlo para ver quiénes son.
+
+        Ahora el número ES el filtro. Se gana la franja entera y se gana la
+        pregunta del tesorero, que no se podía contestar: «¿quiénes son los
+        cinco que deben?» — pulsando la cifra.
+
+        «Baja» no sube aquí: no tiene número de cabecera propio y es un caso
+        raro. Se queda abajo con los demás filtros.
+      */}
       <section className="stat-grid">
-        <div className="stat-tile">
-          <span className="stat-tile__label">Total hermanos</span>
-          <span className="stat-tile__value">{stats.total}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Censo completo</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Activos</span>
-          <span className="stat-tile__value">{stats.activos}</span>
-          <span className="stat-tile__trend stat-tile__trend--ok">De pleno derecho</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Altas nuevas</span>
-          <span className="stat-tile__value">{stats.nuevos}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Este ejercicio</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Cuota pendiente</span>
-          <span className="stat-tile__value">{stats.pendientes}</span>
-          <span className="stat-tile__trend stat-tile__trend--warn">Por regularizar</span>
-        </div>
+        {([
+          { f: 'Todos', label: 'Total hermanos', valor: stats.total, pie: 'Censo completo', tono: 'neutral' },
+          { f: 'Activo', label: 'Activos', valor: stats.activos, pie: 'De pleno derecho', tono: 'ok' },
+          { f: 'Nuevo', label: 'Altas nuevas', valor: stats.nuevos, pie: 'Este ejercicio', tono: 'neutral' },
+          { f: 'Debe', label: 'Cuota pendiente', valor: stats.pendientes, pie: 'Por regularizar', tono: 'warn' },
+        ] as const).map(({ f, label, valor, pie, tono }) => (
+          <button
+            key={f}
+            type="button"
+            className={`stat-tile stat-tile--accion${filter === f ? ' is-active' : ''}`}
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+          >
+            <span className="stat-tile__label">{label}</span>
+            <span className="stat-tile__value">{valor}</span>
+            <span className={`stat-tile__trend stat-tile__trend--${tono}`}>{pie}</span>
+          </button>
+        ))}
       </section>
 
       <div className="toolbar">
@@ -934,8 +975,10 @@ export default function Hermanos() {
         <div className="filters">
           {/* El filtro de bajas pedidas solo aparece cuando hay alguna: si no,
               sería una pestaña siempre vacía. */}
+          {/* Solo lo que NO está ya arriba en las cifras: ver el comentario de
+              `.stat-grid`. «Todos», «Activos» y «Nuevos» se pulsan en su número. */}
           {([
-            'Todos', 'Activo', 'Nuevo', 'Baja',
+            'Baja',
             ...(bajasPedidas.length > 0 ? (['Piden la baja'] as const) : []),
           ] as const).map((f) => (
             <button
@@ -945,11 +988,7 @@ export default function Hermanos() {
               type="button"
               aria-pressed={filter === f}
             >
-              {f === 'Todos' ? 'Todos'
-                : f === 'Activo' ? 'Activos'
-                : f === 'Nuevo' ? 'Nuevos'
-                : f === 'Baja' ? 'Baja'
-                : `Piden la baja (${bajasPedidas.length})`}
+              {f === 'Baja' ? 'Baja' : `Piden la baja (${bajasPedidas.length})`}
             </button>
           ))}
           {cumplenEsteMes > 0 && (
@@ -1208,7 +1247,13 @@ export default function Hermanos() {
             {/* Cabecera de la ficha: quién es, de un vistazo. Antes se entraba
                 directamente a una lista de campos y no se sabía ni a quién se
                 estaba mirando más allá del título del panel. */}
-            <header className="ficha-hero" style={{ '--tono': tonoDe(selected.nombre).fondo, '--tono-tinta': tonoDe(selected.nombre).tinta } as CSSProperties}>
+            {/*
+              Solo `--tono`, ya no `--tono-tinta`. La cabecera dejó de ser un
+              bloque de color —ver el porqué en `.ficha-hero` del CSS— y el
+              tono se queda únicamente en el avatar, con la misma cuenta que
+              en la fila de la lista de la que se viene.
+            */}
+            <header className="ficha-hero" style={{ '--tono': tonoDe(selected.nombre).fondo } as CSSProperties}>
               {selected.fotoDataUrl ? (
                 <img className="ficha-hero__avatar ficha-hero__avatar--foto" src={selected.fotoDataUrl} alt={`Foto de ${selected.nombre}`} />
               ) : (

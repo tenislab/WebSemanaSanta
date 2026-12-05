@@ -69,7 +69,10 @@ import { sumaEuros, formatCurrency } from '../../lib/format'
 import { puedeVerModulo } from '../../lib/permisos'
 import { useSuscripcion, moduloPermitidoPorPack } from '../../lib/suscripcion'
 import { esMiembro } from '../../lib/hermanoFicha'
+import { hoyIso } from '../../lib/hoy'
+import { parseFechaEs } from '../../lib/cuotasEmision'
 import GuiaPrimerosPasos from '../../components/GuiaPrimerosPasos'
+import { BarrasHorizontales, ColumnasPorMes } from '../../components/Graficas'
 import type { EstadoDeLaHermandad } from '../../lib/primerosPasos'
 import { useHermandadSettings } from '../../lib/hermandadSettings'
 import { useConceptosCuota } from '../../lib/conceptosCuota'
@@ -336,14 +339,111 @@ export default function DashboardHome() {
   const alertasVisibles = alertas.filter((a) => visible(a.modulo))
   const cultosVisibles = visible('eventos')
 
+  /*
+   * ===========================================================================
+   * LAS DOS GRÁFICAS DE LA PORTADA
+   * ===========================================================================
+   *
+   * El Inicio tenía cuatro cifras, cuatro botones y tres listas, y ni una sola
+   * gráfica. Las cifras contestan «cuánto hay hoy»; lo que no contestaban es
+   * «¿vamos bien?», que es para lo que se mira una portada en enero.
+   *
+   * SE ELIGIERON DOS, y no seis. Una portada con seis gráficas vuelve a ser lo
+   * de «no sabe uno dónde mirar», que es justo de donde venimos.
+   *
+   *   1. CÓMO VA ENTRANDO EL DINERO, mes a mes. Las dos fuentes de ingreso de
+   *      una hermandad —las cuotas y las papeletas— apiladas en la misma
+   *      columna, porque lo que se pregunta es el total del mes y de qué se
+   *      compone, no dos totales sueltos.
+   *   2. EN QUÉ ESTADO ESTÁN LAS PAPELETAS. La cifra de arriba dice «33
+   *      papeletas»; eso no distingue 33 pagadas de 33 sin cobrar.
+   *
+   * LOS DOCE MESES SALEN SIEMPRE, incluidos los vacíos: una gráfica a la que
+   * le faltan los meses sin cobro pega enero con mayo como si fueran
+   * consecutivos, y eso no es una gráfica, es un dibujo.
+   */
+  const anioEnCurso = Number(hoyIso().slice(0, 4))
+
+  const dineroPorMes = useMemo(() => {
+    const vacio = () => Array.from({ length: 12 }, () => 0)
+    const deCuotas = vacio()
+    const dePapeletas = vacio()
+    /*
+     * POR LA FECHA DE PAGO, NO POR LA DE EMISIÓN. Lo que se pregunta es
+     * cuándo ENTRÓ el dinero. Una cuota emitida en enero y cobrada en abril
+     * es dinero de abril: ponerla en enero hace que la gráfica diga que se
+     * cobró y luego el banco diga que no.
+     *
+     * Y CON `parseFechaEs`, NO CORTANDO LA CADENA.
+     *
+     * `fecha_pago` es una columna de TEXTO y lleva las fechas de las dos
+     * maneras: en ISO («2026-02-05») las que escribe la aplicación, y en
+     * español («05 feb 2026») las que vienen de antes. La primera versión de
+     * esto hacía `fechaPago.startsWith('2026')` y `slice(5, 7)`, que con una
+     * fecha en español da falso y un mes `NaN`.
+     *
+     * No era solo cosa de los datos de muestra: una hermandad con las fechas
+     * escritas así vería la portada diciendo que no ha entrado un euro en
+     * todo el año, con el dinero cobrado. Una gráfica en blanco no se lee
+     * como un fallo, se lee como un dato.
+     */
+    const sumarPorMes = (destino: number[], fecha: string | undefined, importe: number) => {
+      const d = parseFechaEs(fecha)
+      if (!d || d.getFullYear() !== anioEnCurso) return
+      destino[d.getMonth()] += importe
+    }
+    for (const c of cuotas) sumarPorMes(deCuotas, c.fechaPago, c.importe)
+    for (const p of papeletas) sumarPorMes(dePapeletas, p.fechaPago, p.importe)
+    return [
+      { nombre: 'Cuotas', color: 'var(--grafica-mostrador)', valores: deCuotas },
+      { nombre: 'Papeletas', color: 'var(--grafica-internet)', valores: dePapeletas },
+    ]
+  }, [cuotas, papeletas, anioEnCurso])
+
+  const papeletasPorEstado = useMemo(() => {
+    /* `getCampana()` y no una `campana` de fuera: el `useMemo` de arriba la
+       declara dentro de su propio ámbito y aquí no llega. */
+    const campana = getCampana()
+    /*
+     * EN EL ORDEN DEL CAMINO QUE RECORRE UNA PAPELETA, no de mayor a menor.
+     * Ordenar por tamaño hace que las barras bailen de sitio cada vez que
+     * alguien cobra una, y entonces hay que leer las etiquetas en vez de
+     * mirar. Aquí el orden es el del proceso y no se mueve nunca.
+     */
+    const ORDEN = ['Solicitada', 'Asignada', 'Pagada', 'Entregada', 'Anulada', 'Renuncia'] as const
+    const cuenta = new Map<string, number>()
+    for (const p of papeletas) {
+      if (p.anio !== campana.anio) continue
+      cuenta.set(p.estado, (cuenta.get(p.estado) ?? 0) + 1)
+    }
+    /* Un estado con cero no se pinta: una barra vacía con su etiqueta ocupa
+       lo mismo que una llena y no dice nada. */
+    return {
+      anio: campana.anio,
+      filas: ORDEN.filter((e) => (cuenta.get(e) ?? 0) > 0).map((e) => ({ etiqueta: e, valor: cuenta.get(e) ?? 0 })),
+    }
+  }, [papeletas])
+
+
+  /* Si no ha entrado un euro en todo el año no se pinta nada: dos recuadros
+     vacíos en la portada del primer día dicen «esto no funciona». */
+  const hayDineroQueEnsenar = dineroPorMes.some((serie) => serie.valores.some((v) => v > 0))
+
   // Próximos eventos reales del módulo de Eventos (los 3 más cercanos desde hoy).
   const agendaProxima = useMemo(() => {
-    // En hora LOCAL: con toISOString, de madrugada en España «hoy» era ayer y la
-    // agenda enseñaba eventos ya pasados.
-    const ahora = new Date()
-    const hoyIso = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`
+    /*
+     * En hora LOCAL: con `toISOString`, de madrugada en España «hoy» era ayer
+     * y la agenda enseñaba eventos ya pasados.
+     *
+     * Esto eran cuatro líneas escritas a mano que hacían exactamente lo que
+     * `hoyIso()` de `lib/hoy.ts`, que ya existía para esto mismo. Ahora que la
+     * portada lo necesita también para las gráficas, se usa el ayudante en los
+     * dos sitios: dos copias de la misma cuenta es que una se arregle y la
+     * otra no.
+     */
+    const hoy = hoyIso()
     return [...eventos]
-      .filter((e) => e.fecha >= hoyIso)
+      .filter((e) => e.fecha >= hoy)
       .sort((a, b) => (a.fecha === b.fecha ? (a.hora ?? '').localeCompare(b.hora ?? '') : a.fecha.localeCompare(b.fecha)))
       .slice(0, 3)
   }, [eventos])
@@ -388,6 +488,41 @@ export default function DashboardHome() {
               {a.label}
             </Link>
           ))}
+        </section>
+      )}
+
+      {/*
+        LAS GRÁFICAS, DETRÁS DE LOS ATAJOS Y DELANTE DE LAS LISTAS.
+
+        Arriba van las cifras y los cuatro botones, que es lo que se usa; las
+        listas de abajo son para leer. Las gráficas se miran, así que van en
+        medio: se ven al bajar sin tapar lo que se pulsa todos los días.
+
+        Y solo si hay algo que enseñar. Una hermandad recién creada no tiene
+        ni un cobro: dos recuadros vacíos en la portada del primer día son dos
+        recuadros que dicen «esto no funciona».
+      */}
+      {visible('tesoreria') && hayDineroQueEnsenar && (
+        <section className="dash-graficas">
+          <ColumnasPorMes
+            titulo={`Cómo ha ido entrando el dinero en ${anioEnCurso}`}
+            series={dineroPorMes}
+          />
+          {visible('papeletas') && papeletasPorEstado.filas.length > 0 && (
+            <BarrasHorizontales
+              titulo={`En qué estado están las papeletas de ${papeletasPorEstado.anio}`}
+              color="var(--grafica-mostrador)"
+              filas={papeletasPorEstado.filas}
+              /*
+               * CONTANDO PAPELETAS, NO EUROS. Sin esto la gráfica escribía
+               * «33,00 €» donde hay treinta y tres papeletas: un número con la
+               * unidad equivocada no es un detalle de formato, es un dato
+               * falso en la portada.
+               */
+              formato={(n) => `${n} ${n === 1 ? 'papeleta' : 'papeletas'}`}
+              pie="Cuentan solo las de la campaña en curso."
+            />
+          )}
         </section>
       )}
 

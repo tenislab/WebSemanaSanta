@@ -1057,6 +1057,72 @@ export default function Cuotas() {
         dejó. Eso es lo que hay que garantizar, no impedir que lo cierre quien
         quiere cerrarlo.
       */}
+
+      <section className="stat-grid">
+        <div className="stat-tile">
+          <span className="stat-tile__label">Recibos emitidos</span>
+          <span className="stat-tile__value">{stats.total}</span>
+          <span className="stat-tile__trend stat-tile__trend--neutral">Ejercicio {ejercicioMirado}</span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__label">Cobrado</span>
+          <span className="stat-tile__value">{formatCurrency(stats.cobrado)}</span>
+          {/*
+            Sin un solo recibo emitido, «0% al día» no es una cifra mala: es
+            una cifra que no significa nada, y en verde encima. Se dice lo que
+            pasa de verdad.
+          */}
+          <span className={`stat-tile__trend stat-tile__trend--${stats.total ? 'ok' : 'neutral'}`}>
+            {stats.total ? `${stats.alDia}% al día · ${ejercicioMirado}` : `Sin emitir · ${ejercicioMirado}`}
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__label">Pendiente de cobro</span>
+          <span className="stat-tile__value">{formatCurrency(stats.pendiente)}</span>
+          <span className="stat-tile__trend stat-tile__trend--warn">Deuda viva (todos los años)</span>
+        </div>
+        {/*
+          ESTE INDICADOR HABLA DE PERSONAS, no de recibos, y antes no.
+          Decía «% al corriente» y calculaba recibos pagados sobre recibos
+          emitidos: con cero recibos emitidos daba 0% —la captura que llegó— y
+          con un solo recibo pagado a un solo hermano daba 100% con el censo
+          entero sin cobrar. Ahora es lo que dice que es: cuántos hermanos de
+          los que pagan cuota están al día.
+        */}
+        {/*
+          Y CON CERO RECIBOS EMITIDOS NO SE ENSEÑA UN «0%».
+          Un 0% grande dice «vais fatal», y lo que pasa es lo contrario: no se
+          ha cobrado todavía, así que nadie debe nada. El aviso de arriba ya lo
+          explica; el indicador tenía que dejar de contradecirlo.
+        */}
+        <div className="stat-tile">
+          <span className="stat-tile__label">% al corriente</span>
+          <span className="stat-tile__value">
+            {stats.total === 0
+              ? '—'
+              : `${recuento.conCuota ? Math.round((recuento.alDia / recuento.conCuota) * 100) : 0}%`}
+          </span>
+          <span className="stat-tile__trend stat-tile__trend--neutral">
+            {stats.total === 0
+              ? `Todavía no se ha emitido el ${ejercicioMirado}`
+              : `${recuento.alDia} de ${recuento.conCuota} hermanos`}
+          </span>
+        </div>
+      </section>
+
+      {/*
+        EL COBRO EN MANO VA DEBAJO DE LAS CIFRAS, y antes iba encima.
+
+        Es la misma regla que en Inicio: las cifras son LO QUE PASA y esto es
+        una HERRAMIENTA. Puesto arriba, la pantalla empezaba con dos avisos y
+        un formulario plegado —una banda blanca vacía de parte a parte— y lo
+        que uno viene a ver, cuánto se ha cobrado y cuánto falta, quedaba a
+        quinientos píxeles de ahí. Había que bajar para saber cómo va el
+        ejercicio.
+
+        Plegado no estorba y abierto sigue donde se usa: justo encima de la
+        lista de recibos a la que afecta.
+      */}
       <details
         className="settings-card cobro-en-mano"
         style={{ marginBottom: '1.1rem' }}
@@ -1161,58 +1227,6 @@ export default function Cuotas() {
           )
         )}
       </details>
-
-      <section className="stat-grid">
-        <div className="stat-tile">
-          <span className="stat-tile__label">Recibos emitidos</span>
-          <span className="stat-tile__value">{stats.total}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Ejercicio {ejercicioMirado}</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Cobrado</span>
-          <span className="stat-tile__value">{formatCurrency(stats.cobrado)}</span>
-          {/*
-            Sin un solo recibo emitido, «0% al día» no es una cifra mala: es
-            una cifra que no significa nada, y en verde encima. Se dice lo que
-            pasa de verdad.
-          */}
-          <span className={`stat-tile__trend stat-tile__trend--${stats.total ? 'ok' : 'neutral'}`}>
-            {stats.total ? `${stats.alDia}% al día · ${ejercicioMirado}` : `Sin emitir · ${ejercicioMirado}`}
-          </span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Pendiente de cobro</span>
-          <span className="stat-tile__value">{formatCurrency(stats.pendiente)}</span>
-          <span className="stat-tile__trend stat-tile__trend--warn">Deuda viva (todos los años)</span>
-        </div>
-        {/*
-          ESTE INDICADOR HABLA DE PERSONAS, no de recibos, y antes no.
-          Decía «% al corriente» y calculaba recibos pagados sobre recibos
-          emitidos: con cero recibos emitidos daba 0% —la captura que llegó— y
-          con un solo recibo pagado a un solo hermano daba 100% con el censo
-          entero sin cobrar. Ahora es lo que dice que es: cuántos hermanos de
-          los que pagan cuota están al día.
-        */}
-        {/*
-          Y CON CERO RECIBOS EMITIDOS NO SE ENSEÑA UN «0%».
-          Un 0% grande dice «vais fatal», y lo que pasa es lo contrario: no se
-          ha cobrado todavía, así que nadie debe nada. El aviso de arriba ya lo
-          explica; el indicador tenía que dejar de contradecirlo.
-        */}
-        <div className="stat-tile">
-          <span className="stat-tile__label">% al corriente</span>
-          <span className="stat-tile__value">
-            {stats.total === 0
-              ? '—'
-              : `${recuento.conCuota ? Math.round((recuento.alDia / recuento.conCuota) * 100) : 0}%`}
-          </span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">
-            {stats.total === 0
-              ? `Todavía no se ha emitido el ${ejercicioMirado}`
-              : `${recuento.alDia} de ${recuento.conCuota} hermanos`}
-          </span>
-        </div>
-      </section>
 
       {/*
         LAS DOS MANERAS DE MIRAR LO MISMO. «Recibos» es la de cuadrar el banco;

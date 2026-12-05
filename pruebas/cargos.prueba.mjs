@@ -278,7 +278,13 @@ export default async function ({ caso, cargar }) {
    */
   caso('desde su área se llega al panel', true, /alPanel={llevaCargo}/.test(portal))
   caso('solo si lleva cargo', true, /const llevaCargo = Boolean\(/.test(portal))
-  caso('y el civil no lee «cuota pendiente» para siempre', true, /No se te emiten cuotas/.test(portal))
+  /*
+   * SIN LOS COMENTARIOS: la frase se mudó del saludo a la cifra de la cuota, y
+   * el comentario que lo explica la repite. Leyendo la fuente con comentarios,
+   * esta guarda se quedaba verde aunque se borrase la frase del código.
+   */
+  caso('y el civil no lee «cuota pendiente» para siempre', true,
+    /No se te emiten cuotas/.test((await import('./fuentes.mjs')).sinComentarios(portal)))
 
   // ---------------------------------------------------------------------
   // 10. LA DEMOSTRACIÓN tiene que enseñar lo mismo, no lo contrario.

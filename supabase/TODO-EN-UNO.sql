@@ -12130,7 +12130,13 @@ declare
     'hermanos', 'tramos', 'cuotas', 'papeletas', 'movimientos', 'incidencias',
     'enseres', 'documentos', 'comunicados', 'cuentas_sociales', 'permisos_cargo',
     'solicitudes_alta', 'conceptos_cuota', 'opciones_papeleta', 'catalogos',
-    'eventos', 'personal', 'hermandad_settings', 'web_publica', 'mensajes_web'
+    'eventos', 'personal', 'hermandad_settings', 'web_publica', 'mensajes_web',
+    'campanas_recaudacion', 'proyectos', 'tareas_proyecto',
+    'descuentos', 'productos', 'ventas', 'lineas_venta',
+    'reservas_tienda', 'lineas_reserva', 'movimientos_stock',
+    'certificados', 'mandatos_sepa', 'pagos_tarjeta',
+    'reglas_automaticas', 'reglas_reparto', 'solicitudes_papeleta',
+    'suscriptores_web', 'tareas_redes', 'avisos_hermano'
   ];
 begin
   mia := hermandad_actual();
@@ -12149,7 +12155,16 @@ begin
     raise exception 'Solo quien figura como titular de la hermandad puede restaurar una copia.';
   end if;
 
-  -- Cerradura 4: la caja negra, ANTES de tocar nada.
+  /*
+   * Cerradura 4: la caja negra, ANTES de tocar nada.
+   *
+   * Y DE AQUÍ SALE QUE `registro_actividad` NO PUEDA ESTAR EN LA LISTA DE
+   * ARRIBA. Esta anotación se escribe ahí, y el bucle de abajo vacía todo lo
+   * que la lista nombre: si estuviera, se borraría el rastro de este vaciado
+   * justo después de escribirlo, y nadie podría saber nunca que alguien
+   * restauró una copia. Está explicado también en `TABLAS_COPIA`
+   * (`src/lib/backup.ts`), que es la lista que esta tiene que igualar.
+   */
   select coalesce(email, '') into quien from auth.users where id = auth.uid();
   insert into registro_actividad (hermandad_id, autor_id, autor_nombre, accion, sobre_tipo, detalle)
   values (mia, auth.uid(), quien, 'restaurar_copia', 'hermandad',
@@ -12687,4 +12702,4 @@ grant execute on function version_del_esquema() to authenticated, anon;
 -- Generado. Sube cada vez que cambia cualquier pieza del SQL. La aplicación lo
 -- lee al arrancar y avisa si va por detrás; ver `src/lib/versionEsquema.ts`.
 
-select sellar_esquema(74);
+select sellar_esquema(75);

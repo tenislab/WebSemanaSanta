@@ -15,11 +15,19 @@ El orden importa solo en los dos primeros: el SQL antes de desplegar, y
 
 ## Cómo va, a 4 de octubre de 2026
 
+> **AVISO: el paso 1 hay que repetirlo.** Aquella tarde se dejó la base en la
+> versión **74** y todo salió limpio. Después se arregló la copia de seguridad,
+> que llevaba 20 tablas de 51, y eso tocó `restaurar-copia.sql`: el esquema va
+> ahora por la **75**. Hay que volver a pegar `supabase/ACTUALIZAR.sql` en el
+> SQL Editor. Es un rato y no rompe nada —está ensayado desde todos los estados
+> intermedios— pero mientras no se haga, la aplicación avisa de que la base está
+> atrasada y una restauración no vaciaría las tablas nuevas.
+
 Hecho en una sesión guiada, comprobando cada paso:
 
 | | Paso | Cómo quedó |
 |---|---|---|
-| 1 | El SQL nuevo | **hecho** · `version_del_esquema()` dice 74 y la comprobación corta sale limpia |
+| 1 | El SQL nuevo | **hecho con la 74, y VUELVE A ESTAR PENDIENTE** · el esquema va por la 75: ver el aviso de abajo |
 | 1 bis | El PDF público en incógnito | **hecho** · baja sin sesión de ninguna clase |
 | 1 bis | El hermano, en su área | **hecho** · ve las reglas y **no** ve las actas |
 | 2 | `api/w.ts` y `api/seo.ts` | **pendiente** · hay que desplegar |
@@ -85,7 +93,7 @@ PGHOST=/tmp PGPORT=5433 node scripts/ensayar-la-actualizacion.mjs 8   # rápido
 select version_del_esquema();
 ```
 
-Tiene que decir **74**, que es lo que pone `supabase/VERSION.json` hoy. Si dice
+Tiene que decir **75**, que es lo que pone `supabase/VERSION.json` hoy. Si dice
 menos, el SQL no ha entrado (o ha entrado a medias y lo habría dicho: es una
 sola transacción).
 
@@ -262,7 +270,7 @@ la sección 5 de [`CUANDO-TENGA-DOMINIO.md`](CUANDO-TENGA-DOMINIO.md).
 
 | | Paso | Está hecho cuando |
 |---|---|---|
-| 1 | El SQL nuevo | `version_del_esquema()` dice 74 y `DIAGNOSTICO.sql` no dice nada |
+| 1 | El SQL nuevo | `version_del_esquema()` dice 75 y `DIAGNOSTICO.sql` no dice nada |
 | 2 | `api/w.ts` y `api/seo.ts` | WhatsApp enseña el nombre de la hermandad al pegar su enlace |
 | 3 | `pg_cron` | `select * from tareas_programadas()` da cinco filas activas y, al día siguiente, `succeeded` en todas |
 | 4 | Copias automáticas | hay una copia **con fecha** en Database → Backups |

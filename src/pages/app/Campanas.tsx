@@ -43,8 +43,10 @@ import { fechaEs } from '../../lib/leerTabla'
 import {
   useRecaudaciones, loRecaudado, cuantasAportaciones, comoVa, loQueFalta,
   loQueSobra, comoSeLee, admiteAportaciones, origenDeRecaudacion,
+  porMesesDeLaCampana,
   type Recaudacion,
 } from '../../lib/recaudaciones'
+import { BarrasHorizontales, ColumnasPorMes } from '../../components/Graficas'
 import {
   useProyectos, useTareasProyecto, ordenDeProyectos, tareasDelProyecto,
   comoVaElProyecto, vaTarde, tareaVaTarde, ESTADOS_PROYECTO,
@@ -181,6 +183,17 @@ function PanelCampanas({ creando, setCreando }: PropsDePanel) {
     setCreando(false)
   }
 
+  /*
+   * Solo las que llevan algo: una campaña a cero no compara nada y ocupa el
+   * mismo renglón que una que lleva tres mil euros.
+   */
+  const comparativa = useMemo(
+    () => ordenadas
+      .map((c) => ({ etiqueta: c.nombre, nota: c.estado === 'cerrada' ? 'cerrada' : undefined, valor: loRecaudado(movimientos, c) }))
+      .filter((f) => f.valor > 0),
+    [ordenadas, movimientos],
+  )
+
   return (
     <>
 
@@ -189,6 +202,26 @@ function PanelCampanas({ creando, setCreando }: PropsDePanel) {
           Todavía no hay ninguna campaña. Una campaña es dinero para algo concreto —el paso, el
           reparto de Navidad, el tejado— con una cifra a la que llegar.
         </p>
+      )}
+
+      {/*
+        CUÁL VA POR DELANTE, CUANDO HAY VARIAS.
+
+        Con una campaña abierta esto sobra: la tarjeta ya lo dice todo. Con
+        tres o cuatro —el paso, el reparto de Navidad, el tejado— lo que se
+        pregunta al abrir la pantalla es en cuál hay que apretar, y eso son
+        tres barras juntas, no tres tarjetas que hay que ir sumando de cabeza.
+
+        A PARTIR DE DOS, y solo si alguna lleva algo recogido: cuatro barras a
+        cero el día que se abren las campañas no comparan nada.
+      */}
+      {comparativa.length > 1 && (
+        <BarrasHorizontales
+          titulo="Lo recogido en cada campaña"
+          color="var(--grafica-mostrador)"
+          filas={comparativa}
+          pie="Los gastos de cada campaña ya están descontados."
+        />
       )}
 
       <div className="objetivos">
@@ -252,6 +285,9 @@ function TarjetaCampana({ campana, movimientos, onEditar, onAportar }: {
   const cuantas = cuantasAportaciones(movimientos, campana)
   const pct = comoVa(recaudado, campana.objetivo)
   const falta = loQueFalta(recaudado, campana.objetivo)
+  /* Los periodos son los de la campaña, no los doce del calendario: ver el
+     porqué en `porMesesDeLaCampana`. */
+  const porMeses = useMemo(() => porMesesDeLaCampana(movimientos, campana), [movimientos, campana])
 
   return (
     <article className={`panel campana ${campana.estado === 'cerrada' ? 'campana--cerrada' : ''}`}>
@@ -304,6 +340,39 @@ function TarjetaCampana({ campana, movimientos, onEditar, onAportar }: {
           : cuantas === 1 ? 'Una aportación.' : `${cuantas} aportaciones.`}
         {campana.fechaFin && ` Hasta el ${fechaEs(campana.fechaFin)}.`}
       </p>
+
+      {/*
+        CÓMO HA IDO ENTRANDO, MES A MES.
+
+        La barra de arriba dice CUÁNTO llevas; no dice si la campaña va rápida
+        o está parada, que es lo que decide si hay que empujar. Dos campañas
+        con la misma barra al 60 % no son lo mismo: una lleva tres meses
+        subiendo y la otra lleva tres meses quieta.
+
+        Plegada, porque es el segundo dato y no el primero: quien abre esta
+        pantalla mira la barra. Y sin tarjeta propia, que ya está dentro de la
+        de la campaña.
+
+        No sale si no hay ni una aportación: una gráfica en blanco en una
+        campaña recién abierta se lee como «esto no funciona» en vez de como
+        «todavía no hay nada», que es lo que dice la línea de arriba con todas
+        sus palabras.
+      */}
+      {porMeses.etiquetas.length > 1 && (
+        <details className="campana__evolucion">
+          <summary>
+            <span className="campana__evolucion-titulo">Cómo ha ido entrando</span>
+            <span className="campana__evolucion-que">Mes a mes, desde que se abrió</span>
+          </summary>
+          <ColumnasPorMes
+            titulo={`Lo recogido mes a mes en «${campana.nombre}»`}
+            series={[{ nombre: 'Recogido', color: 'var(--grafica-mostrador)', valores: porMeses.valores }]}
+            etiquetas={porMeses.etiquetas}
+            columna="Mes"
+            vacio="Todavía no ha entrado nada."
+          />
+        </details>
+      )}
 
       <footer className="campana__acciones">
         <button
@@ -630,6 +699,18 @@ function PanelProyectos({ creando, setCreando }: PropsDePanel) {
     setCreando(false)
   }
 
+  const avanceProyectos = useMemo(
+    () => ordenados
+      .map((p) => {
+        const t = tareasDelProyecto(tareas, p.id)
+        const v = comoVaElProyecto(t)
+        return { etiqueta: p.nombre, nota: `${v.hechas} de ${v.total}`, valor: v.pct, total: v.total }
+      })
+      .filter((f) => f.total > 0)
+      .map(({ etiqueta, nota, valor }) => ({ etiqueta, nota, valor })),
+    [ordenados, tareas],
+  )
+
   return (
     <>
 
@@ -639,6 +720,38 @@ function PanelProyectos({ creando, setCreando }: PropsDePanel) {
           arreglar la casa de hermandad, sacar el libro del centenario. También para lo que
           todavía es solo una idea de un cabildo — así no se pierde.
         </p>
+      )}
+
+      {/*
+        CUÁL VA MÁS RETRASADO.
+
+        Un proyecto es trabajo de meses y suele haber varios a la vez. Las
+        tarjetas los enseñan uno a uno; lo que no se ve en ninguna tarjeta es
+        cuál se ha quedado atrás, que es la pregunta del cabildo.
+
+        En TANTO POR CIENTO de tareas hechas, que es lo que miden los
+        proyectos —no llevan dinero, llevan tareas—. Y en el orden en que ya
+        están, que `ordenDeProyectos` pone delante lo que corre prisa:
+        reordenarlos por avance movería de sitio lo urgente.
+
+        Los que no tienen ni una tarea se quedan fuera: una barra al 0 % de
+        cero tareas dice «va retrasado» y lo que pasa es que todavía no se ha
+        escrito qué hay que hacer.
+      */}
+      {avanceProyectos.length > 1 && (
+        <BarrasHorizontales
+          titulo="Cómo va cada proyecto"
+          color="var(--grafica-internet)"
+          filas={avanceProyectos}
+          formato={(n) => `${n} %`}
+          /*
+           * EL TECHO ES 100, NO EL MAYOR DE LA LISTA. Con dos proyectos al
+           * 50 % los dos salían con la barra llena de punta a punta, y una
+           * barra llena se lee como «terminado».
+           */
+          techoFijo={100}
+          pie="Tareas hechas de las apuntadas en cada proyecto."
+        />
       )}
 
       <div className="objetivos">

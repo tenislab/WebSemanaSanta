@@ -120,7 +120,20 @@ import ZonaDeImpresion from './papeletas/ZonaDeImpresion'
 
 
 
-const FILTROS = ['Todos', 'Por renovar', 'Renovadas', 'Nuevas', 'No renovadas', 'Sin papeleta'] as const
+/*
+ * «PENDIENTES DE PAGO» ES EL ÚLTIMO Y NO ESTABA.
+ *
+ * La cabecera lleva desde siempre una cifra que dice cuántas papeletas están
+ * emitidas y sin cobrar, y no había forma de ver QUIÉNES SON. En las semanas
+ * antes de la salida esa es la pregunta del día, todos los días: se llamaba
+ * uno a uno mirando la lista entera.
+ *
+ * Va al final de la fila porque es de otra familia que las demás: las cinco
+ * primeras son el estado de RENOVACIÓN (si ha pedido sitio y cuál) y esta es
+ * el estado del COBRO. Se pueden combinar en la cabeza pero no en la fila, que
+ * es de una sola elección.
+ */
+const FILTROS = ['Todos', 'Por renovar', 'Renovadas', 'Nuevas', 'No renovadas', 'Sin papeleta', 'Pendientes de pago'] as const
 
 /** Valor centinela del selector para «papeleta personalizada» (no puede chocar con un nombre de cuerpo). */
 /*
@@ -225,7 +238,6 @@ export default function Papeletas() {
   const busqueda = useDeferredValue(query)
 
   const [filter, setFilter] = useState<(typeof FILTROS)[number]>('Todos')
-  const [orden, setOrden] = useState<'numero' | 'antiguedad'>('numero')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [pendingCuerpo, setPendingCuerpo] = useState<string>('')
   const [ajustesOpen, setAjustesOpen] = useState(false)
@@ -306,6 +318,9 @@ export default function Papeletas() {
         if (filter === 'Por renovar') return f.renovacion.estado === 'Por renovar'
         if (filter === 'No renovadas') return f.renovacion.estado === 'No renovada'
         if (filter === 'Sin papeleta') return f.renovacion.estado === 'Sin papeleta'
+        /* Emitida y sin cobrar. «Asignada» es ese estado: ya tiene sitio, el
+           dinero no ha entrado. Ver la cifra «Pendiente de pago». */
+        if (filter === 'Pendientes de pago') return f.renovacion.papeletaActual?.estado === 'Asignada'
         return true
       })
       .filter((f) => {
@@ -317,12 +332,26 @@ export default function Papeletas() {
           llano(f.hermano.dni).includes(q)
         )
       })
-      .sort((a, b) =>
-        orden === 'antiguedad'
-          ? a.hermano.antiguedad - b.hermano.antiguedad || (a.hermano.numero || Infinity) - (b.hermano.numero || Infinity)
-          : (a.hermano.numero || Infinity) - (b.hermano.numero || Infinity),
-      )
-  }, [hermanos, papeletas, campana, filter, busqueda, orden])
+      /*
+       * POR NÚMERO, Y SOLO POR NÚMERO.
+       *
+       * Aquí había un desplegable con dos opciones, «Por nº de hermano» y
+       * «Por antigüedad», y las dos daban LA MISMA LISTA: el número de
+       * hermano ES el puesto en el escalafón, y el escalafón se lleva por
+       * antigüedad. Ordenar por antigüedad y desempatar por número, que es
+       * lo que hacía la rama de arriba, es ordenar por número dando un rodeo.
+       *
+       * Llegó dicho así, y es exacto: «no tiene sentido filtrar por
+       * antigüedad o número ya que el número es la antigüedad».
+       *
+       * DONDE SÍ SE SEPARAN, para que conste: `antiguedad` es el año de alta
+       * y `numero` el puesto. Quien no tiene número —un hermano civil, o uno
+       * de baja— se va al final con el `|| Infinity`, igual en los dos casos.
+       * Y en una hermandad que haya renumerado mal, la lista buena sigue
+       * siendo la del número: es la que se usa para repartir el cortejo.
+       */
+      .sort((a, b) => (a.hermano.numero || Infinity) - (b.hermano.numero || Infinity))
+  }, [hermanos, papeletas, campana, filter, busqueda])
 
   /*
    * PARTIDA EN PÁGINAS PARA LA TABLA, Y SOLO PARA LA TABLA.
@@ -604,22 +633,29 @@ export default function Papeletas() {
 
 
       {/* Avisos de portada: lo que la secretaría debe mirar de un vistazo */}
-      {(stats.pendientePago > 0 || tramosCasiLlenos.length > 0 || solicitudesPendientes.length > 0 || (abierta && stats.porRenovar > 0)) && (
+      {(tramosCasiLlenos.length > 0 || solicitudesPendientes.length > 0) && (
         <div className="avisos-band">
           {solicitudesPendientes.length > 0 && (
             <button type="button" className="aviso aviso--info" onClick={() => setSolicitudesOpen(true)} style={{ cursor: 'pointer' }}>
               🔔 {solicitudesPendientes.length} solicitud{solicitudesPendientes.length === 1 ? '' : 'es'} de papeleta por revisar
             </button>
           )}
-          {stats.pendientePago > 0 && (
-            <span className="aviso aviso--warn">{stats.pendientePago} papeleta{stats.pendientePago === 1 ? '' : 's'} pendiente{stats.pendientePago === 1 ? '' : 's'} de pago</span>
-          )}
+          {/*
+            AQUÍ HABÍA DOS PASTILLAS MÁS: «N papeletas pendientes de pago» y
+            «N por renovar». Las dos decían un número que ya está en la fila de
+            filtros de abajo, y las dos tenían la misma forma que un filtro sin
+            serlo: se pulsaban y no pasaba nada.
+
+            «Por renovar» ya era un filtro. «Pendientes de pago» no existía y
+            ahora sí (ver `FILTROS`), que era lo que de verdad faltaba: el
+            número estaba y no se podía ver a quiénes.
+
+            Lo que queda en esta banda es lo que NO es un filtro: lo que hay que
+            atender (solicitudes) y lo que avisa de un tramo que se llena.
+          */}
           {tramosCasiLlenos.map((nombre) => (
             <span key={nombre} className="aviso aviso--warn">{nombre} casi completo</span>
           ))}
-          {abierta && stats.porRenovar > 0 && (
-            <span className="aviso aviso--neutral">{stats.porRenovar} por renovar</span>
-          )}
         </div>
       )}
 
@@ -671,16 +707,6 @@ export default function Papeletas() {
             </button>
           ))}
         </div>
-        <select
-          className="search-box"
-          style={{ maxWidth: '13rem' }}
-          value={orden}
-          onChange={(e) => setOrden(e.target.value as 'numero' | 'antiguedad')}
-          aria-label="Ordenar"
-        >
-          <option value="numero">Por nº de hermano</option>
-          <option value="antiguedad">Por antigüedad</option>
-        </select>
       </div>
 
       <div className="table-card">

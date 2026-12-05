@@ -414,9 +414,11 @@ with esperado (tabla, columna) as (
     ('lineas_venta'),
     ('movimientos_stock'),
     ('opciones_papeleta'),
+    ('pagos_tarjeta'),
     ('permisos_cargo'),
     ('registro_actividad'),
     ('reservas_tienda'),
+    ('suscriptores_web'),
     ('ventas'),
     ('web_publica')
 ), tablas_que_hay as (
@@ -608,17 +610,17 @@ select * from (
         then 'TU BASE NO SE HA ACTUALIZADO NUNCA'
       when coalesce((xpath('/row/valor/text()', query_to_xml(
              'select valor from esquema_gobergo where clave = ''version''',
-             false, true, '')))[1]::text::int, 0) < 74
+             false, true, '')))[1]::text::int, 0) < 75
         then 'TU BASE VA POR DETRÁS'
       else 'al día'
     end as "Qué pasa",
     'versión del esquema' as "Tabla",
     case
       when to_regclass('public.esquema_gobergo') is null
-        then 'debería ir por la 74: pega ACTUALIZAR.sql'
+        then 'debería ir por la 75: pega ACTUALIZAR.sql'
       else 'va por la ' || coalesce((xpath('/row/valor/text()', query_to_xml(
              'select valor from esquema_gobergo where clave = ''version''',
-             false, true, '')))[1]::text, '?') || ' y debería ir por la 74'
+             false, true, '')))[1]::text, '?') || ' y debería ir por la 75'
     end as "Columna"
 ) todo
 -- Lo que está al día se calla: si sale una sola fila, es que hay algo que ver.

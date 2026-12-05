@@ -274,3 +274,90 @@ export function useRecaudaciones() {
     'creada_en',
   )
 }
+
+/**
+ * CÓMO HA IDO ENTRANDO EL DINERO DE UNA CAMPAÑA, MES A MES.
+ *
+ * ============================================================================
+ * POR QUÉ ESTO Y NO LOS DOCE MESES DEL AÑO
+ * ============================================================================
+ *
+ * Una campaña no cabe en el año natural: el besapiés se abre en noviembre y se
+ * cierra en marzo. Pintada sobre los doce meses del calendario, el dato sale
+ * partido en dos trozos —uno en cada punta de la gráfica— con ocho columnas
+ * vacías en medio. Eso no se lee.
+ *
+ * Así que los periodos son LOS SUYOS: desde el mes de la primera aportación
+ * hasta el de la última, o hasta hoy si sigue abierta.
+ *
+ * ============================================================================
+ * LOS MESES SIN NADA SÍ SALEN
+ * ============================================================================
+ *
+ * Dentro del tramo, un mes en blanco es un dato: dice que la campaña estuvo
+ * parada, que es justo lo que se mira para saber si hay que empujar. Saltarse
+ * los meses vacíos pega noviembre con febrero como si fueran seguidos, y eso
+ * no es una gráfica, es un dibujo.
+ *
+ * ============================================================================
+ * LOS GASTOS SE RESTAN DEL MES EN QUE SE PAGARON
+ * ============================================================================
+ *
+ * Igual que en `loRecaudado`: una campaña tiene gastos —la imprenta de las
+ * huchas, el transporte— y enseñar lo bruto como si fuera lo disponible es
+ * mentir sobre cuánto falta. La suma de todas las columnas da exactamente lo
+ * que dice la barra de progreso; si no diera, una de las dos mentiría.
+ */
+export function porMesesDeLaCampana(
+  movimientos: readonly Movimiento[],
+  r: Recaudacion,
+  hoy: Date = new Date(),
+): { etiquetas: string[]; valores: number[] } {
+  const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  const cent = (n: number) => (Number.isFinite(n) ? Math.round(n * 100) : 0)
+
+  /*
+   * Clave «aaaa-mm», que ordena sola como texto y no se lía con los años.
+   *
+   * Y la fecha sale de `fechaIsoDelMovimiento`, que es el ayudante que ya usa
+   * este fichero para lo mismo: `movimientos.fecha` es TEXTO y lleva las dos
+   * formas —ISO y «05 feb 2026»—. Cortar la cadena a mano habría dejado la
+   * gráfica en blanco en media hermandad, que es justo el fallo que cazó el
+   * navegador al hacer las de la portada.
+   */
+  const porClave = new Map<string, number>()
+  for (const m of movimientos) {
+    if (!cuentaParaLaRecaudacion(m, r)) continue
+    const iso = fechaIsoDelMovimiento(m.fecha)
+    if (!iso) continue
+    const clave = iso.slice(0, 7)
+    porClave.set(clave, (porClave.get(clave) ?? 0) + (m.tipo === 'Ingreso' ? cent(m.importe) : -cent(m.importe)))
+  }
+  if (porClave.size === 0) return { etiquetas: [], valores: [] }
+
+  const claves = [...porClave.keys()].sort()
+  const [a1, m1] = claves[0].split('-').map(Number)
+  /*
+   * HASTA HOY SI SIGUE ABIERTA, y no hasta la última aportación. Una campaña
+   * que lleva tres meses sin recibir nada tiene que ENSEÑAR esos tres meses
+   * vacíos: cortar la gráfica en la última aportación la deja con buena cara
+   * justo cuando hay que preocuparse.
+   */
+  const ultima = claves[claves.length - 1].split('-').map(Number)
+  const cerrada = r.estado === 'cerrada'
+  const [a2, m2] = cerrada ? ultima : [hoy.getFullYear(), hoy.getMonth() + 1]
+  const finReal = a2 * 12 + m2 >= ultima[0] * 12 + ultima[1] ? [a2, m2] : ultima
+
+  const etiquetas: string[] = []
+  const valores: number[] = []
+  /* Tope de 24 meses: una campaña de cinco años daría sesenta columnas de
+     tres píxeles, que no se leen. Se queda con los dos últimos años. */
+  const desde = Math.max(a1 * 12 + (m1 - 1), finReal[0] * 12 + (finReal[1] - 1) - 23)
+  for (let t = desde; t <= finReal[0] * 12 + (finReal[1] - 1); t += 1) {
+    const anio = Math.floor(t / 12)
+    const mes = t % 12
+    etiquetas.push(`${MES_CORTO[mes]} ${String(anio).slice(2)}`)
+    valores.push((porClave.get(`${anio}-${String(mes + 1).padStart(2, '0')}`) ?? 0) / 100)
+  }
+  return { etiquetas, valores }
+}

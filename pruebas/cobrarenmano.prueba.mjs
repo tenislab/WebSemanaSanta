@@ -95,11 +95,20 @@ export default async function ({ cargar, caso }) {
    * Es lo que se hace con alguien delante esperando: si hay que buscarlo, se
    * acaba dando por pagado el recibo desde la lista y perdiendo el método, que
    * es justo lo que descuadraba la caja.
+   *
+   * ESTO PEDÍA «ANTES QUE LAS CIFRAS» Y AHORA PIDE «ANTES QUE LA LISTA», que
+   * es lo que de verdad protegía. El plegable bajó por debajo de los cuatro
+   * números para que la pantalla empiece por cómo va el ejercicio y no por un
+   * formulario en blanco; sigue viéndose sin bajar y sigue estando encima de
+   * la lista de recibos, que es a la que afecta.
+   *
+   * Lo que NO puede pasar es que acabe debajo de la tabla, donde hay que
+   * buscarlo con alguien esperando. Eso es lo que se vigila.
    */
   const posCobro = pantalla.indexOf('Cobrar a un hermano')
-  const posTabla = pantalla.indexOf('Recibos emitidos')
+  const posLista = pantalla.indexOf('<table>')
   caso('el apartado existe', true, posCobro > 0)
-  caso('y va antes que las cifras', true, posCobro < posTabla)
+  caso('y va antes que la lista de recibos', true, posLista > 0 && posCobro < posLista)
 
   await elCobroVaPlegado({ caso })
 }
@@ -176,8 +185,19 @@ async function elCobroVaPlegado({ caso }) {
    * perder lo que llevaba dentro sin que nada lo note: el que cobra en mano
    * necesita el buscador, el método SIN domiciliación y el botón por recibo.
    */
+  /*
+   * EL RECORTE VA DEL BLOQUE A SU PROPIO CIERRE, y antes iba «desde el
+   * plegable hasta las cifras». Eso daba por hecho que el plegable estaba
+   * ENCIMA de las cifras, y el día que bajó —para que la pantalla empezara por
+   * lo que pasa y no por un formulario— el recorte salió vacío y se cayeron de
+   * golpe las seis comprobaciones de aquí abajo: «sigue el buscador», «sigue
+   * el método»… todas en rojo con el buscador y el método intactos.
+   *
+   * Un guardia atado al VECINO se rompe cuando el vecino se muda. Atado a su
+   * propio cierre, no.
+   */
   const abre = pantalla.indexOf('cobro-en-mano')
-  const cierra = pantalla.indexOf('<section className="stat-grid">')
+  const cierra = pantalla.indexOf('</details>', abre)
   caso('se acota el plegable', true, abre > 0 && cierra > abre)
   const dentro = pantalla.slice(abre, cierra)
   caso('sigue el buscador de hermano', true, /id="cobro-en-mano"/.test(dentro))

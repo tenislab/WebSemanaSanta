@@ -1806,18 +1806,66 @@ span.logo-mark img { width: 100%; height: 100%; }
 /* Plegada de verdad: una franja de una línea (dos en móvil) con la barra
    fina encima. Antes, plegada seguía siendo una tarjeta de 200 px que dejaba
    las cifras del día por debajo del pliegue. */
-.guia--plegada { padding: 0 1rem 0.6rem; margin-bottom: 1.2rem; overflow: hidden; }
-.guia--plegada .guia__barra { height: 4px; margin: 0 -1rem 0.6rem; border-radius: 0; }
-.guia__franja {
-  display: flex; align-items: center; gap: 0.5rem 1rem; flex-wrap: wrap;
-  font-size: 0.9rem; color: var(--text-muted);
+/* ---------------------------------------------------------------------------
+   PLEGADA ES UNA FRANJA, Y UNA FRANJA ES UNA LÍNEA.
+
+   Medido antes de esto: 70 px en escritorio, con una tarjeta de fondo, una
+   banda de oro de 4 px de lado a lado y un botón granate del tamaño de los
+   botones de verdad de la página. Para decir «6 de 10». Llegó dicho así:
+   «esto es demasiado enorme, botón pequeño aquí».
+
+   Lo que se le quita, y por qué cada cosa:
+
+     · LA TARJETA. Un renglón dentro de una tarjeta con fondo, borde y sombra
+       es una banda vacía de parte a parte — lo mismo que ya se arregló en el
+       cobro en mano de Cuotas y en «mis datos» del área del hermano. Queda un
+       filete arriba y otro abajo.
+     · LA BANDA DE ORO DE LADO A LADO. Cuatro píxeles a sangre gritan más que
+       el dato. Pasa a ser una barra corta, al lado de la cuenta, como la de la
+       web pública: las dos franjas de la aplicación se leen ya igual.
+     · EL BOTÓN. `btn-sm` dentro de una franja sigue siendo el botón grande de
+       la página. Aquí se queda en un botón de franja: alto fijo de 28 px y
+       tipografía de 0,82 rem.
+
+   Lo que NO se le quita: sigue diciendo qué toca AHORA y sigue llevando allí
+   de un clic. Esconder eso dejaría un cajón cerrado que no dice nada, y un
+   cajón que no dice nada no se vuelve a abrir.
+   --------------------------------------------------------------------------- */
+.guia--plegada {
+  padding: 0; margin-bottom: 1rem; overflow: hidden;
+  background: none; box-shadow: none; border: 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0;
 }
-.guia__franja .guia__acciones { margin-left: auto; gap: 0.1rem; }
+/* La barra deja de ir a sangre: se mete en la franja, corta y al lado de la
+   cuenta, igual que la de la web pública. */
+.guia--plegada .guia__barra {
+  height: 6px; margin: 0; border-radius: 999px;
+  flex: 0 1 7rem; min-width: 4rem; order: 2;
+}
+.guia__franja {
+  display: flex; align-items: center; gap: 0.35rem 0.8rem; flex-wrap: wrap;
+  padding: 0.45rem 0.1rem;
+  font-size: 0.86rem; color: var(--text-muted);
+}
+/* `order: 4` y no el que toque por defecto: al dar `order` a la cuenta, a la
+   barra y al paso, los enlaces se quedaban en 0 y salían LOS PRIMEROS —antes
+   que «Primeros pasos»—, que es justo al revés de lo que se lee. */
+.guia__franja .guia__acciones { margin-left: auto; gap: 0.1rem; order: 4; }
 /* En la franja, retraer/apartar son enlaces discretos: el botón que pesa es «Empezar aquí». */
-.guia__franja .btn-ghost { padding: 0.25rem 0.45rem; font-size: 0.85rem; border-color: transparent; color: var(--text-muted); }
+.guia__franja .btn-ghost { padding: 0.2rem 0.4rem; font-size: 0.8rem; border-color: transparent; color: var(--text-muted); }
 .guia__franja .btn-ghost:hover { color: var(--text); }
-.guia__cuenta { white-space: nowrap; }
+/* El botón de la franja: pequeño de verdad, no `btn-sm`. */
+.guia__franja .btn-primary {
+  padding: 0.2rem 0.7rem; font-size: 0.82rem; min-height: 28px; line-height: 1.3;
+}
+.guia__cuenta { white-space: nowrap; order: 1; }
 .guia__cuenta b { color: var(--text); font-weight: 600; }
+.guia__franja .guia__siguiente { order: 3; font-size: 0.86rem; gap: 0.45rem; }
+/* El nombre del paso no parte la franja en dos: si no cabe, se recorta. */
+.guia__franja .guia__siguiente b {
+  max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 
 .guia__pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
 .guia__paso {
@@ -1861,6 +1909,15 @@ span.logo-mark img { width: 100%; height: 100%; }
 
 @media (max-width: 640px) {
   .guia { padding: 1rem 0.9rem; }
+  /*
+    Y LA PLEGADA SIGUE SIN RELLENO. Esta línea de aquí arriba pisaba al
+    `padding: 0` de `.guia--plegada`: las dos son un selector de una clase,
+    o sea la misma especificidad, y gana la que va DESPUÉS en el fichero —
+    esta—. Resultado medido: la franja medía 74 px y la banda 108, con 34 px
+    de relleno que nadie había pedido y que no se veían en el código de
+    `.guia--plegada`, donde uno los va a buscar.
+  */
+  .guia--plegada { padding: 0; }
   .guia__paso { flex-wrap: wrap; }
   .guia__paso .btn { margin-left: 2.1rem; }
 }
@@ -2143,7 +2200,21 @@ span.logo-mark img { width: 100%; height: 100%; }
 .pill--warn { background: var(--warn-bg); color: var(--warn-fg); }
 .pill--err { background: var(--err-bg); color: var(--err-fg); }
 .pill--off { background: var(--info-bg); color: var(--text-muted); }
-.pill--info { background: var(--info-bg); color: var(--gold); }
+/*
+  `--accent-text` Y NO `--gold`. Medido sobre `--info-bg`: el oro daba 3,26:1
+  en tema claro, por debajo del 4,5:1 que pide el texto pequeño —y la letra de
+  una pastilla es de 0,74 rem—. En oscuro iba bien (8,27), así que el fallo
+  solo le pasaba a la mitad de la gente, que es el que nadie reproduce.
+
+  `--accent-text` es morado en claro y oro en oscuro, que es exactamente para
+  lo que se partió el acento en dos: 9,31:1 y 8,27:1. `--oro-800`, que es el
+  oro oscuro para texto pequeño sobre marfil, se queda en 4,44 — a seis
+  centésimas, o sea que no.
+
+  Esto se veía en toda la aplicación, no solo en la ficha del hermano: salió
+  aquí porque la cabecera dejó de vestir sus pastillas con un color propio.
+*/
+.pill--info { background: var(--info-bg); color: var(--accent-text); }
 .pill--restricted { background: var(--restricted-bg); color: var(--restricted-fg); }
 .pill--restricted::before { content: none; }
 .pill--restricted svg { width: 11px; height: 11px; }
@@ -2854,19 +2925,59 @@ span.logo-mark img { width: 100%; height: 100%; }
 .table-muted { color: var(--text-muted); font-style: italic; }
 .table-subtle { color: var(--text-muted); font-size: 0.82rem; }
 
+/* ---------------------------------------------------------------------------
+   `.assign-box`: UN GRUPO DE CAMPOS, NO UNA LOSA
+
+   Era una tarjeta rellena de `--bg-sunken` con borde y redondeo, y está en 47
+   ficheros. En la ficha de un hermano salían SIETE seguidas —corregir la
+   ficha, contacto, etiquetas, cobro, administración— con las secciones de al
+   lado ya sin marco desde la ronda de interfaz. La mezcla es lo que canta.
+
+   PERO NO ES UN `background: none` Y YA, y por eso se midió antes de tocar
+   nada. Estas cajas son GRUPOS DE FORMULARIO: quitarles el marco sin más
+   pierde el agrupado —se deja de ver dónde empieza y acaba cada bloque de
+   campos— y, peor, los campos de dentro iban rellenos de `--bg-raised` para
+   destacar sobre el fondo hundido de la caja. Sin ese fondo, un campo blanco
+   dentro de un cajón blanco desaparece.
+
+   LO QUE DIJO LA MEDIDA (`scripts/caza/ver-cajas-de-formulario.mjs`, ocho
+   pantallas y los dos temas): NINGUNA de estas cajas se apoya en el fondo de
+   la página; todas van dentro de algo elevado —un cajón, un panel—. Así que
+   los campos pueden usar el fondo de control de la casa, `--bg`, que es
+   marfil sobre blanco y carbón sobre gris: se ven en los dos.
+
+   Queda un filete arriba, que es lo que mantiene el agrupado: dos cajas
+   seguidas se siguen leyendo como dos bloques.
+   --------------------------------------------------------------------------- */
 .assign-box {
-  background: var(--bg-sunken); border: 1px solid var(--line); border-radius: var(--radius-sm);
-  padding: 1rem; margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem;
+  background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0;
+  padding: 0.9rem 0 0; margin-bottom: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem;
 }
+/* Una caja dentro de otra no lleva su propio filete: serían dos rayas
+   pegadas, y la de dentro no separa nada que la de fuera no separase ya. */
+.assign-box .assign-box { border-top: 0; padding-top: 0; }
 .assign-box label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
 .assign-box__row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+/*
+  SIN FONDO PROPIO, Y ESO ARREGLA ALGO QUE NADIE HABÍA VISTO.
+
+  La lista de arriba nombra `input[type='text']`, `select` y `textarea`. Un
+  `input[type='email']` o un `type='tel'` NO entraban, así que se quedaban con
+  el fondo de la regla base —marfil— mientras el campo de texto de al lado
+  salía blanco: DOS COLORES DE CAMPO EN EL MISMO FORMULARIO. Medido en la
+  ficha del hermano: «Datos de contacto» en marfil y «Datos propios de la
+  hermandad» en blanco, uno debajo del otro.
+
+  Quitando el fondo de aquí, todos los campos usan el de la regla base y la
+  rareza se va sola. Lo que SÍ se queda es el tamaño: dentro de un grupo los
+  campos son algo más altos y ocupan la fila entera.
+*/
 .assign-box__row select,
 .assign-box__row input[type='text'],
 .assign-box select,
 .assign-box input[type='text'],
 .assign-box textarea {
   flex: 1; width: 100%; padding: 0.6rem 0.7rem; font: inherit; font-size: 0.88rem;
-  color: var(--text); background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
 }
 .assign-box textarea { resize: vertical; min-height: 3.2rem; }
 .assign-box .field label { color: var(--text); }
@@ -3354,15 +3465,15 @@ span.logo-mark img { width: 100%; height: 100%; }
 /* Progreso de la web, en UNA línea: dice cuánto queda sin robarle media
    pantalla al editor. Se despliega para ver qué falta exactamente. */
 .cms-progreso {
-  display: flex; align-items: center; gap: 0.8rem; width: 100%;
-  padding: 0.7rem 1rem;
+  display: flex; align-items: center; gap: 0.7rem; width: 100%;
+  padding: 0.45rem 0.9rem;
   background: none; border: 0; cursor: pointer;
   font: inherit; font-size: 0.86rem; color: var(--text); text-align: left;
 }
 .cms-progreso:hover { background: var(--bg-sunken); }
 .cms-progreso__pct { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cms-progreso__barra {
-  flex: 0 1 11rem; height: 8px; min-width: 5rem;
+  flex: 0 1 7rem; height: 6px; min-width: 4rem;
   background: color-mix(in srgb, var(--text) 13%, transparent);
   border-radius: 999px; overflow: hidden;
 }
@@ -3371,7 +3482,13 @@ span.logo-mark img { width: 100%; height: 100%; }
   background: linear-gradient(90deg, var(--gold), var(--accent));
   transition: width 0.3s;
 }
-.cms-progreso__texto { flex: 1; min-width: 0; color: var(--text-muted); font-size: 0.83rem; overflow-wrap: anywhere; }
+/* UNA LÍNEA, Y SI NO CABE SE RECORTA. Con `overflow-wrap: anywhere` el texto
+   se partía en tres renglones y la franja medía 107 px en un móvil de 390 —más
+   que las dos filas de cifras de debajo—. Lo que no cabe se lee abriendo. */
+.cms-progreso__texto {
+  flex: 1 1 6rem; min-width: 0; color: var(--text-muted); font-size: 0.83rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .cms-progreso__flecha { color: var(--text-muted); font-size: 0.68rem; }
 /* Con más peso que `.cms-avisos__lista li span`, que la estiraba a lo ancho. */
 .cms-avisos__lista li span.cms-avisos__marca {
@@ -6930,48 +7047,66 @@ html:has(.sitio) { scroll-behavior: smooth; }
 .col-marca { width: 1%; padding-right: 0 !important; }
 .col-marca input { width: 17px; height: 17px; cursor: pointer; vertical-align: middle; }
 
-/* ---------------- Ficha del hermano: cabecera con cara ---------------- */
+/* ---------------------------------------------------------------------------
+   FICHA DEL HERMANO: LA CABECERA
+
+   Esto era un BLOQUE DE COLOR A SANGRE con degradado, y el color salía de un
+   hash del nombre: a Jaime Rivas le tocaba verde, al siguiente azul, al
+   siguiente naranja. Dentro iban seis pastillas vestidas para ese fondo.
+
+   Dos cosas no cuadraban después de la ronda de interfaz:
+
+     · EL COLOR NO SIGNIFICABA NADA. Verde en esta aplicación es «al día» y
+       ámbar es «pendiente»: un hermano con la cuota sin pagar se abría dentro
+       de una tarjeta verde porque su nombre sumaba lo que sumaba. El color
+       decía algo y lo que decía era mentira.
+     · ERA LA ÚLTIMA CAJA. El resto del panel ya son cifras sin marco y
+       separadores finos; esto seguía siendo una tarjeta con degradado y
+       sombra, y encima la primera que se ve al abrir.
+
+   Lo que se queda: el tono del nombre EN EL AVATAR, exactamente igual que en
+   la fila de la lista de la que se viene. Ahí sí sirve —se reconoce a la
+   persona de un vistazo, y es un círculo de 44 px, no media pantalla—, y de
+   paso la ficha y la lista se parecen, que es lo que se pedía.
+
+   Lo demás pasa a la gramática de todo lo nuevo: hairline debajo, tinta de la
+   página y las pastillas normales, sin vestir.
+   --------------------------------------------------------------------------- */
 .ficha-hero {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  margin-bottom: 1rem;
-  padding: 0.95rem 1.05rem;
-  border-radius: 14px;
-  color: var(--tono-tinta);
-  background:
-    linear-gradient(135deg, var(--tono), color-mix(in srgb, var(--tono) 72%, #000));
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+  padding: 0 0 0.9rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
 }
 .ficha-hero__avatar {
   flex: none;
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--tono-tinta) 22%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tono-tinta) 35%, transparent);
-  font-size: 1.05rem;
+  /* La MISMA cuenta que `.row-avatar`: 15 % del tono sobre el fondo hundido y
+     el borde al 28 %. Si se cambia una, se cambian las dos — la ficha y la
+     fila son la misma persona y tienen que verse igual. */
+  background: color-mix(in srgb, var(--tono, var(--text-muted)) 15%, var(--bg-sunken));
+  border: 1px solid color-mix(in srgb, var(--tono, var(--line)) 28%, var(--line));
+  color: color-mix(in srgb, var(--tono, var(--text)) 60%, var(--text));
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 .ficha-hero__quien { min-width: 0; }
-.ficha-hero__quien b { display: block; font-size: 1.06rem; line-height: 1.25; }
+.ficha-hero__quien b { display: block; font-size: 1rem; line-height: 1.25; }
 .ficha-hero__quien small {
   display: block;
-  margin-top: 0.15rem;
+  margin-top: 0.1rem;
   font-size: 0.79rem;
-  /* 0,82 dejaba el texto pequeño por debajo de 4,5:1 en los tonos claros. */
-  opacity: 0.92;
+  color: var(--text-muted);
 }
-.ficha-hero__pills { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
-/* Las pastillas van sobre un fondo de color: se visten para el sitio. */
-.ficha-hero__pills .pill {
-  /* 20 % aclaraba tanto el fondo que la pastilla bajaba de 4,5:1. */
-  background: color-mix(in srgb, var(--tono-tinta) 12%, transparent);
-  color: var(--tono-tinta);
-  border: 1px solid color-mix(in srgb, var(--tono-tinta) 38%, transparent);
-}
+.ficha-hero__pills { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
 .ficha-cumple {
   margin: -0.5rem 0 1rem;
   padding: 0.5rem 0.75rem;
@@ -9556,3 +9691,380 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
   padding: 0.32rem 0.6rem; border-radius: 999px; white-space: nowrap;
 }
 .panel-demo__barra-abajo .es-activo { background: var(--morado-700); color: var(--marfil-100); font-weight: 600; }
+
+
+/* ===========================================================================
+   EL ÁREA DEL HERMANO: «MIS DATOS Y MI CUENTA», PLEGADO
+   ===========================================================================
+   Las cinco secciones que un hermano toca una vez —foto, contacto,
+   domiciliación, contraseña, privacidad— van dentro de un plegable. Cerrado es
+   una línea; abierto, exactamente lo de siempre.
+
+   Cerrado NO es una tarjeta, por lo mismo que el cobro en mano de Cuotas: una
+   tarjeta con fondo, borde y sombra alrededor de un renglón es una banda vacía
+   de parte a parte. Abierto sí, porque entonces hay formularios dentro y
+   conviene ver dónde empieza y dónde acaba.
+   =========================================================================== */
+.portal__ajustes {
+  margin-top: 1.4rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0.2rem 0;
+}
+.portal__ajustes[open] {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-raised); padding: 0.9rem 1.1rem 1.1rem;
+}
+.portal__ajustes > summary {
+  cursor: pointer; list-style: none;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.7rem;
+  padding: 0.8rem 0.2rem;
+  /* 44 px de alto mínimo: esto se pulsa con el pulgar en un móvil. */
+  min-height: 44px;
+}
+.portal__ajustes > summary::-webkit-details-marker { display: none; }
+.portal__ajustes > summary::after {
+  content: '▾'; margin-left: auto; color: var(--text-muted); font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+.portal__ajustes[open] > summary::after { transform: rotate(180deg); }
+.portal__ajustes > summary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .portal__ajustes > summary::after { transition: none; } }
+
+.portal__ajustes-titulo { font-weight: 600; font-size: 1rem; }
+.portal__ajustes-que { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Dentro, las cinco secciones de siempre: la primera sin su margen de arriba,
+   que ya lo pone el plegable. */
+.portal__ajustes-dentro > .portal__section:first-child { margin-top: 0.4rem; }
+
+/* ===========================================================================
+   LO QUE VIENE, EN EL ÁREA DEL HERMANO
+   La rejilla de un mes mide 546 px en un móvil y en un mes flojo no dice
+   nada: el hermano se la tragaba entera para leer «no hay actos». Delante van
+   los cuatro siguientes actos de verdad, en cuatro renglones; el mes entero
+   queda detrás de un plegable, con la misma mecánica que «Mis datos y mi
+   cuenta» —renglón cerrado, sin tarjeta; contenido al abrir—.
+   =========================================================================== */
+.portal__proximos {
+  list-style: none; margin: 0.6rem 0 0; padding: 0;
+  display: flex; flex-direction: column;
+}
+.portal__proximos > li {
+  display: flex; align-items: baseline; gap: 0.7rem;
+  padding: 0.6rem 0.1rem;
+  border-top: 1px solid var(--line-soft, var(--line));
+}
+.portal__proximos > li:first-child { border-top: 0; }
+.portal__proximos > li > div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.portal__proximos b { font-weight: 600; }
+.portal__proximos small { color: var(--text-muted); font-size: 0.82rem; }
+
+.portal__mes {
+  margin-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  padding: 0.1rem 0;
+}
+.portal__mes > summary {
+  cursor: pointer; list-style: none;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.7rem;
+  padding: 0.7rem 0.2rem;
+  /* 44 px: esto se pulsa con el pulgar. */
+  min-height: 44px;
+}
+.portal__mes > summary::-webkit-details-marker { display: none; }
+.portal__mes > summary::after {
+  content: '▾'; margin-left: auto; color: var(--text-muted); font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+.portal__mes[open] > summary::after { transform: rotate(180deg); }
+.portal__mes > summary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .portal__mes > summary::after { transition: none; } }
+
+.portal__mes-titulo { font-weight: 600; font-size: 0.95rem; }
+.portal__mes-que { color: var(--text-muted); font-size: 0.82rem; }
+
+/* ===========================================================================
+   LA CABECERA DEL ÁREA DEL HERMANO, EN MÓVIL
+   Medido en 390 px: el saludo ocupaba 260 px y las cinco cifras otros 380, o
+   sea 640 px —tres cuartos de pantalla— antes de que empezase nada de lo que
+   el hermano viene a ver. Aquí se le quita aire al saludo y a las cifras sin
+   tocar nada en escritorio, donde las cifras caben en una fila de 149 px.
+   =========================================================================== */
+@media (max-width: 560px) {
+  .portal__welcome { gap: 0.8rem; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+  .portal__welcome-avatar { width: 46px; height: 46px; font-size: 1.05rem; }
+  .portal__welcome h1 { font-size: 1.3rem; }
+  .portal__cards { gap: 0.6rem; margin-bottom: 1rem; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .portal__card-mini { padding: 0.7rem 0.8rem; border-radius: 12px; }
+  .portal__card-mini__value { font-size: 1.1rem; }
+  .portal__card-mini__label { font-size: 0.68rem; }
+}
+
+/* ===========================================================================
+   LA CABECERA DEL PORTAL, EN MÓVIL
+   Medido a 390 px: «Real e Ilustre Hermandad de Nuestro Padre Jesús» se partía
+   en CUATRO RENGLONES y la cabecera —que va pegada arriba— se comía 300 px de
+   los 844 de la pantalla. El hermano llegaba al saludo con un tercio de móvil
+   gastado en leer el nombre de su propia hermandad, que ya sabe.
+
+   Se acota a dos renglones con puntos suspensivos. El nombre entero sigue
+   estando en el `title` del escudo y en el saludo de la página, así que no se
+   pierde: solo deja de ocupar media pantalla.
+   =========================================================================== */
+@media (max-width: 560px) {
+  .portal__head { padding: 0.6rem 1rem; gap: 0.6rem; }
+  .portal__brand { gap: 0.5rem; min-width: 0; }
+  .portal__logo { width: 32px; height: 32px; }
+  .portal__brand > span { min-width: 0; }
+  .portal__brand b {
+    font-size: 0.88rem; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* ===========================================================================
+   LA FRANJA DE PRIMEROS PASOS, EN MÓVIL
+   Medido a 390 px: 168 px, cuatro renglones —cuenta, barra, «Lo siguiente: el
+   paso» y los dos enlaces— para decir «6 de 10». Más alto que la banda sin
+   apretar de escritorio. Aquí se queda en dos renglones: arriba la cuenta con
+   su barra y los dos enlaces; abajo el paso que toca con su botón.
+   =========================================================================== */
+@media (max-width: 560px) {
+  .guia__franja { gap: 0.25rem 0.55rem; padding: 0.4rem 0.1rem; font-size: 0.82rem; }
+  /* «Lo siguiente:» se cae: el nombre del paso en negrita ya dice que es lo
+     que toca, y el botón de al lado dice qué hacer con él. */
+  .guia__siguiente-eti { display: none; }
+  /*
+    LA BARRA SE CAE, Y NO SE PIERDE NADA. Medido: la franja mide 326 px de
+    ancho en un móvil de 390, y dentro hay que meter «Primeros pasos · 5 de
+    10» (154 px), la barra (48) y los dos enlaces (180). No caben: 400 > 326,
+    y de ahí salían los TRES renglones.
+
+    De las tres cosas, la barra es la única que no dice nada que no esté ya
+    escrito al lado con todas sus letras —«5 de 10»—. Así que en el móvil se
+    va ella, y la franja cabe en dos renglones. En escritorio se queda, que
+    ahí sí sobra sitio.
+  */
+  .guia--plegada .guia__barra { display: none; }
+  .guia__franja .guia__acciones { order: 2; gap: 0; }
+  .guia__franja .btn-ghost { padding: 0.2rem 0.3rem; font-size: 0.74rem; }
+  .guia__franja .guia__siguiente { flex: 1 1 100%; order: 4; margin-top: 0.1rem; }
+  .guia__franja .guia__siguiente b { max-width: 13rem; }
+}
+/* Las dos etiquetas de los enlaces de la franja: la larga en escritorio, la
+   corta en el móvil. Nunca las dos a la vez. */
+.guia__eti-corta { display: none; }
+@media (max-width: 560px) {
+  .guia__eti-larga { display: none; }
+  .guia__eti-corta { display: inline; }
+}
+
+/* ===========================================================================
+   LAS GRÁFICAS DE LA PORTADA, EN CRISTAL
+
+   Dos gráficas, una al lado de otra en escritorio y una debajo de otra en el
+   móvil. El recuadro de cristal es lo que se pidió, y aquí vale la pena: el
+   Inicio tiene un degradado de fondo —el color de la hermandad— y un panel
+   translúcido lo deja pasar en vez de taparlo con un rectángulo opaco.
+
+   `backdrop-filter` NO SE DA POR HECHO. Donde no lo haya, `--glass-surface`
+   sigue siendo un color con alfa y el panel se ve igual de legible, solo que
+   sin el desenfoque. Lo que no se hace es fiar la legibilidad al desenfoque:
+   el texto va sobre `--glass-surface`, que ya tiene opacidad de sobra.
+
+   Y las gráficas de dentro pierden su marco: dos tarjetas dentro de otra
+   tarjeta son tres bordes para dos gráficas.
+   =========================================================================== */
+.dash-graficas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.2rem;
+  margin-bottom: 1.4rem;
+  padding: 1.2rem 1.3rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+.dash-graficas .grafica {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  .dash-graficas { padding: 0.9rem 1rem; gap: 1.4rem; }
+}
+
+/* ===========================================================================
+   LA EVOLUCIÓN DE UNA CAMPAÑA, PLEGADA DENTRO DE SU TARJETA
+
+   La barra de la tarjeta dice CUÁNTO llevas; esto dice si va rápida o está
+   parada, que es lo que decide si hay que empujar. Es el segundo dato, no el
+   primero, así que va plegado: quien abre la pantalla mira la barra.
+
+   Misma mecánica que «Mis datos y mi cuenta» del área del hermano y que «Ver
+   el mes completo» del calendario — un renglón cerrado, sin tarjeta, porque
+   ya está dentro de la tarjeta de la campaña.
+   =========================================================================== */
+.campana__evolucion {
+  margin-top: 0.8rem;
+  border-top: 1px solid var(--line);
+  padding: 0.1rem 0;
+}
+.campana__evolucion > summary {
+  cursor: pointer; list-style: none;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.7rem;
+  padding: 0.6rem 0.1rem;
+  /* 44 px: esto se pulsa con el pulgar. */
+  min-height: 44px;
+}
+.campana__evolucion > summary::-webkit-details-marker { display: none; }
+.campana__evolucion > summary::after {
+  content: '▾'; margin-left: auto; color: var(--text-muted); font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+.campana__evolucion[open] > summary::after { transform: rotate(180deg); }
+.campana__evolucion > summary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .campana__evolucion > summary::after { transition: none; } }
+
+.campana__evolucion-titulo { font-weight: 600; font-size: 0.95rem; }
+.campana__evolucion-que { color: var(--text-muted); font-size: 0.82rem; }
+
+/* La gráfica de dentro no lleva su propio marco: ya está dentro de dos. */
+.campana__evolucion .grafica {
+  margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+}
+
+/* ===========================================================================
+   EL CORTEJO DIBUJADO
+
+   Una franja por cuerpo, leída de izquierda a derecha como camina: delante la
+   cruz de guía, detrás los tramos en su orden, y el paso cerrando.
+
+   EL ANCHO DE CADA BLOQUE ES SU AFORO, y ahí está la idea entera: un tramo de
+   cuarenta ocupa el doble de calle que uno de veinte, así que ocupa el doble
+   de franja. Con todos los bloques iguales esto sería la tabla puesta en
+   horizontal.
+
+   NO SE FÍA DEL COLOR. Cada bloque lleva escrito su número y su «5/40», y los
+   dos avisos —exceso de aforo e incidencia— llevan una señal además del
+   color: esto se imprime en blanco y negro y se mira de lejos el día de la
+   salida.
+   =========================================================================== */
+.esquema {
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.esquema__titulo { font-size: 1.05rem; margin: 0 0 0.25rem; }
+.esquema__lead { color: var(--text-muted); font-size: 0.86rem; margin: 0 0 1rem; max-width: 62ch; }
+
+.esquema__cuerpo + .esquema__cuerpo { margin-top: 1.1rem; }
+.esquema__cuerpo-nombre {
+  display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap;
+  font-size: 0.86rem; font-weight: 600; margin: 0 0 0.4rem;
+}
+.esquema__cuerpo-cuenta { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* Dos píxeles de hueco entre bloques: pegados, dos tramos contiguos del mismo
+   color se leen como uno solo y la cuenta de tramos sale mal de un vistazo. */
+.esquema__fila { display: flex; align-items: stretch; gap: 2px; }
+
+.esquema__tramo {
+  position: relative; overflow: hidden;
+  /* Para la «container query» del nombre: quien decide si el nombre cabe es
+     el ancho del bloque, no su aforo. */
+  container-type: inline-size;
+  display: flex; flex-direction: column; justify-content: center; gap: 0.1rem;
+  /* 52 px de alto: con menos no caben las dos líneas y hay que apuntar con el
+     dedo para abrir el tramo. */
+  min-height: 52px;
+  padding: 0.3rem 0.4rem;
+  appearance: none;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
+}
+.esquema__tramo:first-child { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+.esquema__tramo:hover { border-color: var(--line-strong); }
+.esquema__tramo:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* Lo cubierto. Va detrás del texto, no encima: un relleno por encima del
+   número lo tapa justo en el tramo que está lleno, que es el que más se mira. */
+.esquema__relleno {
+  position: absolute; inset: 0 auto 0 0; z-index: 0;
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  transition: width 0.3s ease;
+}
+@media (prefers-reduced-motion: reduce) { .esquema__relleno { transition: none; } }
+
+.esquema__orden {
+  position: relative; z-index: 1;
+  font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/*
+  EL NOMBRE DEL TRAMO, SI CABE.
+
+  Está siempre en el HTML —el lector de pantalla lo lee aunque el bloque sea
+  de cincuenta píxeles— y se enseña solo cuando el BLOQUE mide lo bastante.
+  Con un umbral de aforo en vez de ancho acertaría unas veces y otras no: un
+  tramo de cuarenta en un cortejo de nueve puede quedar más estrecho que uno
+  de ocho en un cortejo de tres.
+*/
+.esquema__nombre { display: none; }
+@container (min-width: 8rem) {
+  .esquema__nombre {
+    position: relative; z-index: 1;
+    display: block;
+    font-size: 0.78rem; line-height: 1.2;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+}
+.esquema__cuenta {
+  position: relative; z-index: 1;
+  font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* La señal: un redondel con «!» o «?». El color acompaña, no informa solo. */
+.esquema__señal {
+  position: absolute; top: 3px; right: 3px; z-index: 1;
+  width: 15px; height: 15px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 0.68rem; font-weight: 800; line-height: 1;
+}
+.esquema__tramo--excede { border-color: var(--err-fg, #a3302b); }
+.esquema__tramo--excede .esquema__señal { background: var(--err-fg, #a3302b); color: #fff; }
+.esquema__tramo--incidencia { border-color: var(--warn-fg, #b8860b); }
+.esquema__tramo--incidencia .esquema__señal { background: var(--warn-fg, #b8860b); color: #fff; }
+
+/* El paso cierra su cortejo: macizo, para que se lea como el final de la
+   fila y no como un tramo más. */
+.esquema__paso {
+  flex: 0 0 auto;
+  display: grid; place-items: center;
+  min-width: 4.2rem; padding: 0 0.7rem;
+  border-radius: 5px 14px 14px 5px;
+  background: var(--accent);
+  color: var(--accent-ink, #fff);
+  font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  /*
+    EN EL MÓVIL LA FRANJA SE DESLIZA, NO SE PARTE. Con `flex-wrap`, un cortejo
+    de nueve tramos se parte en tres renglones y deja de ser una fila: el
+    dibujo entero vale porque se lee como una procesión. Así que se desliza a
+    lo ancho, y lo que se encoge es lo de dentro.
+  */
+  .esquema__fila { overflow-x: auto; padding-bottom: 0.3rem; }
+  .esquema__tramo { min-height: 46px; }
+  .esquema__cuenta { font-size: 0.72rem; }
+}

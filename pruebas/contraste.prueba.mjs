@@ -18,6 +18,76 @@ export default async function ({ cargar, caso }) {
   await ningunTokenInventado({ caso })
   await laTintaSobreElOro({ cargar, caso })
   await lasInicialesDelAvatar({ cargar, caso })
+  await lasPastillasDeColor({ cargar, caso })
+}
+
+/*
+ * LAS PASTILLAS DE COLOR, EN LOS DOS TEMAS.
+ *
+ * `.pill--info` era oro sobre `--info-bg` y daba 3,26:1 en tema claro: por
+ * debajo del 4,5:1 que pide el texto pequeño, y la letra de una pastilla es de
+ * 0,74 rem. En oscuro iba bien —8,27— así que el fallo solo le pasaba a la
+ * mitad de la gente, que es el que nadie reproduce. Salió a la vista el día
+ * que la cabecera de la ficha del hermano dejó de vestir sus pastillas con un
+ * color propio, pero estaba en TODA la aplicación.
+ *
+ * Se miran las cuatro parejas de pastilla de un tirón, y los colores se LEEN
+ * de los tokens, no se copian: si alguien retoca un token, esto mide el nuevo.
+ */
+async function lasPastillasDeColor({ cargar, caso }) {
+  const { readFile } = await import('node:fs/promises')
+  const css = await readFile('src/styles/global.css', 'utf8')
+  const m = await cargar('src/lib/contraste.ts')
+
+  function bloqueDe(selector) {
+    const i = css.indexOf(selector)
+    if (i < 0) return null
+    const abre = css.indexOf('{', i)
+    let nivel = 0
+    for (let j = abre; j < css.length; j += 1) {
+      if (css[j] === '{') nivel += 1
+      else if (css[j] === '}') { nivel -= 1; if (nivel === 0) return css.slice(abre + 1, j) }
+    }
+    return null
+  }
+  const claro = bloqueDe(':root {')
+  const oscuro = bloqueDe(":root[data-theme='dark']")
+  function valor(token, bloque) {
+    for (let i = 0; i < 10; i += 1) {
+      const enBloque = [...bloque.matchAll(new RegExp(`${token}:\\s*([^;]+);`, 'g'))].pop()
+      const enRaiz = [...claro.matchAll(new RegExp(`${token}:\\s*([^;]+);`, 'g'))].pop()
+      const hallado = enBloque ?? enRaiz
+      if (!hallado) return null
+      const bruto = hallado[1].trim()
+      const dentro = bruto.match(/^var\((--[\w-]+)\)$/)
+      if (!dentro) return bruto
+      token = dentro[1]
+    }
+    return null
+  }
+
+  /*
+   * Los pares se LEEN de la hoja: `.pill--algo { background: var(--x); color:
+   * var(--y); }`. Así, una pastilla nueva entra sola en la prueba en vez de
+   * quedarse sin mirar hasta que alguien se acuerde de apuntarla aquí.
+   */
+  const pares = [...css.matchAll(/\.pill--([\w-]+) \{ background: var\((--[\w-]+)\); color: var\((--[\w-]+)\); \}/g)]
+    .map((x) => [x[1], x[2], x[3]])
+  caso('se encuentran las pastillas de color en la hoja (si no, esto no mide nada)',
+    true, pares.length >= 3)
+
+  const flojos = []
+  for (const [tema, bloque] of [['claro', claro], ['oscuro', oscuro]]) {
+    for (const [nombre, tokFondo, tokTinta] of pares) {
+      const fondo = valor(tokFondo, bloque)
+      const tinta = valor(tokTinta, bloque)
+      if (!fondo || !tinta || !fondo.startsWith('#') || !tinta.startsWith('#')) continue
+      const c = m.contraste(tinta, fondo)
+      /* 4,5:1 y no 3: la letra de una pastilla es de 0,74 rem, texto pequeño. */
+      if (c < 4.5) flojos.push(`pill--${nombre} en ${tema}: ${c.toFixed(2)}:1`)
+    }
+  }
+  caso('todas las pastillas de color pasan 4,5:1 en los dos temas', [], flojos)
 }
 
 /*

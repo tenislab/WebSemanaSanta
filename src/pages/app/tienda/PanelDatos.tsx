@@ -20,7 +20,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { formatCurrency } from '../../../lib/format'
 import { hoyIso } from '../../../lib/hoy'
 import { useDatosTienda } from '../../../lib/tienda'
-import { BarrasHorizontales, ColumnasPorMes, RepartoPorCanal } from '../../../components/GraficasTienda'
+import { BarrasHorizontales, ColumnasPorMes, RepartoPorCanal } from '../../../components/Graficas'
 import {
   comoPagaLaGente, doceMeses, losQueMasSeVenden, resumenDeTienda, type FiltroCanal,
 } from '../../../data/tienda'

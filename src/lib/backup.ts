@@ -41,14 +41,81 @@ const EXCLUIR = new Set(['cabildo-demo-user', 'cabildo-hermandad-espejada', 'cab
  * la mitad. Una copia de seguridad incompleta es peor que no tenerla, porque
  * se descubre el día que hace falta.
  *
- * Es la misma lista que lleva `hermandad_id` en `multi-hermandad.sql`, así que
- * las políticas de acceso ya se encargan de que solo salgan las filas propias.
+ * ----------------------------------------------------------------------------
+ * ERAN 20 DE 51, Y NO SE DECÍA
+ * ----------------------------------------------------------------------------
+ *
+ * Y volvió a pasar exactamente lo que dice el párrafo de arriba, un piso más
+ * abajo. La lista se escribió cuando el esquema tenía estas veinte tablas, y
+ * desde entonces han entrado la tienda, los proyectos, los certificados, los
+ * mandatos SEPA, los pagos con tarjeta… y NINGUNA se añadió aquí. Medido: 20
+ * tablas de 51.
+ *
+ * Lo que lo hacía grave no era el número: era que no se notaba. El apartado
+ * `fallos` del archivo solo apunta las tablas que se INTENTARON traer y
+ * fallaron, nunca las que no se intentaron, así que la copia salía sin un solo
+ * aviso y con la mitad de la tienda y de la tesorería fuera.
+ *
+ * ----------------------------------------------------------------------------
+ * EL ORDEN ES PARTE DE LA LISTA: PADRES ANTES QUE HIJOS
+ * ----------------------------------------------------------------------------
+ *
+ * Esta misma lista y este mismo orden los usan DOS cosas más, y una lo lee al
+ * revés:
+ *
+ *   · `lib/restaurar.ts` INSERTA en este orden. Una línea de venta antes que
+ *     su venta no entra: la clave ajena la rechaza.
+ *   · `supabase/restaurar-copia.sql` BORRA en orden inverso, por lo mismo del
+ *     revés.
+ *
+ * Así que una tabla nueva va DESPUÉS de aquella de la que cuelga. Hoy todas
+ * las claves ajenas entre estas tablas son `cascade` o `set null` y el orden
+ * daría igual; está bien puesto para el día que alguna no lo sea.
+ *
+ * ----------------------------------------------------------------------------
+ * LAS QUE SE QUEDAN FUERA A PROPÓSITO
+ * ----------------------------------------------------------------------------
+ *
+ * De las 51 no entran doce, y cada una por su motivo:
+ *
+ *   · `esquema_gobergo` y `novedades` no son de ninguna hermandad: son el
+ *     sello de versión y el tablón común. No llevan `hermandad_id`.
+ *   · `hermandades` es la fila de la propia hermandad, que la crea el alta.
+ *   · `soporte_cuentas` y `soporte_sesion` son del soporte, no de la casa.
+ *   · `intentos_acceso` y `recuperaciones_hermano` NO TIENEN NINGUNA POLÍTICA
+ *     de acceso (medido). Meterlas haría que la lectura fallara, el fallo se
+ *     apuntaría en `fallos`, y la copia automática se NIEGA a subir una copia
+ *     con fallos: la hermandad se quedaría sin ninguna copia, cada semana y en
+ *     silencio. Son registros de seguridad y se consultan desde el soporte.
+ *   · `errores_cliente` y `visitas_web` son registros técnicos, y `visitas_web`
+ *     además no tiene `id` con el que paginar.
+ *   · `titulares` y `suscripciones` no son datos de la hermandad: son de quién
+ *     es la cuenta y qué tiene pagado. Restaurar una copia de hace un mes no
+ *     puede cambiar el titular ni reactivar una suscripción caducada.
+ *   · `registro_actividad` ES el caso bonito. Debería entrar —es historia de la
+ *     casa— pero no puede: lo que se copia TIENE que vaciarse al restaurar (si
+ *     no, las filas viejas se mezclan con las de la copia y chocan las claves),
+ *     y `vaciar_hermandad_para_restaurar` escribe AHÍ su propia anotación de
+ *     «he vaciado la hermandad» antes de borrar nada. Vaciarla sería borrar la
+ *     caja negra del destrozo justo después de escribirla. Se queda fuera, y
+ *     por eso se queda fuera.
  */
 export const TABLAS_COPIA = [
+  // El censo y lo que cuelga de él.
   'hermanos', 'tramos', 'cuotas', 'papeletas', 'movimientos', 'incidencias',
   'enseres', 'documentos', 'comunicados', 'cuentas_sociales', 'permisos_cargo',
   'solicitudes_alta', 'conceptos_cuota', 'opciones_papeleta', 'catalogos',
   'eventos', 'personal', 'hermandad_settings', 'web_publica', 'mensajes_web',
+  // Campañas y proyectos: la tarea cuelga del proyecto y el proyecto de la campaña.
+  'campanas_recaudacion', 'proyectos', 'tareas_proyecto',
+  // La tienda. El descuento y el producto van antes porque los demás los citan;
+  // la línea, después de su venta o de su reserva.
+  'descuentos', 'productos', 'ventas', 'lineas_venta',
+  'reservas_tienda', 'lineas_reserva', 'movimientos_stock',
+  // Y lo que no cuelga de nada más que de la hermandad y del hermano.
+  'certificados', 'mandatos_sepa', 'pagos_tarjeta',
+  'reglas_automaticas', 'reglas_reparto', 'solicitudes_papeleta',
+  'suscriptores_web', 'tareas_redes', 'avisos_hermano',
 ] as const
 
 /**

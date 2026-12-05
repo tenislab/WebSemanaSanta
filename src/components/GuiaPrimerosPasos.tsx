@@ -84,7 +84,26 @@ export default function GuiaPrimerosPasos({ estado }: { estado: EstadoDeLaHerman
 
   const empezando = resumen.hechos === 0
 
-  // Los dos botones son los mismos abierta y plegada: retraer/abrir y apartar.
+  /*
+   * Los dos botones son los mismos abierta y plegada: retraer/abrir y apartar.
+   *
+   * CON DOS ETIQUETAS, LARGA Y CORTA. Medido en un móvil de 390: la franja
+   * tiene 326 px de ancho, la cuenta se lleva 154 y «Ver los pasos» más
+   * «Seguir luego» otros 172 — se pasa por NUEVE píxeles, y por nueve píxeles
+   * los dos enlaces se caían a un renglón suyo y la franja medía tres.
+   *
+   * Así que en el móvil se lee «Pasos» y «Luego», y la frase entera va en el
+   * `aria-label`: quien usa lector de pantalla sigue oyendo lo que hace cada
+   * uno. Lo que NO se hace es quitar «Seguir luego» en el móvil, que era la
+   * otra salida: es la única forma de apartar esto hasta mañana, y quitarla
+   * en el sitio donde más estorba la banda sería al revés de lo pedido.
+   */
+  const dosEtiquetas = (largo: string, corto: string) => (
+    <>
+      <span className="guia__eti-larga">{largo}</span>
+      <span className="guia__eti-corta" aria-hidden="true">{corto}</span>
+    </>
+  )
   const botones = (
     <div className="guia__acciones">
       <button
@@ -93,11 +112,17 @@ export default function GuiaPrimerosPasos({ estado }: { estado: EstadoDeLaHerman
         onClick={() => plegar(!plegada)}
         aria-expanded={!plegada}
         aria-controls="guia-pasos"
+        aria-label={plegada ? 'Ver los pasos' : 'Retraer los pasos'}
       >
-        {plegada ? 'Ver los pasos' : 'Retraer'}
+        {plegada ? dosEtiquetas('Ver los pasos', 'Pasos') : 'Retraer'}
       </button>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={apartar}>
-        Seguir luego
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        onClick={apartar}
+        aria-label="Seguir luego: apartar esto hasta mañana"
+      >
+        {dosEtiquetas('Seguir luego', 'Luego')}
       </button>
     </div>
   )
@@ -123,16 +148,27 @@ export default function GuiaPrimerosPasos({ estado }: { estado: EstadoDeLaHerman
      */
     return (
       <section className="guia guia--plegada" aria-label="Primeros pasos">
-        {barra}
         <div className="guia__franja">
           {/* Los imprescindibles que quedan no caben en la línea y ya se ven
               al abrir: aquí va solo la cuenta. */}
           <span className="guia__cuenta">
             <b>Primeros pasos</b> · {resumen.hechos} de {resumen.total}
           </span>
+          {/*
+            LA BARRA, DENTRO DE LA FRANJA. Estaba fuera, a sangre de lado a
+            lado y de 4 px: cuatro píxeles de oro de punta a punta de la
+            pantalla gritan más que el dato que acompañan. Dentro, corta y al
+            lado de la cuenta, se lee igual que la de la web pública — que era
+            justo lo pedido: que las dos franjas sean la misma.
+          */}
+          {barra}
           {resumen.siguiente && (
             <span className="guia__siguiente">
-              Lo siguiente: <b>{resumen.siguiente.titulo}</b>
+              {/* La etiqueta, en su propio `span` para poder quitarla en el
+                  móvil: a 390 px «Lo siguiente:» empujaba el nombre del paso a
+                  un renglón suyo y la franja se iba a cuatro líneas. */}
+              <span className="guia__siguiente-eti">Lo siguiente: </span>
+              <b>{resumen.siguiente.titulo}</b>
               <Link className="btn btn-sm btn-primary" to={resumen.siguiente.donde}>
                 Empezar aquí
                 <span className="sr-only"> — {resumen.siguiente.comoLlegar}</span>

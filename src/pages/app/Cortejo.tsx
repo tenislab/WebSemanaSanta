@@ -79,6 +79,7 @@ import {
   type Tramo,
 } from '../../lib/tramos'
 import { papeletasSinSitio, puedeSalirEnElCortejo, repartoCompleto, repartoPorTramo, type Asignacion, type EstadoAsignacion } from '../../lib/cortejo'
+import EsquemaCortejo from '../../components/EsquemaCortejo'
 import { useAuth } from '../../context/AuthContext'
 import { useHermandadSettings, type HermandadSettings } from '../../lib/hermandadSettings'
 import { CLAVES_DATOS, leerDatos } from '../../lib/persistencia'
@@ -652,6 +653,29 @@ export default function Cortejo() {
           </small>
         </span>
       </label>
+
+      {/*
+        EL CORTEJO DIBUJADO, ANTES DE LAS TARJETAS.
+
+        Las tarjetas sirven para trabajar —abrir un tramo, asignar, pasar
+        lista— y hay una cosa que no se ve en ninguna: la FORMA del cortejo.
+        Cuántos tramos van delante del paso, cuál es largo y cuál corto, por
+        dónde está el hueco.
+
+        Va con los tramos SIN FILTRAR. El esquema es el cortejo entero: con el
+        filtro puesto enseñaría medio cortejo con la misma pinta que el
+        completo, y entonces el dibujo miente sobre la forma, que es lo único
+        para lo que está. Para mirar un trozo ya están las tarjetas de abajo,
+        que sí filtran.
+      */}
+      {tramos.length > 0 && (
+        <EsquemaCortejo
+          tramos={tramos}
+          repartos={repartos}
+          tituloCuerpo={tituloCuerpo}
+          onAbrirTramo={setTramoAbiertoId}
+        />
+      )}
 
       {vista === 'tarjetas' ? (
         <>

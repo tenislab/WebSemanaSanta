@@ -105,8 +105,20 @@ export default async function ({ cargar, caso }) {
   caso('un nuevo TAMBIÉN es miembro', true, ficha.esMiembro({ estado: 'Nuevo' }))
   caso('quien se ha ido, no', false, ficha.esMiembro({ estado: 'Baja' }))
 
-  // Y que las tres pantallas usen la misma función, para que no puedan volver
-  // a contar cada una a su manera.
+  /*
+   * Y que las tres pantallas usen la misma función, para que no puedan volver
+   * a contar cada una a su manera.
+   *
+   * EL CENSO CUENTA POR OTRO CAMINO, Y ES EL MISMO. Desde que sus cifras son
+   * también el filtro de la lista, `Hermanos.tsx` no llama a `esMiembro`
+   * directamente: llama a `cuantosPasan(…, 'Activo', …)` de
+   * `lib/censoFiltro.ts`, y esa función es la que usa `esMiembro`. Se cambió
+   * justamente para que la cifra y la lista no pudieran discrepar — y lo
+   * estaban haciendo: la cabecera decía 46 y la lista enseñaba 44.
+   *
+   * Así que se admiten las dos formas. Lo que se vigila no es cómo se escribe,
+   * es que ninguna pantalla se invente su propio recuento.
+   */
   const { readFile } = await import('node:fs/promises')
   for (const pantalla of [
     'src/pages/app/DashboardHome.tsx',
@@ -116,7 +128,8 @@ export default async function ({ cargar, caso }) {
     // `fuenteDe`: el censo, el área del hermano y el editor de la web están
     // partidos en varios ficheros, y la lista sigue nombrando la pantalla.
     const t = await (await import('./fuentes.mjs')).fuenteDe(pantalla)
-    caso(`${pantalla.split('/').pop()} cuenta con esMiembro`, true, /filter\(esMiembro\)/.test(t))
+    caso(`${pantalla.split('/').pop()} cuenta con esMiembro`, true,
+      /filter\(esMiembro\)/.test(t) || /cuantosPasan\(/.test(t))
     caso(`${pantalla.split('/').pop()} ya no deja fuera a los nuevos`, false,
       /const activos = [a-zA-Z]*\.filter\(\(h\) => h\.estado === 'Activo'\)/.test(t))
   }

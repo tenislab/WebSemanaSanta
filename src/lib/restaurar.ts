@@ -93,6 +93,14 @@ export function sePuedeVolcarEnLaBase(): boolean {
 }
 
 /** Trocea, igual que en `supabaseSync`. */
+/**
+ * Las tablas que la junta NO puede volver a insertar al restaurar, porque su
+ * política de inserción es de quien las crea. Ver el comentario del paso 3.
+ */
+const SOLO_LAS_ESCRIBE_QUIEN_LAS_HACE = new Set<string>([
+  'mandatos_sepa', 'solicitudes_papeleta', 'pagos_tarjeta', 'suscriptores_web',
+])
+
 function trozos<T>(xs: T[], cuantos = DE_UNA_VEZ): T[][] {
   const partes: T[][] = []
   for (let i = 0; i < xs.length; i += cuantos) partes.push(xs.slice(i, i + cuantos))
@@ -257,7 +265,27 @@ export async function volcarCopiaEnLaBase(copia: CopiaSeguridad): Promise<Result
     throw new Error(`No se ha podido vaciar para restaurar: ${eVaciar.message}`)
   }
 
-  // --- Paso 3: llenar, en el orden de TABLAS_COPIA (padres antes que hijos) ---
+  /*
+   * Paso 3: llenar, en el orden de TABLAS_COPIA (padres antes que hijos).
+   *
+   * CUATRO TABLAS NO VAN A ENTRAR, Y ESTÁ MEDIDO. Entran en la COPIA —se leen
+   * bien y son datos que la hermandad no puede permitirse perder— pero la base
+   * no deja que las INSERTE la junta, porque su política de inserción es de
+   * quien las crea:
+   *
+   *   · `mandatos_sepa` y `solicitudes_papeleta`: solo el propio hermano
+   *     (`hermano_id = hermano_propio_id()`). Un titular no puede firmar un
+   *     mandato en nombre de otro, y eso es correcto: es la firma de un cargo
+   *     en su cuenta.
+   *   · `pagos_tarjeta` y `suscriptores_web`: no tienen NINGUNA política de
+   *     inserción para `authenticated`. Las escribe el servidor (el webhook de
+   *     Stripe y el alta de la web pública), con la clave de servicio.
+   *
+   * Lo que se hace es DECIRLO BIEN. El error que devuelve Supabase es
+   * «new row violates row-level security policy», que a un titular que acaba
+   * de restaurar una copia le parece que se ha roto todo. Las filas no se
+   * pierden: están en su archivo.
+   */
   const metidas: Record<string, number> = {}
   const fallos: string[] = []
   for (const tabla of TABLAS_COPIA) {
@@ -273,7 +301,14 @@ export async function volcarCopiaEnLaBase(copia: CopiaSeguridad): Promise<Result
          * intenta meter todo lo que se pueda. Lo que no entre se dice por su
          * nombre, tabla a tabla, para poder repasarlo.
          */
-        fallos.push(`${tabla} (${parte.length} filas): ${error.message}`)
+        fallos.push(
+          SOLO_LAS_ESCRIBE_QUIEN_LAS_HACE.has(tabla)
+            ? `${tabla} (${parte.length} filas): estas filas SÍ están en tu archivo de copia, pero `
+              + 'la base de datos no deja que las vuelva a meter la junta, porque solo las puede '
+              + 'crear quien las hizo (el hermano que firmó, o el servidor del cobro). No es un '
+              + 'fallo de la copia: guárdala y pide ayuda al soporte para volcar esta parte.'
+            : `${tabla} (${parte.length} filas): ${error.message}`,
+        )
       } else {
         metidas[tabla] += parte.length
       }

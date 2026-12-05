@@ -53,12 +53,13 @@ import PapeletaTicket from '../components/PapeletaTicket'
 import ReportarFallo from '../components/ReportarFallo'
 import { useAuth } from '../context/AuthContext'
 import { CUOTAS_INICIALES, deudaDe, type Cuota } from '../data/cuotas'
-import { EVENTOS_INICIALES, type Aparicion, type Evento } from '../data/eventos'
+import { EVENTOS_INICIALES, calendarioEntre, type Aparicion, type Evento } from '../data/eventos'
 import { HERMANOS_INICIALES, type Hermano } from '../data/hermanos'
 import { PAPELETAS_INICIALES, type MetodoPago, type Papeleta } from '../data/papeletas'
 import { useAjustesCuotas } from '../lib/ajustesCuotas'
 import { useAvisosHermano } from '../lib/avisosHermano'
 import { claseTipo, fechaLarga } from '../lib/calendario'
+import { hoyIso } from '../lib/hoy'
 import {
   diasHasta,
   estadoDeLaCampana,
@@ -75,7 +76,7 @@ import { cuotaToRow, rowToCuota } from '../lib/db/cuotas'
 import { eventoToRow, rowToEvento } from '../lib/db/eventos'
 import { contactoDelHermanoToRow, hermanoToRow, rowToHermano } from '../lib/db/hermanos'
 import { papeletaToRow, rowToPapeleta } from '../lib/db/papeletas'
-import { etiquetaDeSituacion, situacionDeHermano } from '../lib/estadoCuotaHermano'
+import { situacionDeHermano } from '../lib/estadoCuotaHermano'
 import { solicitudesDeMiFamilia, traerMiTutor, type MiTutor } from '../lib/familia'
 import { formatCurrency, formatDate, maskIban } from '../lib/format'
 import { useHermandadSettings } from '../lib/hermandadSettings'
@@ -205,6 +206,26 @@ export default function HermanoPortal() {
     sinEspejo,
   )
   const [diaCalendario, setDiaCalendario] = useState<{ fecha: string; delDia: Aparicion[] } | null>(null)
+
+  /**
+   * LO QUE VIENE, NO EL MES ENTERO. La rejilla de un mes ocupa una pantalla
+   * de móvil y en un mes flojo —agosto, diciembre— no enseña absolutamente
+   * nada: el hermano se la tragaba entera para leer «no hay actos». Aquí
+   * salen los siguientes actos de verdad, mirando CUATRO MESES hacia
+   * delante, y el mes completo queda a un toque para quien lo quiera.
+   */
+  const proximosActos = useMemo(() => {
+    /*
+     * `hoyIso`, NO `toISOString()`. En España vamos una hora por delante en
+     * invierno y dos en verano, así que de madrugada el UTC da el día
+     * anterior: un culto de ayer a las 00:30 de hoy volvería a salir como
+     * «lo que viene». Ver lib/hoy.ts.
+     */
+    const hoy = new Date()
+    const desde = hoyIso(hoy)
+    const hasta = hoyIso(new Date(hoy.getFullYear(), hoy.getMonth() + 4, hoy.getDate()))
+    return calendarioEntre(eventos.filter((e) => TIPOS_PARA_HERMANOS.has(e.tipo)), desde, hasta).slice(0, 4)
+  }, [eventos])
 
   // Censo y papeletas de cada hermandad de muestra: cada una guarda los suyos
   // aparte, igual que en la base de datos real cada hermandad vería solo sus filas.
@@ -1086,40 +1107,40 @@ export default function HermanoPortal() {
         <div className="portal__welcome" style={{ ['--portal-accent' as string]: colorActivo }}>
           <span className="portal__welcome-avatar">{inicialesHermandad(hermanoActivo?.nombre ?? primerNombre)}</span>
           <div className="portal__welcome-text">
-            <p className="eyebrow">Área del hermano · {nombreHermandadActiva}</p>
+            {/*
+              EL SALUDO NO REPITE LA BARRA NI LAS CIFRAS.
+
+              Medido en un móvil de 390 px: la barra de arriba ya pone el
+              nombre entero de la hermandad, y el saludo lo repetía debajo en
+              TRES RENGLONES. Y las cuatro pastillas —número, estado, lo que
+              debe, antigüedad— decían exactamente lo mismo que las cuatro
+              cifras que vienen justo debajo, palabra por palabra: «Nº 501 /
+              Activo / Debes 18,00 € / Hermano desde 2012» encima de «Nº DE
+              HERMANO 501 · Activo», «MI CUOTA 18,00 € · Pendiente de pago» y
+              «ANTIGÜEDAD 14 años». Dos lecturas del mismo dato, una encima de
+              otra, que es justo lo de «no sabe uno dónde mirar».
+
+              Se queda el cargo, que no tiene cifra propia y es lo único que
+              el saludo decía y nadie más dice.
+            */}
+            <p className="eyebrow">Área del hermano</p>
             <h1>Hola, {primerNombre}</h1>
-            <div className="portal__resumen">
-              <span className="pill pill--info">
-                {numeroActivo > 0 ? `Nº ${numeroActivo}` : esCivil ? 'Sin número de hermano' : 'Sin número (baja)'}
-              </span>
-              {hermanoPrincipal && (
-                <>
-                  <span className={`pill ${hermanoPrincipal.estado === 'Activo' ? 'pill--ok' : hermanoPrincipal.estado === 'Nuevo' ? 'pill--info' : 'pill--off'}`}>
-                    {hermanoPrincipal.estado}
+            {(hermanoPrincipal?.cargo || !hermanoPrincipal) && (
+              <div className="portal__resumen">
+                {/*
+                  EL NÚMERO, SOLO CUANDO NO HAY CIFRAS DEBAJO. Las cifras son
+                  de la hermandad principal: un hermano de una hermandad de
+                  muestra no las tiene, y al quitar las pastillas se quedaba
+                  SIN SU NÚMERO en ninguna parte de la página.
+                */}
+                {!hermanoPrincipal && (
+                  <span className="pill pill--info">
+                    {numeroActivo > 0 ? `Nº ${numeroActivo}` : esCivil ? 'Sin número de hermano' : 'Sin número (baja)'}
                   </span>
-                  {/*
-                    SALE DE SUS RECIBOS, no del `cuotaAlDia` de su ficha.
-                    Aquel era un booleano guardado que NADIE actualizaba al
-                    cobrar: nacía en falso y se quedaba en falso, así que el
-                    hermano leía «Cuota pendiente» en su propia área para
-                    siempre, hubiera pagado o no. Ver lib/estadoCuotaHermano.ts.
-                  */}
-                  {esCivil ? (
-                    <span className="pill pill--info">No se te emiten cuotas</span>
-                  ) : (
-                    <span className={`pill ${etiquetaDeSituacion(miSituacionDeCuota).clase}`}>
-                      {miSituacionDeCuota === 'alDia'
-                        ? 'Cuota al día'
-                        : miSituacionDeCuota === 'sinEmitir'
-                          ? 'Sin cuotas emitidas'
-                          : `Debes ${formatCurrency(miDeuda)}`}
-                    </span>
-                  )}
-                  {hermanoPrincipal.cargo && <span className="pill pill--info">{hermanoPrincipal.cargo}</span>}
-                  {!esCivil && <span className="pill pill--off">Hermano/a desde {hermanoPrincipal.antiguedad}</span>}
-                </>
-              )}
-            </div>
+                )}
+                {hermanoPrincipal?.cargo && <span className="pill pill--info">{hermanoPrincipal.cargo}</span>}
+              </div>
+            )}
           </div>
         </div>
 
@@ -1137,8 +1158,15 @@ export default function HermanoPortal() {
                       : formatCurrency(miDeuda)}
               </span>
               <span className="portal__card-mini__sub">
+                {/*
+                  «No se te emiten cuotas», con todas sus palabras. Estaba en
+                  una pastilla del saludo, y al quitar las pastillas —que
+                  repetían estas mismas cifras— el hermano civil se quedaba
+                  leyendo «No procede · Hermano civil», que no le dice si
+                  tiene que pagar algo o no. Lo cazó cargos.prueba.mjs.
+                */}
                 {esCivil
-                  ? 'Hermano civil'
+                  ? 'No se te emiten cuotas'
                   : miSituacionDeCuota === 'sinEmitir'
                     ? 'Aún no se te ha cobrado'
                     : miSituacionDeCuota === 'debe'
@@ -1263,81 +1291,6 @@ export default function HermanoPortal() {
             buzón porque el aviso de «tu reserva está lista» llega ahí, y esto es
             a donde tiene que llevar. */}
         <MisReservasTienda hermanoId={hermanoActivo?.id ?? null} />
-
-        {/* Calendario de la hermandad: lo que viene, con las repeticiones ya
-            desplegadas. El hermano ve los actos abiertos, no los cabildos
-            internos ni la formación de la junta. */}
-        <section className="portal__section">
-          <h2>Calendario de la hermandad</h2>
-          <p className="portal__lead">
-            Cultos, salidas y actos. Pulsa un día para ver lo que hay.
-          </p>
-          <div className="portal__calendario-fila">
-          <div className="portal__calendario">
-            <CalendarioMes
-              eventos={eventos}
-              filtrar={(e) => TIPOS_PARA_HERMANOS.has(e.tipo)}
-              onAbrirDia={(fecha, delDia) => setDiaCalendario({ fecha, delDia })}
-              compacto
-            />
-            <div className="eventos-cal__leyenda">
-              <span><i className="eventos-cal__punto evento-tipo--culto" /> Culto</span>
-              <span><i className="eventos-cal__punto evento-tipo--salida" /> Salida</span>
-              <span><i className="eventos-cal__punto evento-tipo--caridad" /> Caridad</span>
-              <span><i className="eventos-cal__punto evento-tipo--otro" /> Otros</span>
-            </div>
-          </div>
-          {diaCalendario ? (
-            <div className="portal__dia">
-              <div className="portal__dia-head">
-                <b>{fechaLarga(diaCalendario.fecha)}</b>
-                <button type="button" className="icon-btn" onClick={() => setDiaCalendario(null)} aria-label="Cerrar el día">✕</button>
-              </div>
-              <ul className="portal__dia-lista">
-                {diaCalendario.delDia.map(({ evento, vuelta }) => (
-                  <li key={`${evento.id}-${vuelta}`}>
-                    <span className={`eventos-item__tipo ${claseTipo(evento.tipo)}`}>{evento.tipo}</span>
-                    <div>
-                      <b>{evento.titulo}</b>
-                      <small>
-                        {[evento.hora, evento.lugar].filter(Boolean).join(' · ')}
-                      </small>
-                      {evento.descripcion && <p>{evento.descripcion}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="form-hint">Pulsa un día marcado para ver qué hay.</p>
-          )}
-          </div>
-        </section>
-
-        {/* Diputado de tramo: asistencia de los hermanos de su tramo el día de salida */}
-        {esDiputadoTramo && (
-          <section className="portal__section">
-            <h2>Mi tramo · día de salida {campana.anio}</h2>
-            {tramoDelDiputado ? (
-              <>
-                <p className="portal__lead">
-                  Eres diputado/a del tramo <b>{etiquetaTramo(tramoDelDiputado)}</b>. Confirma quién sale
-                  y quién no (con el motivo). La secretaría lo ve al instante en el panel.
-                </p>
-                <AsistenciaTramo
-                  anio={campana.anio}
-                  miembros={miembrosTramo}
-                  porQuien={hermanoPrincipal?.nombre ?? 'Diputado de tramo'}
-                />
-              </>
-            ) : (
-              <p className="portal__lead">
-                Cuando tengas tu sitio asignado en el cortejo, aquí verás a los hermanos de tu tramo
-                para tomar la asistencia del día de salida.
-              </p>
-            )}
-          </section>
-        )}
 
         {/* Papeletas de una hermandad de muestra: su propio subsistema, con sus papeletas y sus datos de pago */}
         {!esPrincipal && hermandadMuestra && hermanoMuestra && (
@@ -1638,6 +1591,31 @@ export default function HermanoPortal() {
           </section>
         )}
 
+        {/* Diputado de tramo: asistencia de los hermanos de su tramo el día de salida */}
+        {esDiputadoTramo && (
+          <section className="portal__section">
+            <h2>Mi tramo · día de salida {campana.anio}</h2>
+            {tramoDelDiputado ? (
+              <>
+                <p className="portal__lead">
+                  Eres diputado/a del tramo <b>{etiquetaTramo(tramoDelDiputado)}</b>. Confirma quién sale
+                  y quién no (con el motivo). La secretaría lo ve al instante en el panel.
+                </p>
+                <AsistenciaTramo
+                  anio={campana.anio}
+                  miembros={miembrosTramo}
+                  porQuien={hermanoPrincipal?.nombre ?? 'Diputado de tramo'}
+                />
+              </>
+            ) : (
+              <p className="portal__lead">
+                Cuando tengas tu sitio asignado en el cortejo, aquí verás a los hermanos de tu tramo
+                para tomar la asistencia del día de salida.
+              </p>
+            )}
+          </section>
+        )}
+
         {/* Su familia: los menores que lleva él. */}
         {esPrincipal && hermanoPrincipal && (
           <MiFamilia
@@ -1662,6 +1640,85 @@ export default function HermanoPortal() {
           />
         )}
 
+        {/* Calendario de la hermandad: lo que viene, con las repeticiones ya
+            desplegadas. El hermano ve los actos abiertos, no los cabildos
+            internos ni la formación de la junta. */}
+        <section className="portal__section">
+          <h2>Calendario de la hermandad</h2>
+          {proximosActos.length > 0 ? (
+            <>
+              <p className="portal__lead">Los siguientes actos de la hermandad.</p>
+              <ul className="portal__proximos">
+                {proximosActos.map(({ evento, vuelta, fecha }) => (
+                  <li key={`${evento.id}-${vuelta}-${fecha}`}>
+                    <span className={`eventos-item__tipo ${claseTipo(evento.tipo)}`}>{evento.tipo}</span>
+                    <div>
+                      <b>{evento.titulo}</b>
+                      <small>
+                        {[fechaLarga(fecha), evento.hora, evento.lugar].filter(Boolean).join(' · ')}
+                      </small>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="portal__lead">
+              No hay actos anunciados en los próximos meses. Cuando la hermandad convoque alguno,
+              aparecerá aquí.
+            </p>
+          )}
+
+          {/* El mes entero, para quien lo quiera. Cerrado por defecto: en un mes
+              sin actos eran 546 px de rejilla vacía en el camino del hermano. */}
+          <details className="portal__mes">
+            <summary>
+              <span className="portal__mes-titulo">Ver el mes completo</span>
+              <span className="portal__mes-que">Cultos, salidas y actos, día a día</span>
+            </summary>
+            <div className="portal__calendario-fila">
+              <div className="portal__calendario">
+                <CalendarioMes
+                  eventos={eventos}
+                  filtrar={(e) => TIPOS_PARA_HERMANOS.has(e.tipo)}
+                  onAbrirDia={(fecha, delDia) => setDiaCalendario({ fecha, delDia })}
+                  compacto
+                />
+                <div className="eventos-cal__leyenda">
+                  <span><i className="eventos-cal__punto evento-tipo--culto" /> Culto</span>
+                  <span><i className="eventos-cal__punto evento-tipo--salida" /> Salida</span>
+                  <span><i className="eventos-cal__punto evento-tipo--caridad" /> Caridad</span>
+                  <span><i className="eventos-cal__punto evento-tipo--otro" /> Otros</span>
+                </div>
+              </div>
+              {diaCalendario ? (
+                <div className="portal__dia">
+                  <div className="portal__dia-head">
+                    <b>{fechaLarga(diaCalendario.fecha)}</b>
+                    <button type="button" className="icon-btn" onClick={() => setDiaCalendario(null)} aria-label="Cerrar el día">✕</button>
+                  </div>
+                  <ul className="portal__dia-lista">
+                    {diaCalendario.delDia.map(({ evento, vuelta }) => (
+                      <li key={`${evento.id}-${vuelta}`}>
+                        <span className={`eventos-item__tipo ${claseTipo(evento.tipo)}`}>{evento.tipo}</span>
+                        <div>
+                          <b>{evento.titulo}</b>
+                          <small>
+                            {[evento.hora, evento.lugar].filter(Boolean).join(' · ')}
+                          </small>
+                          {evento.descripcion && <p>{evento.descripcion}</p>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="form-hint">Pulsa un día marcado para ver qué hay.</p>
+              )}
+            </div>
+          </details>
+        </section>
+
         {/* Su histórico: papeletas y cuotas de todos los años, con sus recibos. */}
         {esPrincipal && hermanoPrincipal && (
           <HistorialHermano
@@ -1683,188 +1740,224 @@ export default function HermanoPortal() {
         */}
         <DocumentosDelHermano documentos={documentos} />
 
-        {/* Mis datos */}
-        <section className="portal__section">
-          <h2>Mi foto</h2>
-          <p className="form-hint">
-            Sale en tu carné y en el listado del cortejo. El día de la salida, el diputado de tramo
-            busca caras, no números.
-          </p>
-          {esPrincipal && hermanoPrincipal ? (
-            <FotoHermano
-              nombre={hermanoPrincipal.nombre}
-              foto={hermanoPrincipal.fotoDataUrl}
-              consiente={hermanoPrincipal.consienteFoto}
-              tamano={110}
-              onCambiar={(foto, consiente) =>
-                setHermanos((prev) =>
-                  prev.map((h) =>
-                    h.id === hermanoPrincipal.id ? { ...h, fotoDataUrl: foto, consienteFoto: consiente } : h,
-                  ),
-                )
-              }
-            />
-          ) : (
-            <p className="form-hint">
-              En la hermandad de muestra la foto no se guarda: entra con tu cuenta para poder
-              ponerla.
-            </p>
-          )}
-        </section>
+        {/*
+          ======================================================================
+          MIS DATOS Y MI CUENTA: CINCO SECCIONES, PLEGADAS.
+          ======================================================================
 
-        <section className="portal__section">
-          <h2>Mis datos de contacto</h2>
-          <form className="app-form" onSubmit={guardarDatos}>
-            <div className="form-row">
-              <label htmlFor="miEmail">Correo electrónico</label>
-              <input id="miEmail" name="email" type="email" defaultValue={hermanoActivo.email} />
-            </div>
-            <div className="form-grid-2">
-              <div className="form-row">
-                <label htmlFor="miTelefono">Teléfono</label>
-                <input
-                  id="miTelefono" name="telefono" type="tel" inputMode="tel"
-                  placeholder="600 00 00 00"
-                  defaultValue={siNoEsElHueco(hermanoActivo.telefono)}
-                />
-              </div>
-              {hermanoPrincipal && (
-                <div className="form-row">
-                  <label htmlFor="miDireccion">Dirección</label>
-                  <input
-                    id="miDireccion" name="direccion" type="text"
-                    placeholder="Calle y número"
-                    defaultValue={siNoEsElHueco(hermanoPrincipal.direccion)}
-                  />
-                </div>
-              )}
-            </div>
-            <div className="assign-box__row">
-              <button type="submit" className="btn btn-primary">Guardar mis datos</button>
-              {datosGuardados && <span className="alert-item alert-item--ok">Datos actualizados.</span>}
-              {/* Antes, si el guardado fallaba, la pantalla decía «Datos
-                  actualizados» igualmente y el hermano se iba tan tranquilo
-                  con su teléfono viejo en el censo. */}
-              {datosError && <span className="alert-item alert-item--alerta">{datosError}</span>}
-            </div>
-          </form>
-        </section>
+          Aquí abajo están la foto, los datos de contacto, la domiciliación, la
+          contraseña y lo del RGPD. Son cinco tarjetas, y son las cinco cosas
+          que un hermano toca UNA VEZ: pone su teléfono el día que entra y no
+          vuelve.
 
-        {/* Domiciliación SEPA: solo aparece si es él mismo, con su propia ficha. */}
-        {esPrincipal && hermanoPrincipal && (
+          Desplegadas eran casi la mitad del área. Medido: la página entera
+          ocupaba 6.260 píxeles en un ordenador y 8.830 en un móvil — unos
+          veinte deslizamientos de punta a punta para una persona que entra a
+          mirar su papeleta.
+
+          Plegadas son una línea. Lo que el hermano viene a ver —su tramo, su
+          papeleta, lo que debe— deja de estar sepultado debajo de un
+          formulario de cambio de contraseña.
+
+          NO SE ESCONDE NADA: el apartado dice lo que lleva dentro y se abre de
+          un toque. Y abierto queda exactamente igual que antes, que es lo que
+          importa el día que alguien sí viene a cambiar su cuenta.
+
+          `name` no se pone a propósito: son independientes y abrir una no
+          puede cerrar la que estabas usando.
+        */}
+        <details className="portal__ajustes">
+          <summary>
+            <span className="portal__ajustes-titulo">Mis datos y mi cuenta</span>
+            <span className="portal__ajustes-que">
+              Foto, contacto, domiciliación, contraseña y privacidad
+            </span>
+          </summary>
+          <div className="portal__ajustes-dentro">
+          {/* Mis datos */}
           <section className="portal__section">
-            <h2>Mi domiciliación bancaria (SEPA)</h2>
-            {!hermanoPrincipal.iban ? (
-              <p className="form-hint">
-                Tu ficha no tiene ninguna cuenta bancaria apuntada. Pide a secretaría que te la
-                añada y podrás firmar tu domiciliación desde aquí.
-              </p>
-            ) : miMandatoVigente ? (
-              <div className="banner-inline banner-inline--ok">
-                Domiciliación firmada el {formatDate(new Date(miMandatoVigente.firmadoEn))} para la
-                cuenta {maskIban(hermanoPrincipal.iban)}. Referencia del mandato:{' '}
-                {referenciaConfirmada[miMandatoVigente.id] || miMandatoVigente.referencia
-                  || 'confirmando con el banco…'}
-                .
-              </div>
+            <h2>Mi foto</h2>
+            <p className="form-hint">
+              Sale en tu carné y en el listado del cortejo. El día de la salida, el diputado de tramo
+              busca caras, no números.
+            </p>
+            {esPrincipal && hermanoPrincipal ? (
+              <FotoHermano
+                nombre={hermanoPrincipal.nombre}
+                foto={hermanoPrincipal.fotoDataUrl}
+                consiente={hermanoPrincipal.consienteFoto}
+                tamano={110}
+                onCambiar={(foto, consiente) =>
+                  setHermanos((prev) =>
+                    prev.map((h) =>
+                      h.id === hermanoPrincipal.id ? { ...h, fotoDataUrl: foto, consienteFoto: consiente } : h,
+                    ),
+                  )
+                }
+              />
             ) : (
-              <>
-                <p className="form-hint">
-                  Tu cuenta es {maskIban(hermanoPrincipal.iban)}. Todavía no has firmado la orden
-                  que autoriza a {nombreHermandadActiva} a cobrarte los recibos domiciliados en
-                  ella — sin esto, tus cuotas domiciliadas no entran en la remesa que se manda al
-                  banco.
-                </p>
-                <p className="form-hint">{textoDelMandatoSepa(nombreHermandadActiva)}</p>
-                <div className="assign-box__row">
-                  <button type="button" className="btn btn-primary" onClick={firmarMandatoSepa} disabled={firmando}>
-                    Firmar mi domiciliación
-                  </button>
-                </div>
-              </>
+              <p className="form-hint">
+                En la hermandad de muestra la foto no se guarda: entra con tu cuenta para poder
+                ponerla.
+              </p>
             )}
           </section>
-        )}
 
-        {/* Cambiar contraseña */}
-        <section className="portal__section">
-          <h2>Cambiar mi contraseña</h2>
-          <form className="app-form" onSubmit={cambiarClave}>
-            <div className="form-row">
-              <label htmlFor="claveActual">Contraseña actual</label>
-              <input id="claveActual" name="claveActual" type="password" autoComplete="current-password" required />
-            </div>
-            <div className="form-grid-2">
+          <section className="portal__section">
+            <h2>Mis datos de contacto</h2>
+            <form className="app-form" onSubmit={guardarDatos}>
               <div className="form-row">
-                <label htmlFor="claveNueva">Nueva contraseña</label>
-                <input id="claveNueva" name="claveNueva" type="password" autoComplete="new-password" required minLength={6} />
+                <label htmlFor="miEmail">Correo electrónico</label>
+                <input id="miEmail" name="email" type="email" defaultValue={hermanoActivo.email} />
               </div>
-              <div className="form-row">
-                <label htmlFor="claveConfirmar">Repite la nueva contraseña</label>
-                <input id="claveConfirmar" name="claveConfirmar" type="password" autoComplete="new-password" required minLength={6} />
+              <div className="form-grid-2">
+                <div className="form-row">
+                  <label htmlFor="miTelefono">Teléfono</label>
+                  <input
+                    id="miTelefono" name="telefono" type="tel" inputMode="tel"
+                    placeholder="600 00 00 00"
+                    defaultValue={siNoEsElHueco(hermanoActivo.telefono)}
+                  />
+                </div>
+                {hermanoPrincipal && (
+                  <div className="form-row">
+                    <label htmlFor="miDireccion">Dirección</label>
+                    <input
+                      id="miDireccion" name="direccion" type="text"
+                      placeholder="Calle y número"
+                      defaultValue={siNoEsElHueco(hermanoPrincipal.direccion)}
+                    />
+                  </div>
+                )}
               </div>
-            </div>
-            {claveError && <p className="form-hint form-hint--error">{claveError}</p>}
-            <div className="assign-box__row">
-              <button type="submit" className="btn btn-primary">Cambiar contraseña</button>
-              {claveGuardada && <span className="alert-item alert-item--ok">Contraseña actualizada.</span>}
-            </div>
-          </form>
-        </section>
+              <div className="assign-box__row">
+                <button type="submit" className="btn btn-primary">Guardar mis datos</button>
+                {datosGuardados && <span className="alert-item alert-item--ok">Datos actualizados.</span>}
+                {/* Antes, si el guardado fallaba, la pantalla decía «Datos
+                    actualizados» igualmente y el hermano se iba tan tranquilo
+                    con su teléfono viejo en el censo. */}
+                {datosError && <span className="alert-item alert-item--alerta">{datosError}</span>}
+              </div>
+            </form>
+          </section>
 
-        {/* RGPD */}
-        <section className="portal__section">
-          <h2>Mis datos y privacidad (RGPD)</h2>
-          <p className="form-hint">
-            Tienes derecho a acceder a tus datos y a solicitar su supresión. La baja la tramita la secretaría de {nombreHermandadActiva}.
-          </p>
-          {bajaPedida && (
-            <div className="banner-inline banner-inline--warn" style={{ marginBottom: '0.8rem' }}>
-              Has solicitado la baja. La secretaría de {nombreHermandadActiva} la tramitará; hasta
-              entonces sigues siendo hermano/a de pleno derecho.
-            </div>
+          {/* Domiciliación SEPA: solo aparece si es él mismo, con su propia ficha. */}
+          {esPrincipal && hermanoPrincipal && (
+            <section className="portal__section">
+              <h2>Mi domiciliación bancaria (SEPA)</h2>
+              {!hermanoPrincipal.iban ? (
+                <p className="form-hint">
+                  Tu ficha no tiene ninguna cuenta bancaria apuntada. Pide a secretaría que te la
+                  añada y podrás firmar tu domiciliación desde aquí.
+                </p>
+              ) : miMandatoVigente ? (
+                <div className="banner-inline banner-inline--ok">
+                  Domiciliación firmada el {formatDate(new Date(miMandatoVigente.firmadoEn))} para la
+                  cuenta {maskIban(hermanoPrincipal.iban)}. Referencia del mandato:{' '}
+                  {referenciaConfirmada[miMandatoVigente.id] || miMandatoVigente.referencia
+                    || 'confirmando con el banco…'}
+                  .
+                </div>
+              ) : (
+                <>
+                  <p className="form-hint">
+                    Tu cuenta es {maskIban(hermanoPrincipal.iban)}. Todavía no has firmado la orden
+                    que autoriza a {nombreHermandadActiva} a cobrarte los recibos domiciliados en
+                    ella — sin esto, tus cuotas domiciliadas no entran en la remesa que se manda al
+                    banco.
+                  </p>
+                  <p className="form-hint">{textoDelMandatoSepa(nombreHermandadActiva)}</p>
+                  <div className="assign-box__row">
+                    <button type="button" className="btn btn-primary" onClick={firmarMandatoSepa} disabled={firmando}>
+                      Firmar mi domiciliación
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
           )}
-          <div className="assign-box__row">
-            <button className="btn btn-outline" onClick={descargarMisDatos}>Descargar mis datos</button>
-            <button className="btn btn-ghost rgpd-borrar" onClick={() => setBajaOpen(true)} disabled={bajaPedida}>
-              {bajaPedida ? 'Baja solicitada' : 'Solicitar la baja'}
-            </button>
-          </div>
-        </section>
 
-        <Drawer
-          open={bajaOpen}
-          onClose={() => { setBajaOpen(false); setMotivoBaja('') }}
-          title="Solicitar la baja"
-          subtitle={nombreHermandadActiva}
-          footer={
-            <>
-              <button className="btn btn-ghost rgpd-borrar" onClick={() => confirmarBaja(motivoBaja)}>
-                Sí, solicitar la baja
-              </button>
-              <button className="btn btn-primary" onClick={() => { setBajaOpen(false); setMotivoBaja('') }}>
-                Seguir siendo hermano/a
-              </button>
-            </>
-          }
-        >
-          <p className="form-hint">
-            La baja no es automática: la tramita la secretaría de {nombreHermandadActiva}. Hasta
-            entonces sigues siendo hermano/a de pleno derecho, con tu número y tu antigüedad.
-          </p>
-          <div className="form-row">
-            <label htmlFor="motivoBaja">¿Quieres decirnos por qué? (opcional)</label>
-            <textarea
-              id="motivoBaja" rows={4} value={motivoBaja}
-              onChange={(e) => setMotivoBaja(e.target.value)}
-              placeholder="Me mudo fuera, no puedo con la cuota, no puedo salir…"
-            />
+          {/* Cambiar contraseña */}
+          <section className="portal__section">
+            <h2>Cambiar mi contraseña</h2>
+            <form className="app-form" onSubmit={cambiarClave}>
+              <div className="form-row">
+                <label htmlFor="claveActual">Contraseña actual</label>
+                <input id="claveActual" name="claveActual" type="password" autoComplete="current-password" required />
+              </div>
+              <div className="form-grid-2">
+                <div className="form-row">
+                  <label htmlFor="claveNueva">Nueva contraseña</label>
+                  <input id="claveNueva" name="claveNueva" type="password" autoComplete="new-password" required minLength={6} />
+                </div>
+                <div className="form-row">
+                  <label htmlFor="claveConfirmar">Repite la nueva contraseña</label>
+                  <input id="claveConfirmar" name="claveConfirmar" type="password" autoComplete="new-password" required minLength={6} />
+                </div>
+              </div>
+              {claveError && <p className="form-hint form-hint--error">{claveError}</p>}
+              <div className="assign-box__row">
+                <button type="submit" className="btn btn-primary">Cambiar contraseña</button>
+                {claveGuardada && <span className="alert-item alert-item--ok">Contraseña actualizada.</span>}
+              </div>
+            </form>
+          </section>
+
+          {/* RGPD */}
+          <section className="portal__section">
+            <h2>Mis datos y privacidad (RGPD)</h2>
             <p className="form-hint">
-              No hace falta contestar para darte de baja. Pero si es algo que la hermandad pueda
-              resolver —la cuota, los horarios—, decirlo es la única forma de que lo sepan.
+              Tienes derecho a acceder a tus datos y a solicitar su supresión. La baja la tramita la secretaría de {nombreHermandadActiva}.
             </p>
+            {bajaPedida && (
+              <div className="banner-inline banner-inline--warn" style={{ marginBottom: '0.8rem' }}>
+                Has solicitado la baja. La secretaría de {nombreHermandadActiva} la tramitará; hasta
+                entonces sigues siendo hermano/a de pleno derecho.
+              </div>
+            )}
+            <div className="assign-box__row">
+              <button className="btn btn-outline" onClick={descargarMisDatos}>Descargar mis datos</button>
+              <button className="btn btn-ghost rgpd-borrar" onClick={() => setBajaOpen(true)} disabled={bajaPedida}>
+                {bajaPedida ? 'Baja solicitada' : 'Solicitar la baja'}
+              </button>
+            </div>
+          </section>
+
+          <Drawer
+            open={bajaOpen}
+            onClose={() => { setBajaOpen(false); setMotivoBaja('') }}
+            title="Solicitar la baja"
+            subtitle={nombreHermandadActiva}
+            footer={
+              <>
+                <button className="btn btn-ghost rgpd-borrar" onClick={() => confirmarBaja(motivoBaja)}>
+                  Sí, solicitar la baja
+                </button>
+                <button className="btn btn-primary" onClick={() => { setBajaOpen(false); setMotivoBaja('') }}>
+                  Seguir siendo hermano/a
+                </button>
+              </>
+            }
+          >
+            <p className="form-hint">
+              La baja no es automática: la tramita la secretaría de {nombreHermandadActiva}. Hasta
+              entonces sigues siendo hermano/a de pleno derecho, con tu número y tu antigüedad.
+            </p>
+            <div className="form-row">
+              <label htmlFor="motivoBaja">¿Quieres decirnos por qué? (opcional)</label>
+              <textarea
+                id="motivoBaja" rows={4} value={motivoBaja}
+                onChange={(e) => setMotivoBaja(e.target.value)}
+                placeholder="Me mudo fuera, no puedo con la cuota, no puedo salir…"
+              />
+              <p className="form-hint">
+                No hace falta contestar para darte de baja. Pero si es algo que la hermandad pueda
+                resolver —la cuota, los horarios—, decirlo es la única forma de que lo sepan.
+              </p>
+            </div>
+          </Drawer>
           </div>
-        </Drawer>
+        </details>
 
         {(contactoActivo.telefono || contactoActivo.email) && (
           <p className="portal__contact">

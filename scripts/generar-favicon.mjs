@@ -153,7 +153,7 @@ const VENTANA = '47 67 425 952'
 function chromium() {
   const candidatos = [
     process.env.CHROMIUM,
-    '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+    '/opt/pw-browsers/chromium',
     '/opt/pw-browsers/chromium',
     '/usr/bin/chromium',
     '/usr/bin/google-chrome',

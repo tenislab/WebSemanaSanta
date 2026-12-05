@@ -1,6 +1,6 @@
 -- GOBERGO — comprobación corta: ¿está la base completa?
 --
--- Es la versión de bolsillo de DIAGNOSTICO.sql, para cuando pegar 626 líneas en
+-- Es la versión de bolsillo de DIAGNOSTICO.sql, para cuando pegar 628 líneas en
 -- el editor de Supabase es un problema. Cuenta en vez de listar: dice SI falta
 -- algo, no QUÉ. Si alguna línea sale en rojo, entonces sí hay que pegar
 -- DIAGNOSTICO.sql entero, que es el que nombra la columna o la función que
@@ -8,8 +8,8 @@
 select
   'versión del esquema' as "Qué",
   coalesce((select valor::text from esquema_gobergo where clave = 'version'), 'sin sellar') as "Hay",
-  '74' as "Debería",
-  case when coalesce((select valor::int from esquema_gobergo where clave = 'version'), 0) = 74
+  '75' as "Debería",
+  case when coalesce((select valor::int from esquema_gobergo where clave = 'version'), 0) = 75
        then 'bien' else 'MAL' end as "Cómo va"
 union all
 select 'tablas de la hermandad',
