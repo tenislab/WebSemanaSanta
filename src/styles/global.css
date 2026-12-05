@@ -2298,7 +2298,19 @@ span.logo-mark img { width: 100%; height: 100%; }
    Panel — Configuración (datos de la hermandad para los recibos)
    ========================================================================= */
 .settings-layout { display: flex; flex-direction: column; gap: 1.1rem; max-width: 640px; }
-.settings-card { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 1.1rem; box-shadow: var(--glass-shadow); }
+/*
+  LA TARJETA DE AJUSTES, SIN SOMBRA Y CON LA LÍNEA SUAVE.
+  ---------------------------------------------------------------------------
+  Se repite por todo el editor de la web y por Configuración: cinco y hasta
+  dieciséis en una pantalla, apiladas. Con fondo propio, borde, esquinas Y
+  sombra, una encima de otra se leen como cajas dentro de cajas.
+
+  Aquí la caja SÍ hace falta —separa un grupo de campos del siguiente, y en un
+  formulario eso es información—, así que no se quita: se baja de volumen. Se
+  va la sombra, que es lo que las hacía flotar, y el borde pasa a la línea
+  suave.
+*/
+.settings-card { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 1.1rem; }
 .settings-card__title { font-size: 1rem; font-weight: 600; margin: 0; }
 .settings-card__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
@@ -3578,14 +3590,43 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
 
 /* Editor de la web: secciones (orden/visibilidad) y galería */
 .secciones-lista { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-.seccion-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; }
-.seccion-item__nom { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; flex: 0 0 auto; }
+/*
+  LA FILA DE UNA SECCIÓN, A DOS LÍNEAS.
+  ---------------------------------------------------------------------------
+  Eran cuatro controles en fila —nombre, estado, renombrar y las flechas— y la
+  columna del editor mide poco más de doscientos píxeles. El que perdía era el
+  de renombrar: salía un campo de dos centímetros con su marcador de posición
+  cortado a la mitad («Se verá c», «Se», «Sí»). No era un problema de estilo:
+  era un campo inservible en dieciocho filas seguidas.
+
+  Ahora: nombre, estado y flechas arriba; renombrar debajo, con todo el ancho.
+  Cabe lo que hay que escribir y se lee el marcador entero, que es el que dice
+  cómo se va a ver la sección en la web.
+
+  Y sin recuadro propio: dieciocho marcos dentro de una tarjeta que está dentro
+  de una columna son tres marcos para una fila. Las separa una línea.
+*/
+.seccion-item {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.5rem;
+  padding: 0.5rem 0; border-bottom: 1px solid var(--line);
+}
+.secciones-lista > .seccion-item:last-child { border-bottom: 0; }
+.seccion-item__nom {
+  display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem;
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .seccion-item__estado { font-size: 0.82rem; padding: 0.3rem 0.45rem; flex: 0 0 auto; width: auto; }
-.seccion-item__orden { display: flex; gap: 0.2rem; }
+.seccion-item__orden { display: flex; gap: 0.2rem; flex: 0 0 auto; order: 2; }
+/* El campo de renombrar se define más abajo, junto a su aspecto: ahí está el
+   `flex` que lo baja a su propio renglón. Dos sitios para la misma propiedad
+   era lo que hacía que no se aplicara — ganaba el de abajo. */
 /* La que se acaba de mover, marcada un momento. En una lista de quince filas
    iguales, un intercambio no se distingue de que no haya pasado nada. */
+/* Sin recuadro, lo que marca la fila recién movida es el fondo y una barra a
+   la izquierda: el borde que se usaba ya no existe. */
 .seccion-item--movida {
-  border-color: var(--accent-text);
+  border-left: 3px solid var(--accent-text);
+  padding-left: 0.5rem;
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 /* Quien haya pedido menos movimiento no ve el destello, pero sí el borde: la
@@ -3620,20 +3661,34 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .editor-parrafo__acciones { display: flex; gap: 0.2rem; flex: none; }
 .editor-parrafo__acciones .icon-btn:disabled { opacity: 0.35; cursor: default; }
 
-/* Título a medida de cada sección, junto a su casilla */
+/*
+  TÍTULO A MEDIDA DE CADA SECCIÓN, EN SU PROPIO RENGLÓN.
+
+  Esto ya estaba resuelto… SOLO PARA MÓVIL. Había una regla a 620 px que lo
+  bajaba de línea porque «en una sola fila no cabía y desbordaba la pantalla».
+
+  Lo que no se vio es que la columna del editor mide poco más de doscientos
+  píxeles EN ESCRITORIO TAMBIÉN: la pantalla es ancha, pero esto vive en la
+  columna de en medio, entre la lista de secciones y la vista previa. Medido,
+  el campo quedaba en 34, 44 y 70 píxeles según la fila, con su marcador
+  cortado a la mitad («Se verá c», «Se», «Sí») en dieciocho filas seguidas.
+
+  Así que baja de línea SIEMPRE, y el ancho de la ventana deja de importar:
+  lo que mandaba no era la ventana, era la columna.
+
+  `order: 3` lo manda detrás de las flechas; si no, se cuela entre el estado y
+  ellas y vuelve a partir la fila en tres.
+*/
 .seccion-item__nombre {
-  flex: 1; min-width: 0; margin: 0 0.6rem;
+  flex: 1 0 100%; order: 3; min-width: 0; margin: 0.4rem 0 0;
   padding: 0.3rem 0.55rem; font: inherit; font-size: 0.82rem;
   background: var(--bg-sunken); color: var(--text);
   border: 1px solid var(--line); border-radius: var(--radius-sm);
 }
 .seccion-item__nombre:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--ring); }
-/* En móvil el nombre a medida se va a su propia línea: en una sola fila
-   (casilla + nombre + flechas) no cabía y desbordaba la pantalla. */
-@media (max-width: 620px) {
-  .seccion-item { flex-wrap: wrap; }
-  .seccion-item__nombre { flex: 1 0 100%; margin: 0.45rem 0 0; }
-}
+/* (Aquí había una regla de móvil que bajaba el nombre a su línea. Ya no hace
+   falta: lo hace siempre, porque el problema no era el ancho de la ventana
+   sino el de la columna. Ver el comentario de `.seccion-item__nombre`.) */
 
 /* Página pública — usa variables: --sitio-color, --sitio-color2, --sitio-fuente.
    Colores base según el tema (claro/oscuro). */
@@ -4736,9 +4791,15 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
    sin tener que leer: la marca encendida es una cuenta puesta, apagada es que
    falta. Cada ficha lleva su color en `--marca`.
    ========================================================================= */
+/*
+  Sin sombra, como el resto de tarjetas de ajustes. Dentro lleva las cinco
+  fichas de red, que SÍ se quedan como están: la que falta va con borde
+  discontinuo y la puesta en tarjeta blanca, y eso no es adorno — dice de un
+  vistazo qué queda por hacer. Ver el comentario de `.red-ficha`.
+*/
 .redes-panel {
   background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 1.1rem 1.3rem 1rem; margin-bottom: 1.4rem; box-shadow: var(--glass-shadow);
+  padding: 1.1rem 1.3rem 1rem; margin-bottom: 1.4rem;
 }
 .redes-panel__head { margin-bottom: 0.95rem; }
 .redes-panel__que h2 {

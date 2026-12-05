@@ -352,3 +352,114 @@ De las nuevas, el orden que recomiendo:
    la H, a que me digas qué esperas ver; la F, a que elijas A, B o C.
 
 Ninguna se da por buena sin verla pintada en los dos temas y en móvil.
+
+---
+
+# SEGUNDA RONDA: la interfaz nueva (diciembre de 2026)
+
+La primera ronda fueron diez arreglos sueltos sobre la interfaz de entonces.
+Esta es otra cosa: **cambia el armazón**. La navegación bajó a una barra, el
+acento se partió en dos tokens, se fueron las cajas de la capa común y la
+portada pasó de granate a marfil.
+
+## Cómo se decide el orden: midiendo, no opinando
+
+`scripts/caza/ver-pantalla.mjs` abre cada pantalla en los dos temas y en móvil
+y cuenta **cuántas cajas** tiene —elementos con marco y fondo propios— y cuánto
+mide de alto. Esa es la lista de la compra, y desordenó la que yo había hecho
+«por uso»:
+
+| Pantalla | Cajas | Alto | Estado |
+|---|---|---|---|
+| Web pública | **16** | 3.884 px | pendiente |
+| Comunicados | **7** | 2.586 px | pendiente |
+| Cortejo | 10 (8 son tarjetas de tramo) | 1.476 px | pendiente |
+| Configuración | 5 | 2.039 px | pendiente |
+| Informes | 4 | 2.213 px | pendiente |
+| Tesorería | 0 | 1.472 px | **ya limpia** |
+| Eventos | 0 | 1.893 px | **ya limpia** |
+
+Dos cosas que solo se saben midiendo:
+
+* **Tesorería y Eventos no hay que tocarlas.** Las arregló la capa común. Si
+  hubiéramos ido «por uso», Tesorería habría sido de las primeras y se habría
+  gastado una tarde en una pantalla que ya estaba bien.
+* **Las ocho cajas de Cortejo son contenido**, no adorno: cada tarjeta es un
+  tramo, y un tramo se arrastra de sitio. Un número alto no siempre es trabajo.
+
+## Lo hecho en esta ronda
+
+| | Qué | Dónde |
+|---|---|---|
+| 1 | La navegación baja a una barra de seis botones | `d1eb150` |
+| 2 | El acento se parte: `--accent` rellena, `--accent-text` se lee | `d1eb150` |
+| 3 | Se van las cajas de la capa común (cifras, tablas, chips, paneles) | `d1eb150`, `1c913a7` |
+| 4 | El panel recupera su ancho máximo — de ahí venía «está todo muy grande» | `1c913a7` |
+| 5 | Hermanos: las cifras SON el filtro | `ed63bab` |
+| 6 | Inicio | `1c913a7` |
+| 7 | Las dos barras: más baja, sin pegarse, y la de abajo se apaga sola | `5b04ab5` |
+| 8 | Cuotas y Papeletas | `46393fa` |
+| 9 | La portada pública, de granate a marfil | `0064e6f` |
+
+## Medidas finales: ya no queda ninguna pantalla sobrecargada
+
+Medidas las veinticuatro con `scripts/caza/ver-pantalla.mjs` después de tocar la
+capa común:
+
+| Pantalla | Cajas | Qué son |
+|---|---|---|
+| Personal | 3 | tarjetas de formulario |
+| Configuración | 5 | 2 de formulario + muestras de color + el escudo |
+| Informes | 4 | 2 de formulario + 2 elementos de lista |
+| Cortejo | 10 | **8 son tarjetas de tramo: eso es contenido**, se arrastran |
+| Tienda | 3 | 2 secciones + un aviso de falta |
+| Comunicados | 7 | el panel de redes y sus fichas, ya debajo de la lista |
+| Web pública | 9 | 4 de formulario; las demás son controles |
+| Seguridad | 2 | un aviso y una tarjeta |
+| Cuotas | 2 | dos avisos, y son avisos de verdad |
+| Archivo | 1 | un aviso |
+| Papeletas | 1 | un aviso |
+| Hermanos · Inicio · Tesorería · Eventos · Campañas · Inventario · Notificaciones | 0 | — |
+
+**La conclusión es que el trabajo de las cajas está hecho.** Lo que lo arregló
+no fue ir pantalla por pantalla: fue la capa común —las cifras, las tablas, los
+chips, los paneles y las tarjetas de ajustes—. Lo que quedaba por pantalla era
+el ORDEN, y solo apareció en dos sitios, los dos con el mismo síntoma: las
+herramientas puestas por encima de lo que se viene a ver.
+
+* **Cuotas** — el cobro en mano abría la pantalla; las cifras quedaban a 500 px.
+* **Comunicados** — tres paneles de configuración por delante; la lista de
+  comunicados empezaba a **1.150 px** y ahora a 377.
+
+## Lo que queda, y no es de cajas
+
+1. **La barra de abajo se posa sobre los formularios largos.** En Configuración
+   queda justo encima del campo «Dirección». Se apaga sola y la página rueda,
+   así que no bloquea, pero tapa el campo en el que se escribe. Pendiente de
+   decidir: apartarla cuando el foco está en un campo que queda debajo.
+2. **Cortejo** — mirar si las tarjetas de tramo se pueden aligerar SIN perder
+   que se arrastran. Si no se puede, se dejan: ahí la caja es el contenido.
+
+## Tres veces que la medida mintió, y por qué están contadas
+
+No es anécdota: las tres veces el número decía «bien» y la pantalla estaba mal.
+
+1. **Contaba los avatares.** 57 cajas en el censo, cincuenta eran los círculos
+   de las filas. Un número que cuenta avatares mide cuántos hermanos hay.
+2. **Contaba la vista previa.** En el editor de la web, 16 cajas donde el
+   editor tiene 9: las otras siete eran de la web de la hermandad, que se pinta
+   dentro en vivo.
+3. **Medía un servidor caído.** Cinco pantallas con «0 cajas · 1.080 px»
+   —exactamente el alto de la ventana— y parecían impecables. Había dos `vite
+   preview` peleándose por el puerto y ninguno servía.
+
+De las tres salieron las tres comprobaciones que lleva ahora la sonda: no
+contar lo pequeño ni los controles, no contar lo que hay dentro de una vista
+previa, y **comprobar que la pantalla se ha abierto antes de medirla**.
+
+## La regla, la misma de la primera ronda
+
+Nada se da por bueno sin verlo **pintado en los dos temas y en móvil**, y cada
+guardia nuevo se **rompe a propósito** antes de darlo por bueno. Lo que cambie
+de comportamiento —y en esta ronda ha cambiado: un filtro nuevo en el censo,
+otro en papeletas— lleva su prueba y su medida en el navegador.

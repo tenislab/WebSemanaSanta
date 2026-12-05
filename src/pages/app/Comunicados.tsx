@@ -706,10 +706,6 @@ export default function Comunicados() {
         </button>
       </div>
 
-      <PanelDeRedes redes={redes} />
-
-      <PanelDeEncargos encargos={encargos} hermanos={hermanos} />
-
       {/*
         LO QUE HA SALIDO SOLO AL ABRIR ESTA PANTALLA.
 
@@ -729,25 +725,6 @@ export default function Comunicados() {
           <button className="btn btn-ghost btn-sm" onClick={() => setProgramadosSalidos(null)}>Entendido</button>
         </div>
       )}
-
-      {/*
-        LAS REGLAS QUE SE DISPARAN SOLAS, en su sitio
-        (`comunicados/PanelDeReglas.tsx`). Se le pasan las dos capacidades que
-        necesita —a cuántos alcanza una regla hoy, y uno de los que la
-        recibirían— en vez del censo entero con sus cargos y sus cuotas.
-      */}
-      <PanelDeReglas
-        reglas={reglas}
-        setReglas={setReglas}
-        ctxPersonalizacion={ctxPersonalizacion}
-        aCuantosAlcanzaHoy={(r) => cuantosSon(resolverDestinatario({
-          destinatarios: r.destinatarios,
-          criterios: r.criterios,
-        }))}
-        unoDeLosQueRecibirian={(r) => filtrarSegmento(
-          hermanos, r.criterios, rolesPorHermano, cargosPorHermano, situacionesDeCuota,
-        )[0] ?? null}
-      />
 
       <section className="stat-grid">
         <div className="stat-tile">
@@ -852,6 +829,49 @@ export default function Comunicados() {
           </tbody>
         </table>
       </div>
+
+      {/*
+        ============================================================================
+        LAS HERRAMIENTAS VAN DEBAJO DE LA LISTA, y antes iban las tres encima.
+        ============================================================================
+
+        La pantalla abría con «Redes sociales de la hermandad», «Encargar un
+        post» y «Avisos automáticos»: tres tarjetas grandes, unos novecientos
+        píxeles, antes de llegar a nada. Los comunicados —que es a lo que se
+        entra— empezaban a mil ciento cincuenta.
+
+        Y de las tres, dos son de CONFIGURAR: decir cuál es la cuenta de cada
+        red y qué avisos salen solos. Eso se hace una vez y no se vuelve a
+        tocar. La tercera, encargar un post, es una tarea, no el estado de
+        nada.
+
+        Es la misma regla que en Inicio y en Cuotas: primero lo que pasa
+        —cuántos comunicados hay, cuáles están programados, la lista— y después
+        las herramientas. Siguen en la misma pantalla y a un golpe de rueda.
+      */}
+      <PanelDeRedes redes={redes} />
+
+      <PanelDeEncargos encargos={encargos} hermanos={hermanos} />
+
+      {/*
+        LAS REGLAS QUE SE DISPARAN SOLAS, en su sitio
+        (`comunicados/PanelDeReglas.tsx`). Se le pasan las dos capacidades que
+        necesita —a cuántos alcanza una regla hoy, y uno de los que la
+        recibirían— en vez del censo entero con sus cargos y sus cuotas.
+      */}
+      <PanelDeReglas
+        reglas={reglas}
+        setReglas={setReglas}
+        ctxPersonalizacion={ctxPersonalizacion}
+        aCuantosAlcanzaHoy={(r) => cuantosSon(resolverDestinatario({
+          destinatarios: r.destinatarios,
+          criterios: r.criterios,
+        }))}
+        unoDeLosQueRecibirian={(r) => filtrarSegmento(
+          hermanos, r.criterios, rolesPorHermano, cargosPorHermano, situacionesDeCuota,
+        )[0] ?? null}
+      />
+
 
       {/* Ficha del comunicado */}
       <Drawer

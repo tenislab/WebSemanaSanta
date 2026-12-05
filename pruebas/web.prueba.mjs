@@ -282,4 +282,33 @@ async function cadaSeccionTieneSuAncla({ cargar, caso }) {
     caso(`la sección «${tipo}» pinta su ancla`, true,
       new RegExp(`<section id="${tipo}"`).test(sitio))
   }
+
+  /*
+   * --- EL CAMPO DE RENOMBRAR UNA SECCIÓN, EN SU PROPIO RENGLÓN ---
+   *
+   * El editor tiene dieciocho filas, cada una con nombre, estado, un campo
+   * para renombrar y dos flechas. Todo eso vivía en una línea dentro de la
+   * columna de en medio, que mide poco más de doscientos píxeles — la pantalla
+   * es ancha, pero esto va entre la lista de secciones y la vista previa.
+   *
+   * Medido en el navegador: el campo quedaba en 34, 44 y 70 píxeles según la
+   * fila, con su marcador cortado («Se verá c», «Se», «Sí») dieciocho veces
+   * seguidas. Un campo de dos centímetros no es un problema de estilo: es un
+   * campo que no se puede usar.
+   *
+   * Y HABÍA UN ARREGLO… SOLO PARA MÓVIL, en una media query a 620 px. No
+   * bastaba porque lo que lo estrechaba no era la ventana, era la columna.
+   */
+  const css = await (await import('node:fs/promises')).readFile('src/styles/global.css', 'utf8')
+  const reglas = css.match(/\.seccion-item__nombre\s*\{[^}]*flex[^}]*\}/g) ?? []
+  /*
+   * UNA SOLA, Y ESTA ES LA COMPROBACIÓN QUE IMPORTA. El primer intento de
+   * arreglo puso un `flex: 1 0 100%` arriba… y más abajo seguía el `flex: 1`
+   * de siempre, que gana por ir después. El campo se quedó igual de estrecho y
+   * parecía que el arreglo no servía.
+   */
+  caso('el ancho del campo se decide en UN solo sitio', 1, reglas.length)
+  caso('y ahí baja a su propio renglón', true, /flex:\s*1\s+0\s+100%/.test(reglas[0] ?? ''))
+  caso('no queda una regla de móvil que lo repita', false,
+    /@media[^{]*620px[^}]*\{[^@]*\.seccion-item__nombre\s*\{[^}]*flex/.test(css))
 }

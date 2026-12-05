@@ -272,5 +272,31 @@ async function laPantallaLoUsa({ caso }) {
    * oficial de la hermandad.
    */
   caso('el enlace solo va si la web está publicada', true, /if \(!web\.publicada\) return null/.test(c))
-}
 
+  /*
+   * --- LAS HERRAMIENTAS, DEBAJO DE LA LISTA ---
+   *
+   * La pantalla de Comunicados abría con tres tarjetas grandes: las cuentas de
+   * cada red, el encargo de un post y los avisos automáticos. Unos novecientos
+   * píxeles antes de llegar a nada, y los comunicados —que es a lo que se
+   * entra— empezaban a MIL CIENTO CINCUENTA. Medido en el navegador: ahora
+   * empiezan a 377.
+   *
+   * Y de las tres, dos son de CONFIGURAR —decir cuál es la cuenta de cada red,
+   * qué avisos salen solos—: se hace una vez y no se vuelve a tocar.
+   *
+   * Se vigila contra la TABLA y no contra las cifras, por lo que enseñó el
+   * guardia del cobro en mano: atarlo al vecino se rompe cuando el vecino se
+   * muda. Lo que no puede pasar es que la lista vuelva a quedar debajo de las
+   * herramientas.
+   */
+  const pantalla = await (await import('node:fs/promises')).readFile('src/pages/app/Comunicados.tsx', 'utf8')
+  const lista = pantalla.indexOf('<table>')
+  const redes = pantalla.indexOf('<PanelDeRedes')
+  const encargos = pantalla.indexOf('<PanelDeEncargos')
+  const reglas = pantalla.indexOf('<PanelDeReglas')
+  caso('la lista de comunicados está en la pantalla', true, lista > 0)
+  caso('las cuentas de cada red van DESPUÉS de la lista', true, redes > lista)
+  caso('el encargo de un post, también', true, encargos > lista)
+  caso('y los avisos automáticos, también', true, reglas > lista)
+}
