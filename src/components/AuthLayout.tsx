@@ -34,7 +34,13 @@ export default function AuthLayout({
       </div>
 
       <div className="auth-topbar">
-        <Logo light size={34} />
+        {/*
+          SIN `light`. Esa variante es la del logo para fondo OSCURO —marca
+          blanca, glifo claro— y la escena del acceso dejó de serlo: sobre
+          marfil la palabra «Gobergo» quedaba a 1,00:1, o sea del mismo color
+          exacto que el papel. Invisible, y sin dar ningún error.
+        */}
+        <Logo size={34} />
         <Link to="/" className="auth-back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" />

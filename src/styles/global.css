@@ -8,6 +8,18 @@
   --marfil-100: #f3ede2;
   --marfil-200: #eae1d1;
   --ink: #2c2c2c;
+  /*
+   * LA TINTA FLOJA SOBRE MARFIL.
+   *
+   * Hacía falta para las pantallas de acceso: su texto secundario iba en
+   * `rgba(244,236,255,0.72)` —blanco, de cuando la escena era negra— y sobre
+   * papel claro eso no se lee.
+   *
+   * `--piedra-500`, que era el candidato obvio, se queda en 3,30:1 sobre el
+   * papel del panel: por debajo del 4,5 que pide el texto pequeño. Este da
+   * 6,33 sobre el panel y 6,37 sobre el fondo de la página, medidos.
+   */
+  --ink-soft: #5b5450;
   --morado-900: #3d0f16;
   --morado-700: #6a1a23;
   --morado-500: #8c2a36;
@@ -1292,13 +1304,41 @@ span.logo-mark img { width: 100%; height: 100%; }
    Estas pantallas usan deliberadamente un ambiente oscuro y cinematográfico
    en ambos temas: el cristal esmerilado luce sobre un fondo vívido.
    ========================================================================= */
+/* ---------------------------------------------------------------------------
+   LAS CUATRO PANTALLAS DE ACCESO, EN CLARO
+
+   `/entrar`, `/login`, recuperar contraseña y el alta comparten `AuthLayout`,
+   y las cuatro eran una escena GRANATE OSCURA con los colores escritos a
+   mano: `color: #f5ede6`, textos en `rgba(244,236,255,…)`, un panel de
+   cristal blanco translúcido.
+
+   Tenía sentido cuando la portada era oscura. Desde que la portada pasó a
+   marfil, el camino es: página clara → pulsas «Entrar» → pantalla negra. Se
+   notó así —«hay que arreglar esto»— y es de las cosas que hacen que una web
+   parezca dos webs.
+
+   Ahora son los MISMOS lavados que la portada, a la misma fuerza: granate al
+   7 %, oro al 14 % y la base de marfil. No se copia el degradado a mano: se
+   escribe igual porque es la misma escena vista desde otra pantalla.
+
+   Y los colores pasan a ser TOKENS. Escritos a mano, el día que se retoque
+   el marfil estas cuatro pantallas se quedan con el de antes y nadie se
+   entera hasta que alguien las abre.
+   --------------------------------------------------------------------------- */
 .auth-scene {
   position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  color: #f5ede6;
-  background: #180a0c;
+  color: var(--ink);
+  /*
+   * UNA SOLA DECLARACIÓN DE FONDO. Aquí había dos seguidas —la de marfil y,
+   * justo debajo, `background: #180a0c`— y ganaba la segunda, que es cómo se
+   * quedó la escena oscura después de pintarla de claro. Diez minutos
+   * mirando por qué «no se aplicaba» mi cambio; se aplicaba, y lo borraba la
+   * línea siguiente.
+   */
+  background: var(--marfil-100);
   overflow: hidden;
   isolation: isolate;
 }
@@ -1309,17 +1349,21 @@ span.logo-mark img { width: 100%; height: 100%; }
   inset: 0;
   z-index: 0;
   overflow: hidden;
+  /* Los mismos lavados de la portada y a la misma fuerza: granate al 7 %, oro
+     al 14 %. Sobre marfil, lo que en oscuro daba profundidad aquí ensucia. */
   background:
-    radial-gradient(78% 60% at 18% 12%, rgba(140, 42, 54, 0.55), transparent 60%),
-    radial-gradient(64% 55% at 85% 18%, rgba(197, 160, 89, 0.32), transparent 58%),
-    radial-gradient(90% 90% at 50% 118%, rgba(106, 26, 35, 0.65), transparent 60%),
-    linear-gradient(157deg, #33121a 0%, #200c0f 52%, #120708 100%);
+    radial-gradient(70% 55% at 15% 6%, rgba(140, 42, 54, 0.07), transparent 60%),
+    radial-gradient(58% 50% at 88% 12%, rgba(197, 160, 89, 0.14), transparent 58%),
+    radial-gradient(90% 80% at 50% 116%, rgba(106, 26, 35, 0.06), transparent 62%),
+    linear-gradient(170deg, #faf6ef 0%, var(--marfil-100) 55%, #ece1cf 100%);
 }
+/* Los orbes, al 36 % como los de la portada y no al 55 %: sobre marfil un
+   orbe al 55 % no es una luz, es una mancha. */
 .auth-bg .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.55;
+  filter: blur(90px);
+  opacity: 0.36;
   will-change: transform;
 }
 .orb--gold {
@@ -1337,12 +1381,16 @@ span.logo-mark img { width: 100%; height: 100%; }
   background: radial-gradient(circle, rgba(93, 20, 28, 0.6), transparent 70%);
   animation: orbDrift3 28s ease-in-out infinite;
 }
+/* EL GRANO, AL REVÉS. Era de puntos BLANCOS en `overlay`: sobre un fondo
+   oscuro añade un polvillo de luz, y sobre marfil no hace absolutamente
+   nada —blanco sobre casi blanco—. En claro el grano tiene que ser oscuro,
+   y en `multiply`, que es lo que hace que se note la textura del papel. */
 .auth-grain {
   position: absolute; inset: 0;
-  opacity: 0.045;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1px);
+  opacity: 0.05;
+  background-image: radial-gradient(rgba(74, 17, 25, 0.55) 1px, transparent 1px);
   background-size: 3px 3px;
-  mix-blend-mode: overlay;
+  mix-blend-mode: multiply;
 }
 @keyframes orbDrift1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-46px, 34px); } }
 @keyframes orbDrift2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(44px, -34px); } }
@@ -1357,15 +1405,15 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 .auth-back {
   display: inline-flex; align-items: center; gap: 0.45rem;
-  font-size: 0.83rem; color: rgba(244, 236, 255, 0.8); text-decoration: none;
+  font-size: 0.83rem; color: var(--ink-soft); text-decoration: none;
   padding: 0.5rem 0.95rem; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(122, 86, 38, 0.22);
+  background: rgba(255, 252, 246, 0.72);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 .auth-back svg { width: 16px; height: 16px; }
-.auth-back:hover { color: #fff; border-color: rgba(214, 188, 138, 0.5); }
+.auth-back:hover { color: var(--morado-700); border-color: rgba(122, 86, 38, 0.42); }
 
 /* escenario centrado */
 .auth-stage {
@@ -1378,43 +1426,52 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 
 /* panel de cristal */
+/*
+  EL PANEL, AHORA PAPEL.
+
+  Era cristal blanco translúcido sobre fondo negro, con una sombra de
+  `rgba(0,0,0,0.8)`. Sobre marfil, un blanco al 15 % no se ve y esa sombra es
+  un cerco negro alrededor de la tarjeta.
+
+  Pasa a ser lo mismo que la tarjeta de la pantalla de hermandades
+  —`.portal--entrada .portal__card`—: papel, no pantalla. El blanco puro al
+  lado del marfil se lee como un recorte pegado encima; un papel con dos
+  cremas de diferencia, no.
+*/
 .glass-panel {
   position: relative;
   width: 100%; max-width: 440px;
   padding: 2.5rem;
   border-radius: 26px;
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.045));
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(178deg, #fbf6ea 0%, #f6ecd9 100%);
+  border: 1px solid rgba(122, 86, 38, 0.22);
   box-shadow:
-    0 40px 90px -30px rgba(0, 0, 0, 0.8),
-    0 8px 30px -12px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(30px) saturate(1.7);
-  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+    0 24px 60px -28px rgba(74, 17, 25, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   animation: glassIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-/* filo de luz superior */
-.glass-panel::before {
-  content: '';
-  position: absolute; inset: 0;
-  border-radius: 26px; padding: 1px;
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 42%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  pointer-events: none;
-  opacity: 0.6;
-}
+/* El filo de luz de arriba se va: era un brillo blanco para que el cristal
+   pareciera cristal contra el negro. Sobre papel claro no se ve, y lo que
+   hacía —marcar el canto— ya lo hace el `inset` blanco del borde. */
 @keyframes glassIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .glass-panel { animation: none; } }
 
-.glass-panel .eyebrow { color: var(--oro-300); }
-.auth-title { font-size: 1.95rem; margin: 0.7rem 0 0; color: #f3ede2; }
-.auth-subtitle { color: rgba(244, 236, 255, 0.72); margin: 0.5rem 0 1.7rem; font-size: 0.95rem; }
-.auth-legal { position: relative; z-index: 2; font-size: 0.75rem; color: rgba(244, 236, 255, 0.45); letter-spacing: 0.02em; }
+/*
+  LOS TEXTOS, EN TINTA DE LA CASA.
 
-.auth-switch { margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: rgba(244, 236, 255, 0.72); }
-.auth-switch a { color: var(--oro-300); font-weight: 600; text-decoration: none; }
+  Iban en `#f3ede2` y `rgba(244,236,255,…)` —blancos para fondo negro—, y
+  sobre papel claro eso es texto invisible. Ahora usan los mismos tokens que
+  el resto: `--ink` para el título, `--ink-soft` para lo secundario y
+  `--oro-800` para el epígrafe, que es el oro oscuro que hice para texto
+  pequeño sobre marfil (el `--oro-300` se queda en 1,4:1 aquí).
+*/
+.glass-panel .eyebrow { color: var(--oro-800); }
+.auth-title { font-size: 1.95rem; margin: 0.7rem 0 0; color: var(--ink); }
+.auth-subtitle { color: var(--ink-soft); margin: 0.5rem 0 1.7rem; font-size: 0.95rem; }
+.auth-legal { position: relative; z-index: 2; font-size: 0.75rem; color: var(--ink-soft); letter-spacing: 0.02em; }
+
+.auth-switch { margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--ink-soft); }
+.auth-switch a { color: var(--morado-700); font-weight: 600; text-decoration: none; }
 .auth-switch a:hover { text-decoration: underline; }
 
 /* =========================================================================
@@ -1425,9 +1482,9 @@ span.logo-mark img { width: 100%; height: 100%; }
 /* Lo mismo que en `.checkbox`, y por lo mismo: `.field` se usa también en el
    área del hermano, sobre fondo claro. */
 .field label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
-.glass-panel .field label, .auth-form .field label { color: rgba(244, 236, 255, 0.92); }
+.glass-panel .field label, .auth-form .field label { color: var(--ink); }
 .field-row { display: flex; align-items: baseline; justify-content: space-between; }
-.field-link { font-size: 0.78rem; color: var(--oro-300); text-decoration: none; }
+.field-link { font-size: 0.78rem; color: var(--morado-700); text-decoration: none; }
 .field-link:hover { text-decoration: underline; }
 
 .field input,
@@ -1436,12 +1493,10 @@ span.logo-mark img { width: 100%; height: 100%; }
   padding: 0.78rem 0.9rem;
   font: inherit;
   font-size: 0.92rem;
-  color: #f3ede2;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(122, 86, 38, 0.26);
   border-radius: 12px;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .field input::placeholder,
@@ -1455,13 +1510,13 @@ span.logo-mark img { width: 100%; height: 100%; }
  * por medio. Es exactamente lo que le pasó a `.checkbox` y a `.field label`.
  * `pruebas/contraste.prueba.mjs` comprueba que no se escape ninguno.
  */
-.auth-form .input-wrap input::placeholder { color: rgba(244, 236, 255, 0.4); }
+.auth-form .input-wrap input::placeholder { color: var(--piedra-500); }
 .field input:focus,
 .input-wrap input:focus {
   outline: none;
-  border-color: rgba(214, 188, 138, 0.75);
-  box-shadow: 0 0 0 3px rgba(214, 188, 138, 0.22);
-  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--morado-700);
+  box-shadow: 0 0 0 3px rgba(106, 26, 35, 0.18);
+  background: #fff;
 }
 
 .input-wrap { position: relative; display: flex; align-items: center; }
@@ -1470,10 +1525,10 @@ span.logo-mark img { width: 100%; height: 100%; }
   position: absolute; right: 0.45rem;
   border: none; background: transparent;
   font: inherit; font-size: 0.78rem; font-weight: 600;
-  color: rgba(244, 236, 255, 0.62); cursor: pointer;
+  color: var(--ink-soft); cursor: pointer;
   padding: 0.35rem 0.55rem; border-radius: 6px;
 }
-.input-affix:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.input-affix:hover { color: var(--morado-700); background: rgba(122, 86, 38, 0.1); }
 
 /*
  * EL COLOR POR DEFECTO ES EL LEGIBLE, Y EL BLANCO ES LA EXCEPCIÓN.
@@ -1489,12 +1544,14 @@ span.logo-mark img { width: 100%; height: 100%; }
  * oscuro, que es UNO, tiene que pedir lo suyo.
  */
 .checkbox { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.84rem; color: var(--text); cursor: pointer; line-height: 1.4; }
-.glass-panel .checkbox, .auth-form .checkbox { color: rgba(244, 236, 255, 0.78); }
+/* Ya no hace falta pedir un color aparte: el cristal dejó de ser oscuro y
+   `--text` de la página es el que se lee también aquí. */
+.glass-panel .checkbox, .auth-form .checkbox { color: var(--ink); }
 .checkbox input { width: 16px; height: 16px; margin-top: 0.15rem; accent-color: var(--oro-500); flex: none; }
-.checkbox a { color: var(--oro-300); text-decoration: none; }
+.checkbox a { color: var(--morado-700); text-decoration: none; }
 .checkbox a:hover { text-decoration: underline; }
 
-.auth-form .fineprint { font-size: 0.76rem; color: rgba(244, 236, 255, 0.5); text-align: center; margin: 0.2rem 0 0; line-height: 1.5; }
+.auth-form .fineprint { font-size: 0.76rem; color: var(--ink-soft); text-align: center; margin: 0.2rem 0 0; line-height: 1.5; }
 
 /* botón dorado premium dentro del cristal */
 .glass-panel .btn-primary {
@@ -1507,17 +1564,19 @@ span.logo-mark img { width: 100%; height: 100%; }
 .glass-panel .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #eedfc0 0%, #d6bc8a 100%); }
 .glass-panel .btn-primary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
+/* Igual que el de la portada: tinta de la casa sobre un blanco al 60 %. Era
+   `#f5ede6` —crema para el cristal oscuro— y sobre papel claro «Empezar de
+   cero» y «Entrar en el área del hermano» no se leían: 1,03:1 y 1,08:1. */
 .glass-panel .btn-outline {
-  color: #f5ede6; border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: var(--ink); border: 1px solid rgba(122, 86, 38, 0.3);
+  background: rgba(255, 255, 255, 0.6);
 }
-.glass-panel .btn-outline:hover { border-color: rgba(214, 188, 138, 0.7); background: rgba(255, 255, 255, 0.1); }
+.glass-panel .btn-outline:hover { border-color: var(--morado-700); background: #fff; }
 
 /* separador "¿eres hermano/a?" con línea a los lados, en el mundo de acceso */
 .auth-sep { display: flex; align-items: center; gap: 0.8rem; margin: 0.4rem 0 0.1rem; }
-.auth-sep::before, .auth-sep::after { content: ''; height: 1px; flex: 1; background: rgba(255, 255, 255, 0.14); }
-.auth-sep span { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(244, 236, 255, 0.5); }
+.auth-sep::before, .auth-sep::after { content: ''; height: 1px; flex: 1; background: rgba(122, 86, 38, 0.22); }
+.auth-sep span { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
 
 /* selector "¿quién eres?" en /entrar: dos caminos claros, nada de adivinar */
 .entrada-opciones { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.3rem; }
@@ -1525,68 +1584,77 @@ span.logo-mark img { width: 100%; height: 100%; }
   display: flex; align-items: center; gap: 1rem;
   padding: 1.15rem 1.25rem;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(122, 86, 38, 0.2);
   text-decoration: none; color: inherit;
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 .entrada-opcion:hover, .entrada-opcion:focus-visible {
-  border-color: rgba(214, 188, 138, 0.7);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--morado-700);
+  background: #fff;
   transform: translateY(-1px);
 }
 .entrada-opcion__ic {
   flex: none; width: 2.7rem; height: 2.7rem; border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(180deg, rgba(236, 214, 160, 0.22), rgba(198, 160, 77, 0.14));
-  border: 1px solid rgba(214, 188, 138, 0.35);
-  color: var(--oro-300);
+  background: linear-gradient(180deg, rgba(236, 214, 160, 0.42), rgba(198, 160, 77, 0.26));
+  border: 1px solid rgba(150, 121, 62, 0.42);
+  color: var(--oro-800);
 }
 .entrada-opcion__ic svg { width: 1.35rem; height: 1.35rem; }
-.entrada-opcion b { display: block; font-size: 1rem; color: #f3ede2; }
-.entrada-opcion small { display: block; font-size: 0.82rem; color: rgba(244, 236, 255, 0.65); margin-top: 0.15rem; }
+.entrada-opcion b { display: block; font-size: 1rem; color: var(--ink); }
+.entrada-opcion small { display: block; font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.15rem; }
 
 /* banners translúcidos sobre cristal */
-.banner { border-radius: 12px; padding: 0.75rem 0.9rem; font-size: 0.85rem; line-height: 1.45; border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(6px); }
-.banner code { font-size: 0.82em; padding: 0.05rem 0.3rem; border-radius: 4px; background: rgba(0, 0, 0, 0.22); }
-.banner--info { background: rgba(214, 188, 138, 0.16); color: #eedfc0; }
+/*
+  LOS AVISOS DEL ACCESO, EN CLARO.
+
+  Iban en cremas y rosas pálidos sobre cristal oscuro. Al pasar la escena a
+  marfil se quedaron en blanco sobre crema: el bloque entero del modo
+  demostración —el texto, los nombres de los cargos, «Empezar de cero»—
+  desapareció. Se veían solo los correos, que llevan su propio color.
+
+  No daba error y no se nota leyendo el CSS: se vio midiendo texto a texto.
+*/
+.banner { border-radius: 12px; padding: 0.75rem 0.9rem; font-size: 0.85rem; line-height: 1.45; border: 1px solid rgba(122, 86, 38, 0.18); }
+.banner code { font-size: 0.82em; padding: 0.05rem 0.3rem; border-radius: 4px; background: rgba(122, 86, 38, 0.12); }
+.banner--info { background: rgba(214, 188, 138, 0.22); color: var(--ink); }
 /* Dentro del panel (.dash) el fondo sigue al tema: el banner usa los tokens, no el
    color crema pensado para el cristal oscuro del acceso (ilegible en tema claro). */
 .dash .banner--info { background: var(--info-bg); color: var(--text); border-color: var(--line-strong); }
 .dash .banner--info strong { color: var(--gold); }
-.banner--error { background: rgba(206, 86, 86, 0.2); color: #ffc9c4; }
-.banner--success { background: rgba(120, 186, 132, 0.2); color: #cbedcf; }
+.banner--error { background: rgba(206, 86, 86, 0.14); color: #7a1f1b; }
+.banner--success { background: rgba(120, 186, 132, 0.18); color: #1f5b2c; }
 
 /* banner con acción (botón de entrada rápida en modo demostración) */
 .banner--demo { display: flex; flex-direction: column; gap: 0.7rem; }
 .banner--demo__btn {
   align-self: flex-start;
-  color: #f3ede2 !important;
-  border-color: rgba(255, 255, 255, 0.32) !important;
-  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--ink) !important;
+  border-color: rgba(122, 86, 38, 0.3) !important;
+  background: rgba(255, 255, 255, 0.72) !important;
 }
 .banner--demo__btn:hover:not(:disabled) {
-  border-color: rgba(214, 188, 138, 0.75) !important;
-  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: var(--morado-700) !important;
+  background: #fff !important;
 }
 
 /* cuentas demo: entra con un clic como el titular o cualquier cargo de personal */
 .demo-modos { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .demo-modos .btn { flex: 1; min-width: 12rem; }
-/* Siempre sobre el panel de cristal oscuro del acceso: color fijo, no del tema. */
-.demo-accounts__label { font-size: 0.82rem; color: rgba(244, 236, 255, 0.75); margin-top: 0.2rem; }
+/* Siempre sobre el papel del acceso: color fijo, no del tema. */
+.demo-accounts__label { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.2rem; }
 .demo-accounts { display: flex; flex-direction: column; gap: 0.5rem; }
 .demo-account {
   display: flex; align-items: center; gap: 0.65rem;
   padding: 0.55rem 0.7rem;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(122, 86, 38, 0.2);
+  background: rgba(255, 255, 255, 0.7);
   color: inherit; font: inherit; text-align: left; cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
-.demo-account:hover:not(:disabled) { border-color: rgba(214, 188, 138, 0.7); background: rgba(255, 255, 255, 0.1); }
+.demo-account:hover:not(:disabled) { border-color: var(--morado-700); background: #fff; }
 .demo-account:disabled { opacity: 0.6; cursor: default; }
 .demo-account__avatar {
   flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%;
@@ -1594,12 +1662,12 @@ span.logo-mark img { width: 100%; height: 100%; }
   font-size: 0.7rem; font-weight: 700; color: #2c2c2c;
   background: linear-gradient(180deg, #e4d3ac 0%, #c5a059 100%);
 }
-.demo-account b { display: block; font-size: 0.85rem; color: #f3ede2; }
-.demo-account small { display: block; font-size: 0.74rem; color: rgba(244, 236, 255, 0.78); margin-top: 0.05rem; }
+.demo-account b { display: block; font-size: 0.85rem; color: var(--ink); }
+.demo-account small { display: block; font-size: 0.74rem; color: var(--ink-soft); margin-top: 0.05rem; }
 .demo-account__cred {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.68rem !important;
-  color: rgba(214, 188, 138, 0.85) !important;
+  color: var(--oro-800) !important;
   margin-top: 0.15rem !important;
   word-break: break-all;
 }
@@ -4608,13 +4676,34 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 
 .tramos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
 
+/* ---------------------------------------------------------------------------
+   LAS TARJETAS DE TRAMO
+
+   Eran las últimas ocho cajas de la aplicación: ocho tarjetas con fondo,
+   borde y redondeo, justo debajo del esquema que ya enseña esos mismos ocho
+   tramos dibujados. Dos marcos para el mismo dato.
+
+   Ahora cada tramo es una columna con un filete arriba, y lo que las separa
+   es el hueco de la rejilla más su propia estructura —número, nombre, tipo,
+   barra, cuenta, caras—, que es de sobra para leerlas como ocho cosas.
+
+   SE COMPROBÓ ANTES QUE NO SE ARRASTRAN. Lo di por hecho al apuntarlo y era
+   falso: el único `draggable` del proyecto está en el editor del modelo de
+   papeleta. Estas se pulsan y abren su cajón, nada más.
+
+   El `translateY` del hover se va con la caja: una columna sin marco que se
+   levanta dos píxeles al pasar por encima parece que se despega de la
+   rejilla. Queda el tinte de fondo, que dice lo mismo y no mueve nada.
+   --------------------------------------------------------------------------- */
 .tramo-card {
-  background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 1.1rem; display: flex; flex-direction: column; gap: 0.65rem; cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0;
+  padding: 0.9rem 0.2rem 0.5rem; display: flex; flex-direction: column; gap: 0.6rem; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
-.tramo-card:hover { border-color: var(--gold); transform: translateY(-2px); }
-.tramo-card--full { border-color: var(--line-strong); }
+.tramo-card:hover { border-top-color: var(--line-strong); background: var(--bg-sunken); }
+.tramo-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* Lleno: el filete se marca. Era el borde entero; ahora es el de arriba. */
+.tramo-card--full { border-top-color: var(--line-strong); }
 .tramo-card__index { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .tramo-card__title { font-size: 0.98rem; margin: 0; line-height: 1.3; }
 .tramo-card__tipo { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gold); font-weight: 600; }
@@ -10067,4 +10156,30 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
   .esquema__fila { overflow-x: auto; padding-bottom: 0.3rem; }
   .esquema__tramo { min-height: 46px; }
   .esquema__cuenta { font-size: 0.72rem; }
+}
+
+/* ===========================================================================
+   EL AVISO DE QUE UNA TABLA SIGUE A LA DERECHA
+
+   Una línea corta debajo de la tabla, no un degradado en el borde. El
+   degradado es más bonito y no se puede leer en voz alta; y además aquí no
+   valdría: el truco clásico pinta la sombra en el fondo del contenedor, y las
+   celdas de estas tablas son blancas opacas —medido—, así que quedaría
+   tapada.
+
+   Discreto a propósito: es una ayuda, no un aviso. Quien ya ha deslizado la
+   tabla no tiene que volver a leerlo, y por eso cambia a «has llegado al
+   final» en vez de seguir pidiendo que deslice algo que ya no se mueve.
+   =========================================================================== */
+.tabla-ancha__aviso {
+  margin: 0.4rem 0.1rem 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+/* La zona que se desliza se puede enfocar con el teclado; sin esto, el foco
+   entra y no se ve dónde está. */
+.table-card:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }

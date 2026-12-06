@@ -76,6 +76,7 @@ import {
 import { CATEGORIAS_INGRESO, CATEGORIAS_GASTO } from '../../data/movimientos'
 import { nuevoId } from '../../lib/supabaseSync'
 import Drawer from '../../components/Drawer'
+import TablaAncha from '../../components/TablaAncha'
 import { useAuth } from '../../context/AuthContext'
 import { useHermandadSettings } from '../../lib/hermandadSettings'
 import { sumaEuros, formatCurrency, formatDate, importeDeTexto } from '../../lib/format'
@@ -772,7 +773,8 @@ export default function Informes() {
         </button>
       </div>
 
-      <div className="table-card">
+      {/* En un móvil de 390 mide 720 px en un hueco de 355: se esconde la mitad. */}
+      <TablaAncha nombre="Informes guardados">
         <table>
           <thead>
             <tr>
@@ -806,7 +808,7 @@ export default function Informes() {
             ))}
           </tbody>
         </table>
-      </div>
+      </TablaAncha>
 
       <Drawer
         open={!!selected}

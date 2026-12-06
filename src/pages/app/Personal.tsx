@@ -2,6 +2,7 @@ import { limpiarDni, mismoDni, problemaDeDocumento } from '../../lib/dni'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import Drawer from '../../components/Drawer'
+import TablaAncha from '../../components/TablaAncha'
 import HermanoPicker from '../../components/HermanoPicker'
 import { CARGOS, type Cargo } from '../../data/documentos'
 import { HERMANOS_INICIALES, type Hermano } from '../../data/hermanos'
@@ -841,7 +842,13 @@ export default function Personal() {
             los módulos siempre.</>
           )}
         </p>
-        <div className="table-card" style={{ overflowX: 'auto' }}>
+        {/*
+          MIDE 1.993 px Y EL HUECO SON 1.313: se esconden 680, y la columna
+          que queda cortada justo en el borde es «Campañas y proyectos».
+          Alguien puede no enterarse nunca de que ese permiso existe. En un
+          móvil se esconden 1.685 de 1.993.
+        */}
+        <TablaAncha nombre="Permisos por cargo">
           {/* La primera columna se queda fija al desplazar (ver .permisos-tabla). */}
           <table className="permisos-tabla">
             <thead>
@@ -874,7 +881,7 @@ export default function Personal() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TablaAncha>
         <div className="settings-actions">
           {permisosSaved && <span className="alert-item alert-item--ok">Permisos guardados</span>}
           {permisosError && <span className="alert-item alert-item--alerta">{permisosError}</span>}
