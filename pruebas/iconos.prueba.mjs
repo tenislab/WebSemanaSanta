@@ -34,20 +34,50 @@ export default async function ({ caso }) {
   const iconos = await readFile('src/components/Iconos.tsx', 'utf8')
 
   // --- ESTÁN LOS DOS, Y SE LLAMAN POR LO QUE SON ---
-  caso('existe la medalla', true, /export function IconoMedalla/.test(iconos))
-  caso('y el libro de reglas', true, /export function IconoLibroDeReglas/.test(iconos))
+  caso('existe el nazareno', true, /export function IconoNazareno/.test(iconos))
+  caso('y la vara con la pluma', true, /export function IconoVaraYPluma/.test(iconos))
+  /*
+   * Y NO QUEDAN LOS DE ANTES. La medalla y el libro de reglas dejaron de
+   * usarse; dejarlos exportados es código muerto que el día de mañana
+   * alguien vuelve a enganchar sin saber que ya no son la pareja.
+   */
+  caso('no quedan la medalla ni el libro', false,
+    /IconoMedalla|IconoLibroDeReglas/.test(iconos))
+
+  const nazareno = (iconos.match(/IconoNazareno\(\)[\s\S]*?<\/svg>/) ?? [''])[0]
+  const vara = (iconos.match(/IconoVaraYPluma\(\)[\s\S]*?<\/svg>/) ?? [''])[0]
 
   /*
-   * LA CRUZ ES LO QUE LOS SITÚA. Una medalla sin cruz es una moneda o una
-   * medalla deportiva; un libro sin cruz es un cuaderno. Son dos trazos y son
-   * los que hacen que el icono diga «hermandad» y no «aplicación».
+   * EL CUELLO DEL NAZARENO ES LO QUE LO HACE PERSONA.
+   *
+   * Sin que la silueta se estreche a la altura de la barbilla y se vuelva a
+   * abrir en los hombros, esto es un triángulo — y a 24 px un triángulo es
+   * una señal de tráfico. Las tres primeras versiones de este icono eran un
+   * triángulo con dos patas y se leían como una letra «A»; no se vio hasta
+   * pintarlas pequeñas con `scripts/caza/ver-iconos.mjs`.
+   *
+   * Se comprueba que el contorno es UNO SOLO y cerrado: en cuanto son dos
+   * trazos —capirote por un lado, hombros por otro— vuelve la «A».
    */
-  const medalla = (iconos.match(/IconoMedalla\(\)[\s\S]*?<\/svg>/) ?? [''])[0]
-  const libro = (iconos.match(/IconoLibroDeReglas\(\)[\s\S]*?<\/svg>/) ?? [''])[0]
-  caso('la medalla lleva su cruz', true, /M12 11\.5v7M8\.9 14\.4h6\.2/.test(medalla))
-  caso('y el libro también', true, /M11\.6 7v5\.4M9\.2 9\.1h4\.8/.test(libro))
-  // Y el lazo, que es lo que la distingue de un sello redondo.
-  caso('la medalla cuelga de su lazo', true, /M7\.5 3l3 6\.5M16\.5 3l-3 6\.5/.test(medalla))
+  caso('el nazareno es un solo contorno cerrado', 1, (nazareno.match(/Z"/g) ?? []).length)
+  caso('y tiene hombros, no es un cono', true, /5\.1-5\.65 5\.1|5\.65 5\.1|4\.3 2\.4|2\.1 1-4\.3 2\.4/.test(nazareno))
+  /*
+   * LOS OJOS SON DOS PUNTOS. Dos rayas a la misma altura el ojo las une y lee
+   * un travesaño, que dentro de una punta es exactamente una «A».
+   */
+  caso('los ojos son dos puntos, no dos rayas', true, /h\.01M[\d.]+ [\d.]+h\.01/.test(nazareno))
+
+  /*
+   * EL PLUMÍN TIENE HOMBROS. Un triángulo a secas con el trazo de 1,7 se
+   * rellena y queda una punta de flecha. Lo que distingue un plumín de una
+   * flecha a este tamaño no es el hueco —que no sobrevive— es el ensanche
+   * donde se monta en la caña.
+   */
+  caso('la vara lleva su cruz', true, /M6\.7 2\.6v4\.8M4\.2 4\.6h5/.test(vara))
+  caso('el plumín es un triángulo cerrado', true, /Z"/.test(vara))
+  caso('y lleva su hendidura', true, /M19\.9 2\.6 16\.8 6\.4/.test(vara))
+  caso('las dos piezas se cruzan', true,
+    /M7\.4 7\.8 16\.6 20\.8/.test(vara) && /M15\.3 9\.1 7 20\.8/.test(vara))
 
   /*
    * MISMO GROSOR Y MISMA REJILLA QUE EL RESTO DE ICONOS DE LA APLICACIÓN. Si
@@ -76,23 +106,27 @@ export default async function ({ caso }) {
      * La señal es el trazo, no el nombre: quien copie el dibujo se lleva el
      * `d=` entero, y eso es exactamente lo que hay que cazar.
      */
-    if (/M7\.5 3l3 6\.5/.test(src)) culpables.push(`${ruta} (se dibuja la medalla)`)
-    if (/M5\.2 4\.6A1\.6 1\.6/.test(src)) culpables.push(`${ruta} (se dibuja el libro)`)
+    if (/M12 2\.2 9\.1 13\.9/.test(src)) culpables.push(`${ruta} (se dibuja el nazareno)`)
+    if (/M13\.3 8 19\.9 2\.6/.test(src)) culpables.push(`${ruta} (se dibuja el plumín)`)
   }
   caso('nadie se dibuja estos iconos por su cuenta', '', culpables.join(', '))
 
   // --- Y LOS DOS SITIOS QUE LOS PIDEN LOS PIDEN DE VERDAD ---
   const entrada = await readFile('src/pages/EntradaUnificada.tsx', 'utf8')
-  caso('la pantalla de entrada usa la medalla', true, /<IconoMedalla \/>/.test(entrada))
-  caso('y el libro', true, /<IconoLibroDeReglas \/>/.test(entrada))
+  caso('la pantalla de entrada usa el nazareno', true, /<IconoNazareno \/>/.test(entrada))
+  caso('y la vara con la pluma', true, /<IconoVaraYPluma \/>/.test(entrada))
   /*
-   * Y LA BARRA DE ARRIBA, LA MEDALLA TAMBIÉN. «Mi área de hermano» significa lo
+   * Y LA BARRA DE ARRIBA, EL MISMO NAZARENO. «Mi área de hermano» significa lo
    * mismo que «Soy hermano/a»: si llevaran iconos distintos, la aplicación
    * estaría diciendo dos cosas para lo mismo.
+   *
+   * Esto saltó de verdad: al cambiar la pareja se cambió solo `/entrar`, y la
+   * barra se quedó con la medalla. Dos dibujos para un mismo significado, que
+   * es justo lo que este fichero existe para impedir.
    */
   const shell = await readFile('src/components/AppShell.tsx', 'utf8')
-  caso('y el botón del área del hermano lleva la misma medalla', true,
-    /<IconoMedalla \/>/.test(shell))
+  caso('y el botón del área del hermano lleva el mismo nazareno', true,
+    /<IconoNazareno \/>/.test(shell))
 
   // Y que no quede ni rastro de los de antes.
   caso('ya no hay maletín', false, /rect x="3" y="7" width="18" height="14"/.test(entrada))

@@ -77,7 +77,7 @@ import { traerNovedades } from '../lib/novedades'
 import { contarAvisosQueEsperan } from '../lib/notificaciones'
 import { avisoDelEsquema, mirarElEsquema, type EstadoDelEsquema } from '../lib/versionEsquema'
 import { dondeEstoyDeSoporte, salirDeSoporte, soySoporte } from '../lib/soporte'
-import { IconoMedalla } from './Iconos'
+import { IconoNazareno } from './Iconos'
 import { useSuscripcion, moduloPermitidoPorPack, avisoDePagoFallido } from '../lib/suscripcion'
 import { leerCola, resumen as resumenDeLaCola } from '../lib/colaEscritura'
 import { intentarLaCola, montarLaCola } from '../lib/montarLaCola'
@@ -626,7 +626,7 @@ export default function AppShell() {
                 title="Tus cuotas, tu papeleta y tus datos"
                 aria-label="Mi área de hermano"
               >
-                <IconoMedalla />
+                <IconoNazareno />
                 <span className="app-topbar__texto">Mi área de hermano</span>
               </Link>
             )}

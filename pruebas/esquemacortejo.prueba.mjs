@@ -79,6 +79,31 @@ export default async function ({ cargar, caso }) {
   caso('y la incidencia también', true, /esquema__señal[\s\S]{0,200}>\?</.test(esquema))
   caso('las dos señales dicen en texto cuántas son', true,
     /title=\{`\$\{excede\} por encima del aforo`\}/.test(esquema) && /title=\{`\$\{incidencias\} con incidencia`\}/.test(esquema))
+  /*
+   * Y LA SEÑAL SE LEE EN LOS DOS TEMAS.
+   *
+   * Estaba en `#fff`, que en claro va bien —6 y 7 sobre el rojo y el ámbar
+   * oscuros— y en OSCURO daba 2,22:1 y 1,99:1: ahí esos dos colores son
+   * claros, así que era blanco sobre rosa. El «!» del tramo que excede aforo
+   * casi no se veía, y es el único aviso de esa barra. Lo cazó el barrido de
+   * contraste de las quince pantallas, no la vista: en claro se ve perfecto,
+   * que es donde se miró al hacerlo.
+   *
+   * `--bg` lo arregla en los dos de una vez: el fondo de la página es claro
+   * en tema claro y oscuro en tema oscuro, y un color de estado se elige
+   * siempre para destacar CONTRA ese fondo, así que tinta y relleno quedan
+   * en extremos opuestos sin escribir dos reglas.
+   */
+  caso('la tinta de la señal es el fondo de la página, no blanco fijo', true,
+    /\.esquema__tramo--excede \.esquema__señal \{[^}]*color: var\(--bg\)/.test(css) &&
+    /\.esquema__tramo--incidencia \.esquema__señal \{[^}]*color: var\(--bg\)/.test(css))
+  caso('y no queda el blanco fijo de antes', false,
+    /\.esquema__tramo--(excede|incidencia) \.esquema__señal \{[^}]*color: #fff/.test(css))
+  const m = await cargar('src/lib/contraste.ts')
+  caso('se lee sobre el rojo de los dos temas', true,
+    m.contraste('#f3ede2', '#973030') >= 4.5 && m.contraste('#171615', '#e79a95') >= 4.5)
+  caso('y sobre el ámbar de los dos temas', true,
+    m.contraste('#f3ede2', '#8a5a22') >= 4.5 && m.contraste('#171615', '#e0b067') >= 4.5)
 
   /*
    * --- EL NOMBRE ESTÁ SIEMPRE, SE VEA O NO ---

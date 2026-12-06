@@ -5700,26 +5700,42 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 
 /* Cabecera de bienvenida del área del hermano: escudo/avatar + saludo, con el
    color de la hermandad de fondo, para que el área se vea cuidada y personal. */
+/* ---------------------------------------------------------------------------
+   EL SALUDO DEL HERMANO, COMO EL DEL PANEL
+
+   Era un bloque granate a sangre con degradado, avatar grande y sombra. El
+   saludo del panel de gestión —`.dash-head`— es un epígrafe, un título y
+   nada más. Son la misma pantalla vista por dos personas distintas y se
+   veían como dos aplicaciones.
+
+   SE QUEDA EL AVATAR, más pequeño y con el color de la hermandad en la
+   tinta. Es lo único del bloque que decía algo que no esté escrito: a quién
+   pertenece esta área, que importa cuando alguien lleva dos hermandades.
+
+   Y el color de la hermandad no se pierde: sigue tiñendo el avatar y la
+   cabecera de arriba. Lo que deja de hacer es pintar un rectángulo de 150 px
+   antes de que empiece la página.
+   --------------------------------------------------------------------------- */
 .portal__welcome {
   --portal-accent: var(--morado-900);
-  display: flex; align-items: center; gap: 1.1rem;
-  padding: 1.4rem 1.6rem; margin-bottom: 1.4rem; border-radius: 18px;
-  background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--portal-accent) 30%, transparent), transparent 60%),
-    linear-gradient(135deg, color-mix(in srgb, var(--portal-accent) 88%, #000), color-mix(in srgb, var(--portal-accent) 55%, #000));
-  color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  display: flex; align-items: center; gap: 0.9rem;
+  padding: 0; margin-bottom: 1.5rem;
+  background: none; box-shadow: none; border-radius: 0;
+  color: var(--text);
 }
 .portal__welcome-avatar {
-  flex: none; width: 62px; height: 62px; border-radius: 50%;
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.4rem; font-weight: 800; color: var(--portal-accent);
-  background: linear-gradient(180deg, #fff, #f0e7d6);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  font-size: 1rem; font-weight: 800;
+  /* La misma cuenta que el avatar de la ficha y el de la fila del censo. */
+  color: color-mix(in srgb, var(--portal-accent) 60%, var(--text));
+  background: color-mix(in srgb, var(--portal-accent) 15%, var(--bg-sunken));
+  border: 1px solid color-mix(in srgb, var(--portal-accent) 28%, var(--line));
+  box-shadow: none;
 }
 .portal__welcome-text { min-width: 0; }
-.portal__welcome .eyebrow { color: rgba(255,255,255,0.82); }
-.portal__welcome h1 { color: #fff; font-size: 1.6rem; margin: 0.15rem 0 0; }
-.portal__welcome .portal__resumen .pill { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+/* Sin colores propios: los de la página, como en `.dash-head`. */
+.portal__welcome h1 { font-size: 1.9rem; margin: 0.2rem 0 0; }
 
 /* Banda de avisos de portada (Papeletas): lo urgente de un vistazo */
 .avisos-band { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem; }
@@ -6054,21 +6070,51 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .tienda-quedan small { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
 .tienda-quedan small b { color: var(--warn-fg); font-weight: 700; }
 
-/* Tarjetas de resumen del área del hermano (dashboard) */
+/* ---------------------------------------------------------------------------
+   LAS CIFRAS DEL ÁREA DEL HERMANO, COMO LAS DEL PANEL
+
+   Eran tarjetas: fondo, borde de un píxel, redondeo de 14, sombra de cristal
+   y una pestaña de color de 4 px a la izquierda. Las del panel de gestión
+   —`.stat-tile`— son la misma información sin nada de eso: un separador fino
+   entre columnas y ya.
+
+   Son LA MISMA PANTALLA vista por dos personas distintas, y hasta ahora se
+   veían como dos aplicaciones. Llegó dicho así: «ponle la interfaz similar a
+   la de la página de gestionar hermandad».
+
+   LO QUE SE QUEDA ES EL COLOR DE ESTADO, y cambia de sitio: la pestaña de
+   4 px pasa a ser el propio separador de la columna. Ahí sigue diciendo lo
+   mismo —ámbar si debe algo, verde si está al día— sin ser una pestaña
+   pegada a una tarjeta que ya no existe. Y no se fía solo del color: debajo
+   de cada cifra sigue la frase que lo explica.
+   --------------------------------------------------------------------------- */
 .portal__cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.9rem; margin-bottom: 1.4rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0; margin-bottom: 1.5rem;
 }
 .portal__card-mini {
-  background: var(--bg-raised); border: 1px solid var(--line); border-radius: 14px;
-  padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.15rem;
-  box-shadow: var(--glass-shadow); position: relative; overflow: hidden;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  padding: 0.2rem 1.2rem; display: flex; flex-direction: column; gap: 0.2rem;
+  /* El separador, igual que en el panel. */
+  border-left: 1px solid var(--line);
 }
-.portal__card-mini::before {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--line-strong);
-}
-.portal__card-mini--ok::before { background: var(--ok-fg, #2e7d32); }
-.portal__card-mini--warn::before { background: var(--warn-fg, #b8860b); }
-.portal__card-mini--accent::before { background: var(--gold); }
+/* La primera no lleva separador: una raya al principio de la fila parece el
+   borde de una caja que no está. */
+.portal__cards > .portal__card-mini:first-child { border-left: 0; padding-left: 0; }
+/* El estado tiñe el separador. Dos píxeles y no uno: con uno, el ámbar sobre
+   marfil no se distingue de la línea de al lado. */
+.portal__card-mini--ok { border-left: 2px solid var(--ok-fg, #2e7d32); }
+.portal__card-mini--warn { border-left: 2px solid var(--warn-fg, #b8860b); }
+.portal__card-mini--accent { border-left: 2px solid var(--gold); }
+/*
+  Y SI LA PRIMERA LLEVA ESTADO, SE QUEDA SIN SU RAYA. La regla de «la primera
+  sin separador» va antes, así que una cifra en ámbar en la primera columna
+  perdía su color. Aquí se le devuelve, que es justo la que más se mira: «Mi
+  cuota» es la primera.
+*/
+.portal__cards > .portal__card-mini--ok:first-child { border-left: 2px solid var(--ok-fg, #2e7d32); padding-left: 1.2rem; }
+.portal__cards > .portal__card-mini--warn:first-child { border-left: 2px solid var(--warn-fg, #b8860b); padding-left: 1.2rem; }
+.portal__cards > .portal__card-mini--accent:first-child { border-left: 2px solid var(--gold); padding-left: 1.2rem; }
 /* Al saltar desde la tarjeta, la sección quedaba pegada al borde de arriba y
    se le comía el redondeo: un dedo de aire y se lee como que ha llegado. */
 #mis-avisos { scroll-margin-top: 1.2rem; }
@@ -6078,23 +6124,56 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
      y la tarjeta desentona justo al lado de las otras cuatro. */
   font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%;
 }
-.portal__card-mini--boton:hover { border-color: var(--line-strong); }
-.portal__card-mini--boton:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.portal__card-mini__label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
-.portal__card-mini__value { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+/* Sin tarjeta no hay borde que resaltar al pasar por encima: lo dice el
+   texto, como en las cifras del panel que también se pulsan. */
+.portal__card-mini--boton:hover .portal__card-mini__value { text-decoration: underline; }
+.portal__card-mini--boton:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.portal__card-mini__label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+/* El mismo tamaño que la del panel, con su `clamp` para que una cifra larga
+   no se salga de la columna. */
+.portal__card-mini__value { font-size: clamp(1.15rem, 2.1vw, 1.45rem); font-weight: 700; line-height: 1.15; }
 .portal__card-mini__sub { font-size: 0.78rem; color: var(--text-muted); }
 
+/* ---------------------------------------------------------------------------
+   LAS SECCIONES DEL ÁREA DEL HERMANO, COMO LOS PANELES DEL PANEL
+
+   Eran tarjetas con fondo, borde, redondeo y sombra, con el título colgando
+   de una pestaña de oro de 3 px. Los del panel de gestión —`.panel`— no
+   llevan ninguna de las dos cosas: el título va arriba con un filete debajo
+   y el contenido detrás.
+
+   Es la última diferencia entre las dos caras de la misma aplicación. Con
+   las cifras y el saludo ya iguales, dejar las secciones en tarjeta era
+   seguir teniendo dos gramáticas en la misma web.
+   --------------------------------------------------------------------------- */
 .portal__section {
-  background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 1.3rem 1.4rem; margin-bottom: 1.2rem; box-shadow: var(--glass-shadow);
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  padding: 0; margin-bottom: 1.6rem;
 }
+/* El mismo título que `.panel__head`: tamaño, peso y filete debajo. La
+   pestaña de oro se va — era lo único que marcaba la sección cuando había
+   tarjeta, y ahora quien la marca es el filete. */
 .portal__section h2 {
-  font-size: 1.12rem; margin-bottom: 0.9rem; padding-left: 0.7rem;
-  border-left: 3px solid var(--gold);
+  font-size: 1.02rem; font-weight: 600;
+  margin: 0 0 0.85rem; padding: 0 0 0.6rem;
+  border-left: 0; border-bottom: 1px solid var(--line);
 }
 .portal__papeleta { display: flex; flex-direction: column; gap: 0.8rem; }
-.portal__avisos-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.6rem; }
-.portal__avisos-head h2 { margin-bottom: 0; }
+/*
+  CUANDO EL TÍTULO COMPARTE RENGLÓN CON UN BOTÓN, EL FILETE VA EN LA FILA.
+
+  El `h2` de una sección lleva su filete debajo. Dentro de esta fila flex el
+  `h2` se encoge a lo que mide su texto, así que el filete salía del ancho de
+  «Mis notificaciones» y no del de la sección: una rayita suelta a la
+  izquierda en vez de un separador. Se le quita a él y se le pone a la fila,
+  que sí ocupa el ancho entero.
+*/
+.portal__avisos-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.6rem; margin-bottom: 0.85rem; padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.portal__avisos-head h2 { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
 .portal__avisos-badge {
   display: inline-flex; align-items: center; justify-content: center; min-width: 1.3rem; height: 1.3rem;
   padding: 0 0.35rem; margin-left: 0.5rem; border-radius: 999px; background: var(--gold, #c5a059);
@@ -10129,10 +10208,27 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
   display: grid; place-items: center;
   font-size: 0.68rem; font-weight: 800; line-height: 1;
 }
+/*
+  LA TINTA DE LA SEÑAL ES `--bg`, Y NO BLANCO.
+
+  Estaba en `#fff`, que en tema CLARO va bien —6 y 7 sobre el rojo y el ámbar
+  oscuros— y en OSCURO daba 2,22:1 y 1,99:1: en oscuro esos dos colores son
+  claros, así que era blanco sobre rosa. El «!» del tramo que excede aforo
+  casi no se veía, y es el único aviso de esa barra.
+
+  Lo cazó el barrido de contraste de las quince pantallas en los dos temas,
+  no la vista: en claro se ve perfecto, que es donde lo miré al hacerlo.
+
+  `--bg` lo arregla de una vez y en los dos: el fondo de la página es claro en
+  tema claro y oscuro en tema oscuro, y un color de estado se elige siempre
+  para destacar CONTRA ese fondo. O sea que la tinta y el relleno quedan
+  siempre en extremos opuestos, sin tener que escribir dos reglas. Medido:
+  6,48 y 5,05 en claro; 8,14 y 9,10 en oscuro.
+*/
 .esquema__tramo--excede { border-color: var(--err-fg, #a3302b); }
-.esquema__tramo--excede .esquema__señal { background: var(--err-fg, #a3302b); color: #fff; }
+.esquema__tramo--excede .esquema__señal { background: var(--err-fg, #a3302b); color: var(--bg); }
 .esquema__tramo--incidencia { border-color: var(--warn-fg, #b8860b); }
-.esquema__tramo--incidencia .esquema__señal { background: var(--warn-fg, #b8860b); color: #fff; }
+.esquema__tramo--incidencia .esquema__señal { background: var(--warn-fg, #b8860b); color: var(--bg); }
 
 /* El paso cierra su cortejo: macizo, para que se lea como el final de la
    fila y no como un tramo más. */

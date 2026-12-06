@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout'
-import { IconoLibroDeReglas, IconoMedalla } from '../components/Iconos'
+import { IconoNazareno, IconoVaraYPluma } from '../components/Iconos'
 
 /**
  * Punto de entrada dividido en dos caminos claros — nada de adivinar qué
@@ -20,7 +20,7 @@ export default function EntradaUnificada() {
       <div className="entrada-opciones">
         <Link to="/hermano" className="entrada-opcion">
           <span className="entrada-opcion__ic" aria-hidden="true">
-            <IconoMedalla />
+            <IconoNazareno />
           </span>
           <span>
             <b>Soy hermano/a</b>
@@ -29,7 +29,7 @@ export default function EntradaUnificada() {
         </Link>
         <Link to="/login" className="entrada-opcion">
           <span className="entrada-opcion__ic" aria-hidden="true">
-            <IconoLibroDeReglas />
+            <IconoVaraYPluma />
           </span>
           <span>
             <b>Gestiono la hermandad</b>
