@@ -7,9 +7,16 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
  */
 export default function MenuAcciones({
   etiqueta = 'Más',
+  titulo,
   children,
 }: {
-  etiqueta?: string
+  /* `ReactNode` y no `string`: en la cabecera de una tabla la etiqueta es un
+     icono dibujado, no una palabra. */
+  etiqueta?: ReactNode
+  /* Cómo se llama este menú para quien no ve el icono. Obligatorio en la
+     práctica cuando `etiqueta` no es texto: un botón cuyo nombre accesible es
+     «⤓» no se puede nombrar en voz alta. */
+  titulo?: string
   children: ReactNode
 }) {
   const [abierto, setAbierto] = useState(false)
@@ -39,6 +46,8 @@ export default function MenuAcciones({
         onClick={() => setAbierto((v) => !v)}
         aria-expanded={abierto}
         aria-haspopup="menu"
+        aria-label={titulo}
+        title={titulo}
       >
         {etiqueta} <span className="menu-acciones__flecha" aria-hidden="true">▾</span>
       </button>

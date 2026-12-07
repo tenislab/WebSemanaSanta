@@ -143,3 +143,61 @@ sin agrupar y que ningún campo desaparece sobre su fondo.
 - `/entrar` sigue en granate oscuro mientras la portada ya está en claro. Lo
   señalaste y sigue pendiente.
 - Informes: medido, no está sobrecargado.
+
+---
+
+## Fase 8 · `/app/web`, la pantalla más larga
+
+Medida antes de tocar nada: **4.613 px** a 1440. No estaba llena de cajas —de
+eso ya se la vació en la primera ronda— sino de tres cosas que ocupaban sitio
+todo el rato para algo que se hace una vez.
+
+| Lo que ocupaba | Antes | Ahora |
+| --- | --- | --- |
+| La lista de secciones (17 filas) | 1.802 px | 906 px |
+| El elegidor de estilo (8 miniaturas) | 1.011 px | 45 px plegado |
+| La banda de avisos, abierta sola | 467 px | 201 px |
+
+**A · El campo de renombrar, cuando se pide.** Estaba ABIERTO en las diecisiete
+filas a la vez: cada fila medía 100 px en vez de 47 por un campo que una
+hermandad usa dos o tres veces en su vida, y dejaba diecisiete cajas de texto
+vacías seguidas en el recorrido del tabulador. Ahora lo abre un lápiz por fila,
+y se queda abierto solo en las que YA tienen nombre a medida —si está puesto hay
+que verlo, no esconderlo—. Comprobado en el navegador: al escribir un nombre esa
+fila pierde su lápiz y al recargar el campo sigue abierto con su valor.
+
+De paso, una fila se partía en dos renglones: «Donativos y colaboración» mide
+229 px escrito y en una lista de 385 ya no cabían las flechas, que se iban solas
+abajo. Era `flex: 1 1 auto` en el nombre —entra en la línea midiendo lo que mide
+escrito— en vez de `1 1 0`. Y se parte en dos renglones en vez de cortarse con
+puntos suspensivos: un «Donativos y co…» no distingue una sección de otra, que
+es justo para lo que se lee esta lista.
+
+**B · El elegidor de estilo, plegado en cuanto hay web publicada.** Las ocho
+miniaturas se quedan: elegir un estilo por su nombre escrito no es elegir. Lo
+que cambia es cuándo se ven. `publicada` es la frontera entre montar la web y
+escribir en ella; sin publicar sigue abierto, que es cuando hace falta, y
+plegado dice qué estilo hay puesto.
+
+**C · La banda, abierta sola, enseña lo que la abrió.** Se abre por sí misma
+cuando hay algo grave —bien— y entonces escribía la lista COMPLETA: dos cosas
+graves y siete detalles. Ahora lista las graves y una línea para ver el resto.
+Quien la abre a mano los ve todos: si has pulsado para mirar, quieres mirarlo
+todo. La cuenta entera («2 cosas importantes y 6 detalles») se sigue leyendo en
+la barra sin abrir nada.
+
+Ninguna de las tres esconde nada: es la diferencia entre acortar y quitar.
+
+### La pantalla entera
+
+| | Antes | Ahora | |
+| --- | --- | --- | --- |
+| 1440, sin publicar | 4.613 px | 3.416 px | −26 % |
+| 1440, publicada | 4.546 px | **2.488 px** | −45 % |
+| 390, sin publicar | 7.113 px | 5.400 px | −24 % |
+| 390, publicada | 7.033 px | **3.752 px** | −47 % |
+
+Guardia: `pruebas/webmascorta.prueba.mjs`, 21 comprobaciones. Rota a mano cuatro
+veces con `scripts/romper.sh` —el campo abierto en las 17 filas, el elegidor
+siempre abierto, la banda listándolo todo, el nombre con base automática— y
+salta en las cuatro.

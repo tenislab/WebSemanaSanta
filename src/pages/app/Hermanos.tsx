@@ -123,6 +123,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom'
 import { FilasDelCenso } from './censo/FilasDelCenso'
 import { Paginador } from '../../components/Paginador'
+import { IconoHermanos, IconoAltaNueva, IconoHecho, IconoAviso } from '../../components/Iconos'
 import { usePaginado } from '../../lib/paginar'
 import { useImprimiendo } from '../../lib/imprimir'
 import { CajonSolicitudes } from './censo/CajonSolicitudes'
@@ -282,6 +283,13 @@ export default function Hermanos() {
 
   const [criterios, setCriterios] = useState<CriteriosSegmento>(SIN_SESGO)
   const sesgoActivo = !mismosCriterios(criterios, SIN_SESGO)
+  /* Cuántos filtros del panel están puestos, para escribirlo en el botón. Las
+     cifras de arriba NO cuentan: esas se ven puestas por sí mismas. */
+  const filtrosPuestos =
+    (filter === 'Baja' || filter === 'Piden la baja' ? 1 : 0)
+    + (soloCumples ? 1 : 0)
+    + (sesgoActivo ? 1 : 0)
+    + (filtroEtiqueta ? 1 : 0)
   /*
    * El cargo que lleva cada uno de verdad, mirando también su fila de personal.
    * Va aquí por lo mismo que en Comunicados: el cargo puede estar en la ficha
@@ -541,6 +549,20 @@ export default function Hermanos() {
    * `POR_PAGINA` en `lib/paginar.ts`.
    */
   const paginado = usePaginado(filtered)
+  /*
+   * LOS FILTROS, DETRÁS DE UN BOTÓN.
+   * -------------------------------------------------------------------------
+   * Eran cuatro controles sueltos sobre el fondo de la página —el chip «Baja»,
+   * el de los cumpleaños, «Sesgar» y el desplegable de etiquetas— ocupando un
+   * renglón entero de 1.400 px por encima de la tabla, siempre, los usara
+   * alguien o no.
+   *
+   * Ahora están dentro de «Filtros», en la cabecera de la tabla. Y el botón
+   * DICE CUÁNTOS HAY PUESTOS: un filtro escondido que no avisa de que está
+   * puesto es un filtro que se queda puesto para siempre y nadie entiende por
+   * qué falta gente en la lista.
+   */
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false)
 
   const cumplenEsteMes = useMemo(
     () => hermanos.filter((h) => h.estado !== 'Baja' && cumpleEsteMes(h.fechaNacimiento)).length,
@@ -875,11 +897,22 @@ export default function Hermanos() {
         </div>
       )}
       <div className="dash-head dash-head--row">
+        {/*
+          LA CABECERA, A DOS RENGLONES.
+          -----------------------------------------------------------------
+          Eran cuatro: un antetítulo «HERMANOS» encima de un título «Censo de
+          la hermandad» —la misma palabra dos veces, una en versalitas— y un
+          lede de dos renglones que empezaba por la cuenta de hermanos.
+
+          Ahora el título es la palabra que está en el menú de abajo, así que
+          al llegar se sabe dónde se ha llegado, y el subtítulo dice en una
+          línea qué es esto. La cuenta no se pierde: baja al pie de la tabla,
+          que es donde está lo que cuenta.
+        */}
         <div>
-          <p className="eyebrow">Hermanos</p>
-          <h1>Censo de la hermandad</h1>
+          <h1>Hermanos</h1>
           <p className="dash-head__lead">
-            {stats.total} hermanos registrados{hayDatosDeEjemplo() ? ' · datos de ejemplo mientras conectamos la base de datos' : ''}
+            Censo general de tu hermandad.{hayDatosDeEjemplo() ? ' Datos de ejemplo mientras conectamos la base de datos.' : ''}
           </p>
         </div>
         <div className="dash-head__actions">
@@ -893,21 +926,6 @@ export default function Hermanos() {
               Bajas pedidas ({bajasPedidas.length})
             </button>
           )}
-          {/* Se exporta y se imprime EXACTAMENTE lo que hay en pantalla: si has
-              sesgado por «costaleros al día», eso es lo que sale. */}
-          <MenuAcciones etiqueta="Exportar">
-            <button type="button" onClick={() => exportarCsv()} disabled={filtered.length === 0}>
-              Descargar en Excel (CSV) <small>{filtered.length}</small>
-            </button>
-            {/* Importar vive aquí, junto a exportar: es la misma idea (entrar y
-                salir datos) y así se encuentra sin buscarla en Configuración. */}
-            <button type="button" onClick={() => setImportarOpen(true)}>
-              Traer vuestro censo (Excel o CSV)
-            </button>
-            <button type="button" className="no-print" onClick={() => window.print()} disabled={filtered.length === 0}>
-              Imprimir el listado <small>{filtered.length}</small>
-            </button>
-          </MenuAcciones>
           <button className="btn btn-primary" onClick={() => setFormOpen(true)}>
             + Nuevo hermano
           </button>
@@ -942,13 +960,28 @@ export default function Hermanos() {
         «Baja» no sube aquí: no tiene número de cabecera propio y es un caso
         raro. Se queda abajo con los demás filtros.
       */}
-      <section className="stat-grid">
+      {/*
+        LAS CUATRO CIFRAS, EN UNA SOLA TARJETA.
+        ---------------------------------------------------------------------
+        Antes eran cuatro celdas sueltas sobre el fondo de la página, con la
+        etiqueta arriba en versalitas, el número, y un tercer renglón de color
+        («Censo completo», «De pleno derecho», «Por regularizar»).
+
+        Ahora: una tarjeta, el número primero y la etiqueta debajo en letra
+        normal. El tercer renglón se va porque no decía nada que no dijera ya
+        la etiqueta —«Cuota pendiente / 5 / Por regularizar»— y era el que
+        hacía que la franja pareciera un cuadro de mandos en vez de cuatro
+        cifras.
+
+        Siguen siendo BOTONES: eso es lo que no se puede perder.
+      */}
+      <section className="stat-grid stat-grid--fichas">
         {([
-          { f: 'Todos', label: 'Total hermanos', valor: stats.total, pie: 'Censo completo', tono: 'neutral' },
-          { f: 'Activo', label: 'Activos', valor: stats.activos, pie: 'De pleno derecho', tono: 'ok' },
-          { f: 'Nuevo', label: 'Altas nuevas', valor: stats.nuevos, pie: 'Este ejercicio', tono: 'neutral' },
-          { f: 'Debe', label: 'Cuota pendiente', valor: stats.pendientes, pie: 'Por regularizar', tono: 'warn' },
-        ] as const).map(({ f, label, valor, pie, tono }) => (
+          { f: 'Todos', label: 'Registrados', valor: stats.total, Icono: IconoHermanos, tinte: 'neutral' },
+          { f: 'Activo', label: 'Activos', valor: stats.activos, Icono: IconoHecho, tinte: 'ok' },
+          { f: 'Nuevo', label: 'Nuevas altas', valor: stats.nuevos, Icono: IconoAltaNueva, tinte: 'neutral' },
+          { f: 'Debe', label: 'Cuotas pendientes', valor: stats.pendientes, Icono: IconoAviso, tinte: 'warn' },
+        ] as const).map(({ f, label, valor, Icono, tinte }) => (
           <button
             key={f}
             type="button"
@@ -956,22 +989,60 @@ export default function Hermanos() {
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
           >
-            <span className="stat-tile__label">{label}</span>
-            <span className="stat-tile__value">{valor}</span>
-            <span className={`stat-tile__trend stat-tile__trend--${tono}`}>{pie}</span>
+            <span className={`stat-tile__icono stat-tile__icono--${tinte}`} aria-hidden="true"><Icono /></span>
+            <span className="stat-tile__texto">
+              <span className="stat-tile__label">{label}</span>
+              <span className="stat-tile__value">{valor}</span>
+            </span>
           </button>
         ))}
       </section>
 
-      <div className="toolbar">
+      <div className="tabla-ficha">
+      <div className="tabla-ficha__cabeza">
+        <h2 className="tabla-ficha__titulo">
+          Todos los hermanos <span className="tabla-ficha__cuenta">{filtered.length}</span>
+        </h2>
         <input
           ref={buscador}
-          className="search-box"
-          placeholder="Buscar por nombre, número o DNI  ( / )"
+          className="tabla-ficha__buscar"
+          placeholder="Buscar por nombre o número"
           aria-label="Buscar por nombre, número o DNI del hermano"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
+        <button
+          type="button"
+          className={`btn btn-outline btn-sm${filtrosPuestos > 0 ? ' is-active' : ''}`}
+          onClick={() => setFiltrosAbiertos((v) => !v)}
+          aria-expanded={filtrosAbiertos}
+        >
+          Filtros{filtrosPuestos > 0 ? ` (${filtrosPuestos})` : ''}
+        </button>
+        {/* Exportar e importar bajan aquí, al icono de descarga que pide el
+            diseño. Se exporta EXACTAMENTE lo que hay en pantalla. */}
+        <MenuAcciones
+          titulo="Descargar, traer o imprimir el censo"
+          etiqueta={
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v12" /><path d="m7.5 10.5 4.5 4.5 4.5-4.5" /><path d="M4 20h16" />
+            </svg>
+          }
+        >
+          <button type="button" onClick={() => exportarCsv()} disabled={filtered.length === 0}>
+            Descargar en Excel (CSV) <small>{filtered.length}</small>
+          </button>
+          <button type="button" onClick={() => setImportarOpen(true)}>
+            Traer vuestro censo (Excel o CSV)
+          </button>
+          <button type="button" className="no-print" onClick={() => window.print()} disabled={filtered.length === 0}>
+            Imprimir el listado <small>{filtered.length}</small>
+          </button>
+        </MenuAcciones>
+      </div>
+
+      {filtrosAbiertos && (
+      <div className="tabla-ficha__filtros">
         <div className="filters">
           {/* El filtro de bajas pedidas solo aparece cuando hay alguna: si no,
               sería una pestaña siempre vacía. */}
@@ -1032,6 +1103,7 @@ export default function Hermanos() {
           </select>
         )}
       </div>
+      )}
 
       {sesgando && (
         <EditorSegmento
@@ -1145,9 +1217,20 @@ export default function Hermanos() {
                   {c.orden ? (
                     <button type="button" onClick={() => ordenarPor(c.id as OrdenCampo)} aria-label={`Ordenar por ${c.label}`}>
                       {c.label}
-                      <span aria-hidden="true" className="th-flecha">
-                        {orden.campo === c.id ? (orden.asc ? '▲' : '▼') : '⇅'}
-                      </span>
+                      {/*
+                        LA FLECHA, SOLO EN LA COLUMNA POR LA QUE SE ORDENA.
+                        El `⇅` gris en las otras tres no decía nada que no
+                        diga ya el puntero al pasar por encima, y cuatro
+                        símbolos en una cabecera de seis columnas es lo que
+                        hacía que la tabla pareciera un formulario. Ordenar
+                        sigue estando: se pulsa la cabecera, y el `:hover` de
+                        `.th-ordenable` la sigue enseñando.
+                      */}
+                      {orden.campo === c.id && (
+                        <span aria-hidden="true" className="th-flecha th-flecha--puesta">
+                          {orden.asc ? '▲' : '▼'}
+                        </span>
+                      )}
                     </button>
                   ) : c.label}
                 </th>
@@ -1216,7 +1299,19 @@ export default function Hermanos() {
             )}
           </tbody>
         </table>
+      </div>
+      {/*
+        EL PIE DE LA TARJETA. La cuenta de hermanos estaba arriba, en el lede
+        de la pantalla, y el paginador colgando debajo de la tabla sin nada
+        que lo sujetara. Aquí van los dos juntos: cuántos hay y por dónde vas.
+      */}
+      <div className="tabla-ficha__pie">
+        <span className="tabla-ficha__cuantos">
+          {stats.total} hermano{stats.total === 1 ? '' : 's'} registrado{stats.total === 1 ? '' : 's'}
+          {filtered.length !== stats.total ? ` · ${filtered.length} con los filtros puestos` : ''}
+        </span>
         <Paginador p={paginado} que="hermanos" />
+      </div>
       </div>
 
       {/* Ficha individual */}

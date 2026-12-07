@@ -65,7 +65,16 @@ export const FilasDelCenso = memo(function FilasDelCenso({
                     </span>
                     <span>
                       <span className="row-person__name">{h.nombre}</span>
-                      <span className="row-person__sub">{h.email}</span>
+                      {/*
+                        EL CORREO YA NO VA DEBAJO DEL NOMBRE.
+                        Eran cincuenta direcciones de ejemplo.com en columna
+                        que no se leen nunca —se busca por nombre o por
+                        número— y que subían la fila de 60 a 97 px: treinta y
+                        siete píxeles por cincuenta filas son 1.850, casi dos
+                        pantallas de correos. Está en la ficha, que es donde
+                        se mira cuando hace falta, y el buscador lo sigue
+                        encontrando.
+                      */}
                       {/* En el móvil se ocultan Nº, tramo y antigüedad. */}
                       <span className="row-person__sub solo-movil">
                         Nº {h.numero > 0 ? h.numero : '—'} · {cuotaEnPalabras((situaciones.get(h.id) ?? 'sinEmitir')).toLowerCase()} · {tramos.get(h.id) ?? 'sin papeleta'}
@@ -77,7 +86,7 @@ export const FilasDelCenso = memo(function FilasDelCenso({
                   {tramos.get(h.id) ?? <span className="table-muted">Sin papeleta</span>}
                 </td>
                 <td>
-                  <span className={`pill ${estadoClass(h.estado)}`}>{h.estado}</span>
+                  <span className={`pill pill--llano ${estadoClass(h.estado)}`}>{h.estado}</span>
                   {h.bajaSolicitada && h.estado !== 'Baja' && (
                     <span
                       className="pill-avisado"
@@ -88,7 +97,7 @@ export const FilasDelCenso = memo(function FilasDelCenso({
                   )}
                 </td>
                 <td className="col-opcional">
-                  <span className={`pill ${cuotaClass((situaciones.get(h.id) ?? 'sinEmitir'))}`}>{cuotaEnPalabras((situaciones.get(h.id) ?? 'sinEmitir'))}</span>
+                  <span className={`pill pill--llano ${cuotaClass((situaciones.get(h.id) ?? 'sinEmitir'))}`}>{cuotaEnPalabras((situaciones.get(h.id) ?? 'sinEmitir'))}</span>
                 </td>
                 <td className="num col-opcional">
                   {/* Sin antigüedad, una raya: el censo llegó a poner «NaN

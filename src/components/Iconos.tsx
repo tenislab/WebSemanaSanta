@@ -183,3 +183,113 @@ export function IconoVaraYPluma() {
     </svg>
   )
 }
+
+/* ===========================================================================
+ * LOS ICONOS DE LAS CIFRAS.
+ * ===========================================================================
+ *
+ * La propuesta de interfaz pone un cuadradito teñido con un dibujo a la
+ * izquierda de cada cifra de cabecera. Viven aquí por lo mismo que los dos de
+ * arriba: «cobrado» sale en Papeletas, en Cuotas y en Tesorería, y si cada
+ * pantalla se lo dibuja, el día que se cambie uno los otros se quedan con el
+ * viejo y nadie lo ve, porque no se miran a la vez.
+ *
+ * Son de línea, como todos los de la aplicación, y heredan el color: el tono
+ * lo pone el cuadradito de detrás, no el trazo.
+ * ========================================================================= */
+
+/** Una papeleta de sitio: el billete con su muesca. */
+export function IconoPapeleta() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3 8.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.2a2.3 2.3 0 0 0 0 4.6v1.2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.2a2.3 2.3 0 0 0 0-4.6Z" />
+      <path d="M14 7.4v9.2" strokeDasharray="1.6 1.9" />
+    </svg>
+  )
+}
+
+/** Dinero cobrado: monedas apiladas, de canto. */
+export function IconoMonedas() {
+  return (
+    <svg {...COMUN}>
+      <ellipse cx="12" cy="6.6" rx="7.5" ry="2.9" />
+      <path d="M4.5 6.6v4.4c0 1.6 3.36 2.9 7.5 2.9s7.5-1.3 7.5-2.9V6.6" />
+      <path d="M4.5 11v4.4c0 1.6 3.36 2.9 7.5 2.9s7.5-1.3 7.5-2.9V11" />
+    </svg>
+  )
+}
+
+/** Hecho: el visto dentro de su círculo. */
+export function IconoHecho() {
+  return (
+    <svg {...COMUN}>
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="m8.2 12.3 2.6 2.6 5-5.4" />
+    </svg>
+  )
+}
+
+/** Algo que mirar: el triángulo de aviso. */
+export function IconoAviso() {
+  return (
+    <svg {...COMUN}>
+      <path d="M10.6 3.9 2.9 17.3A1.6 1.6 0 0 0 4.3 19.7h15.4a1.6 1.6 0 0 0 1.4-2.4L13.4 3.9a1.6 1.6 0 0 0-2.8 0Z" />
+      <path d="M12 9.3v4" />
+      <path d="M12 16.2h.01" />
+    </svg>
+  )
+}
+
+/** Hermanos: dos siluetas. El censo, la gente. */
+export function IconoHermanos() {
+  return (
+    <svg {...COMUN}>
+      <circle cx="9" cy="8" r="3.4" />
+      <path d="M2.8 20c0-3.4 2.8-5.4 6.2-5.4s6.2 2 6.2 5.4" />
+      <path d="M16.4 5.2a3.4 3.4 0 0 1 0 6.3" />
+      <path d="M18 14.9c2.1.5 3.6 2.1 3.6 4.4" />
+    </svg>
+  )
+}
+
+/** Un alta nueva: la silueta con su cruz. */
+export function IconoAltaNueva() {
+  return (
+    <svg {...COMUN}>
+      <circle cx="10" cy="8" r="3.6" />
+      <path d="M3.6 20c0-3.5 2.9-5.6 6.4-5.6 1.2 0 2.3.25 3.2.7" />
+      <path d="M18 14.6v5.2M15.4 17.2h5.2" />
+    </svg>
+  )
+}
+
+/** Un escudo: la identidad de la hermandad. */
+export function IconoEscudo() {
+  return (
+    <svg {...COMUN}>
+      <path d="M12 3.1 4.6 5.8v6c0 4.3 3 7.6 7.4 9.1 4.4-1.5 7.4-4.8 7.4-9.1v-6Z" />
+      <path d="M12 8.2v5.6M9.6 10.4h4.8" />
+    </svg>
+  )
+}
+
+/** Una paleta de pintor: los colores de la casa. */
+export function IconoPaleta() {
+  return (
+    <svg {...COMUN}>
+      <path d="M12 3.2c-4.9 0-8.8 3.6-8.8 8.1 0 4.5 3.9 8.1 8.8 8.1.9 0 1.6-.7 1.6-1.6 0-.4-.17-.8-.44-1.1a1.6 1.6 0 0 1 1.2-2.7h1.9c2.6 0 4.6-2 4.6-4.5 0-3.6-3.6-6.3-8.8-6.3Z" />
+      <path d="M7.4 11.5h.01M10.1 8.1h.01M14.3 8.1h.01" />
+    </svg>
+  )
+}
+
+/** Un documento: los papeles, lo que se firma y se presenta. */
+export function IconoDocumento() {
+  return (
+    <svg {...COMUN}>
+      <path d="M13.6 3.2H7a2 2 0 0 0-2 2v13.6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.6Z" />
+      <path d="M13.6 3.2v5.4H19" />
+      <path d="M8.6 13h6.8M8.6 16.4h4.6" />
+    </svg>
+  )
+}

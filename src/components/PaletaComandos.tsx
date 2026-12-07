@@ -102,6 +102,22 @@ export default function PaletaComandos({
             hacer: () => navigate('/app/hermanos?nuevo=1'),
           }]
         : []),
+      /*
+       * EMITIR PAPELETA no abre ningún formulario, y no es un descuido: se
+       * emite POR HERMANO, buscándolo en la lista de Papeletas y dándole a
+       * renovar o a sacar. El atajo honesto es dejar el cursor donde se
+       * empieza de verdad, en el buscador de esa pantalla; de ahí el
+       * `?emitir=1`, que Papeletas recoge y limpia.
+       */
+      ...(puede('/app/papeletas')
+        ? [{
+            id: 'emitir-papeleta',
+            nombre: 'Emitir papeleta',
+            grupo: 'Acciones',
+            pista: 'Busca al hermano',
+            hacer: () => navigate('/app/papeletas?emitir=1'),
+          }]
+        : []),
       ...(puede('/app/eventos')
         ? [{
             id: 'nuevo-evento',
@@ -214,7 +230,12 @@ export default function PaletaComandos({
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={teclas}
-          placeholder="Escribe a dónde quieres ir o qué quieres hacer…"
+          /* «Buscar en Gobergo…», como en la propuesta. La frase larga de
+             antes explicaba la paleta dentro de la propia paleta, que es el
+             sitio donde ya no hace falta explicarla: para cuando la lees, la
+             has abierto. Y lo que se puede hacer se lee en la lista de
+             debajo, agrupado en «Ir a» y «Acciones». */
+          placeholder="Buscar en Gobergo…"
           aria-label="Buscar"
         />
         <div className="paleta__lista" ref={listaRef}>

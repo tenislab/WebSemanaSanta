@@ -60,9 +60,10 @@
  * que las cuotas.
  */
 import { llano } from '../../lib/buscar'
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { prepararAvisos } from '../../lib/avisosCorreo'
-import { Link } from 'react-router-dom'
+import { IconoPapeleta, IconoMonedas, IconoHecho, IconoAviso } from '../../components/Iconos'
+import { Link, useSearchParams } from 'react-router-dom'
 import Drawer from '../../components/Drawer'
 import MenuAcciones from '../../components/MenuAcciones'
 import PapeletaTicket from '../../components/PapeletaTicket'
@@ -234,6 +235,24 @@ export default function Papeletas() {
     void cargarCampanaDeLaBase().then(() => setCampanaState(getCampana()))
   }, [])
   const [query, setQuery] = useState('')
+  /*
+   * ENTRAR AQUÍ YA BUSCANDO, desde la paleta de comandos («Emitir papeleta»).
+   *
+   * Emitir no es un botón: se emite POR HERMANO, buscándolo en esta lista y
+   * dándole a renovar o a sacar. Así que el atajo honesto no es un «+ Nueva
+   * papeleta» que no existe, es dejar el cursor donde se empieza de verdad: en
+   * el buscador de esta pantalla.
+   *
+   * Se limpia la URL después, como en Hermanos: si no, al recargar vuelve a
+   * filtrar y desconcierta.
+   */
+  const [params, setParams] = useSearchParams()
+  const buscador = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (params.get('emitir') === null) return
+    buscador.current?.focus()
+    setParams({}, { replace: true })
+  }, [params, setParams])
   /* La letra se pinta antes que la tabla: ver el comentario en Hermanos.tsx. */
   const busqueda = useDeferredValue(query)
 
@@ -659,35 +678,74 @@ export default function Papeletas() {
         </div>
       )}
 
-      <section className="stat-grid">
+      {/*
+        LAS CUATRO CIFRAS, EN UNA TARJETA Y CON SU ICONO.
+        ---------------------------------------------------------------------
+        Eran cuatro celdas sueltas sobre el fondo con la etiqueta arriba en
+        versalitas, el número, y un tercer renglón de color.
+
+        Ahora el dibujo manda dos cosas. Una, que vayan en tarjeta, como en
+        Hermanos. Y dos, un cuadradito teñido con un icono a la izquierda: en
+        una fila de cuatro números iguales, el icono es lo que deja encontrar
+        «lo cobrado» sin leer las cuatro etiquetas.
+
+        Los tres renglones pasan a dos, y se queda el que DICE MÁS: «Pagadas
+        y entregadas» dice qué dinero es ese, mientras que «Recaudado» a
+        secas no; «Entregadas de 33» se queda con el de abajo dentro, que si
+        no se perdía.
+      */}
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Papeletas emitidas</span>
-          <span className="stat-tile__value">{stats.emitidas}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">
-            {estadoCampana === 'creada' ? `Campaña ${campana.anio}` : 'Sin campaña creada'}
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoPapeleta /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">
+              {estadoCampana === 'creada' ? `Papeletas emitidas · ${campana.anio}` : 'Papeletas emitidas'}
+            </span>
+            <span className="stat-tile__value">{stats.emitidas}</span>
+            {/*
+              UN TERCER RENGLÓN, SOLO CUANDO NO HAY CAMPAÑA.
+              Al pasar de tres renglones a dos se perdió este aviso, y lo
+              cazó `convocatoria.prueba.mjs`, que existe justamente para que
+              la pantalla no dé por hecho un año que nadie ha elegido: sin
+              campaña, el 33 de arriba está contado sobre fechas de ejemplo y
+              hay que decirlo donde está el número, no tres secciones abajo.
+            */}
+            {estadoCampana !== 'creada' && (
+              <span className="stat-tile__label stat-tile__label--warn">{'Sin campaña creada'}</span>
+            )}
           </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Recaudado</span>
-          <span className="stat-tile__value">{formatCurrency(stats.recaudado)}</span>
-          <span className="stat-tile__trend stat-tile__trend--ok">Pagadas y entregadas</span>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoMonedas /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Recaudado</span>
+            <span className="stat-tile__value">{formatCurrency(stats.recaudado)}</span>
+            <span className="stat-tile__label stat-tile__label--ok">Pagadas y entregadas</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Entregadas</span>
-          <span className="stat-tile__value">{stats.entregadas}</span>
-          <span className="stat-tile__trend stat-tile__trend--ok">de {stats.emitidas} emitidas</span>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoHecho /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Entregadas</span>
+            <span className="stat-tile__value">{stats.entregadas}</span>
+            <span className="stat-tile__label">de {stats.emitidas} emitidas</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Pendiente de pago</span>
-          <span className="stat-tile__value">{stats.pendientePago}</span>
-          <span className={`stat-tile__trend stat-tile__trend--${stats.pendientePago > 0 ? 'warn' : 'ok'}`}>
-            Emitidas sin cobrar
+          <span className={`stat-tile__icono stat-tile__icono--${stats.pendientePago > 0 ? 'warn' : 'ok'}`} aria-hidden="true"><IconoAviso /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Pendientes de pago</span>
+            <span className="stat-tile__value">{stats.pendientePago}</span>
+            <span className={`stat-tile__label${stats.pendientePago > 0 ? ' stat-tile__label--warn' : ' stat-tile__label--ok'}`}>
+              {stats.pendientePago > 0 ? 'Emitidas sin cobrar' : 'Todo cobrado'}
+            </span>
           </span>
         </div>
       </section>
 
       <div className="toolbar">
         <input
+          ref={buscador}
           className="search-box"
           placeholder="Buscar por hermano, nº o DNI"
           aria-label="Buscar papeletas por hermano, número o DNI"
@@ -709,6 +767,20 @@ export default function Papeletas() {
         </div>
       </div>
 
+      {/*
+        LA TABLA, EN TARJETA, CON SU CABECERA Y SU PIE — como en Hermanos.
+        El buscador y las pastillas de filtro se quedan ARRIBA, fuera de la
+        tarjeta: aquí son seis y es la forma de trabajar de esta pantalla
+        (ir saltando entre «Por renovar» y «Pendientes de pago»), así que
+        esconderlas detrás de un botón sería cobrar un toque por lo que más
+        se usa. En Hermanos eran cuatro filtros raros; no es el mismo caso.
+      */}
+      <div className="tabla-ficha">
+      <div className="tabla-ficha__cabeza">
+        <h2 className="tabla-ficha__titulo">
+          El censo en la campaña <span className="tabla-ficha__cuenta">{filas.length}</span>
+        </h2>
+      </div>
       <div className="table-card">
         <table>
           <thead>
@@ -744,7 +816,14 @@ export default function Papeletas() {
             )}
           </tbody>
         </table>
+      </div>
+      <div className="tabla-ficha__pie">
+        <span className="tabla-ficha__cuantos">
+          {stats.emitidas} papeleta{stats.emitidas === 1 ? '' : 's'} emitida{stats.emitidas === 1 ? '' : 's'}
+          {' · '}{filas.length} fila{filas.length === 1 ? '' : 's'} con los filtros puestos
+        </span>
         <Paginador p={paginado} que="hermanos" />
+      </div>
       </div>
 
       {/* Ficha del hermano en la campaña */}

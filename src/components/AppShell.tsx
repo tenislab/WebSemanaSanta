@@ -57,18 +57,22 @@
  *   justo el dato que hacía falta.
  */
 import type { ErrorTraducido } from '../lib/errorDeBaseDeDatos'
-import { useEffect, useMemo, useState, useRef } from 'react'
+import { useEffect, useMemo, useState, useRef, type CSSProperties } from 'react'
 import { copiaSemanalSiTocaba } from '../lib/copiaAutomatica'
 import { hidratarPlantillas } from '../lib/hidratar'
 import { Outlet, Navigate, Link, useLocation, useNavigate } from 'react-router-dom'
 import BarraInferior from './BarraInferior'
+import { migaDeLaBarra } from '../lib/barra'
 import BarraDeshacer from './BarraDeshacer'
 import { papelesDeLaCuenta, type PapelesDeLaCuenta } from '../lib/multiHermandad'
 import Logo from './Logo'
 import AltaHermandad from './AltaHermandad'
 import { altaPendiente } from '../lib/altaHermandad'
 import { useHermandadSettingsConEstado } from '../lib/hermandadSettings'
-import ThemeToggle from './ThemeToggle'
+import MenuAcciones from './MenuAcciones'
+import { useTema } from '../lib/tema'
+import { initials } from '../data/hermanos'
+import { tonoDe } from '../lib/hermanoFicha'
 import PaletaComandos, { type DestinoPaleta } from './PaletaComandos'
 import { useAuth } from '../context/AuthContext'
 import { useCargoDeLaSesionConEstado, puedeVerModulo, usePermisosSincronizados, cargoEnCristiano } from '../lib/permisos'
@@ -247,6 +251,7 @@ function initialsOf(input: string | undefined): string {
 
 export default function AppShell() {
   const { user, signOut } = useAuth()
+  const [tema, ponerTema] = useTema()
   // Aviso cuando un guardado no llega a la base de datos (ver supabaseSync).
   const [errorSync, setErrorSync] = useState<string | null>(null)
   /* El mismo fallo, dicho en cristiano y con el siguiente paso. Ver
@@ -498,6 +503,18 @@ export default function AppShell() {
     [cargo, permisosVersion, suscripcion, esSoporte],
   )
 
+  /*
+   * DÓNDE ESTÁS, para la miga de pan de la barra.
+   *
+   * Las MISMAS secciones que recibe la barra de abajo —ya filtradas por
+   * permisos y por pack— y la misma función que las reparte en ranuras, para
+   * que la miga y la pestaña encendida no puedan decir cosas distintas.
+   */
+  const miga = useMemo(
+    () => migaDeLaBarra(location.pathname, navFiltrado.flatMap((g) => g.items)),
+    [location.pathname, navFiltrado],
+  )
+
   /** Los destinos que ve este cargo, para la paleta de comandos (Ctrl+K). */
   const destinosPaleta = useMemo<DestinoPaleta[]>(
     () =>
@@ -590,10 +607,37 @@ export default function AppShell() {
             hace falta antes de tocar nada.
           */}
           <span className="app-topbar__marca">
-            <Logo size={24} withText={false} />
-            <span className="app-topbar__casa">
-              <b>{hermandad}</b>
-              <small>Panel de gestión</small>
+            <Logo size={22} withText />
+            {/*
+              EL NOMBRE DE LA HERMANDAD SE QUEDA, y «Panel de gestión» se va.
+              Lo segundo lo dice ya todo lo demás de la pantalla; lo primero no
+              lo dice nada más, y para quien lleva dos hermandades es el dato
+              que hace falta antes de tocar nada.
+
+              Y NO LLEVA FLECHA de desplegable aunque la propuesta la dibuje:
+              hoy no se puede cambiar de hermandad desde aquí —una cuenta, una
+              casa—, y una flecha que no abre nada es peor que no tenerla.
+            */}
+            {/*
+              LA MIGA DE PAN, Y EL NOMBRE DE LA HERMANDAD DEBAJO.
+              -----------------------------------------------------------------
+              Las dos cosas hacen falta y dicen cosas distintas: la miga dice
+              EN QUÉ PANTALLA estás y el nombre dice EN QUÉ CASA. Con la
+              navegación abajo y media aplicación dentro de «Más», a algunas
+              pantallas se llega sin saber de qué grupo son.
+
+              Sale de `migaDeLaBarra`, que recorre las MISMAS ranuras que
+              pinta la barra de abajo: dos listas separadas acaban
+              discrepando, y el día que discrepan miente la de arriba.
+            */}
+            <span className="app-topbar__donde">
+              {miga && (
+                <span className="app-topbar__miga">
+                  {miga.grupo && <><span className="app-topbar__grupo">{miga.grupo}</span>{' / '}</>}
+                  <b>{miga.pantalla}</b>
+                </span>
+              )}
+              <span className="app-topbar__casa">{hermandad}</span>
             </span>
           </span>
           {/* Ir a cualquier módulo sin buscar el menú: el atajo se enseña aquí
@@ -604,60 +648,106 @@ export default function AppShell() {
             onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" strokeLinecap="round" /></svg>
-            <span>Ir a…</span>
+            {/* «Buscar…», como en la propuesta y como el marcador de la
+                propia paleta: «Ir a…» se quedaba corto desde que ahí dentro
+                también se hacen cosas (dar de alta, emitir papeleta). */}
+            <span>Buscar…</span>
             <kbd>Ctrl</kbd><kbd>K</kbd>
           </button>
           <div className="app-topbar__right">
-            {/* Quien además es hermano —el Hermano Mayor, la secretaria, el
-                tesorero: casi todos— tiene que poder ver SU papeleta y SUS
-                cuotas sin cerrar sesión ni tener una segunda cuenta. */}
             {/*
-              Cada uno con SU ICONO, y el texto envuelto en `app-topbar__texto`.
-              En el móvil el texto se esconde y queda el icono: a 390 px los
-              cuatro botones no caben, y sin esto la barra empujaba la página
-              entera 58 px a lo ancho —en todas las pantallas, no solo aquí—.
-              El `title` y el `aria-label` se quedan, así que quien navega con
-              lector de pantalla sigue oyendo lo que hace cada uno.
+              DE TRES BOTONES DE TEXTO A DOS COSAS.
+              -----------------------------------------------------------------
+              La barra llevaba «Mi área de hermano», «Contar un fallo», la luna
+              y «Cerrar sesión», cuatro botones anchos que en el móvil se
+              quedaban en cuatro iconos sueltos sin nombre a la vista.
+
+              Ahora: la campana, que es lo único que puede estar esperándote, y
+              el avatar, que es donde todo el mundo busca su cuenta. Lo demás
+              no se pierde: está dentro del avatar, con su nombre escrito, que
+              es MÁS legible que cuatro iconos en fila.
             */}
-            {papeles.esHermano && (
-              <Link
-                to="/hermano"
-                className="btn btn-ghost btn-sm"
-                title="Tus cuotas, tu papeleta y tus datos"
-                aria-label="Mi área de hermano"
-              >
-                <IconoNazareno />
-                <span className="app-topbar__texto">Mi área de hermano</span>
-              </Link>
-            )}
-            {/* Contar un fallo, desde cualquier pantalla. Si hay que buscarlo
-                en un menú, no se cuenta: se deja pasar y se pierde. */}
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={() => setReporteAbierto(true)}
-              title="Contar un fallo a quien mantiene Gobergo"
-              aria-label="Contar un fallo"
+            {/*
+              LA CAMPANA VA A NOTIFICACIONES, que hasta ahora no tenía ninguna
+              puerta en la barra: se llegaba por «Más» o por la paleta.
+
+              Sin número encima, y es a propósito: saber cuántos avisos hay
+              pendientes obliga a cargar hermanos, cuotas, papeletas,
+              solicitudes y mensajes —lo que arma `lib/notificaciones.ts`— y
+              eso pasaría en TODAS las pantallas, no solo en esta. Un número
+              que cuesta cinco consultas en cada pantalla no vale lo que
+              cuesta; la puerta sí.
+            */}
+            <Link
+              to="/app/notificaciones"
+              className="icon-btn app-topbar__campana"
+              title="Avisos pendientes"
+              aria-label="Avisos pendientes"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                <path d="M12 9v4" strokeLinecap="round" />
-                <path d="M12 17h.01" strokeLinecap="round" />
-                <path d="M10.3 3.9 2.6 17.3A1.6 1.6 0 0 0 4 19.7h16a1.6 1.6 0 0 0 1.4-2.4L13.7 3.9a1.6 1.6 0 0 0-2.8 0Z" strokeLinejoin="round" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 8.6a6 6 0 1 0-12 0c0 6-2.4 7.4-2.4 7.4h16.8S18 14.6 18 8.6Z" />
+                <path d="M13.7 20a2 2 0 0 1-3.4 0" />
               </svg>
-              <span className="app-topbar__texto">Contar un fallo</span>
-            </button>
-            <ThemeToggle />
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={handleSignOut}
-              title="Cerrar sesión"
-              aria-label="Cerrar sesión"
+            </Link>
+            <MenuAcciones
+              titulo="Tu cuenta"
+              etiqueta={
+                <span
+                  className="app-topbar__avatar"
+                  style={{ '--tono': tonoDe(nombre).fondo } as CSSProperties}
+                  aria-hidden="true"
+                >
+                  {initials(nombre)}
+                </span>
+              }
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" strokeLinecap="round" />
-                <path d="M10 17 5 12l5-5M5 12h11" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="app-topbar__texto">Cerrar sesión</span>
-            </button>
+              <span className="menu-acciones__quien">
+                <b>{nombre}</b>
+                {user?.email && nombre !== user.email && <small>{user.email}</small>}
+              </span>
+              {/* Quien además es hermano —el Hermano Mayor, la secretaria, el
+                  tesorero: casi todos— tiene que poder ver SU papeleta y SUS
+                  cuotas sin cerrar sesión ni tener una segunda cuenta. */}
+              {papeles.esHermano && (
+                <Link to="/hermano">
+                  <IconoNazareno />
+                  Mi área de hermano
+                </Link>
+              )}
+              {/* Contar un fallo, desde cualquier pantalla. Si hay que buscarlo
+                  en un menú... bueno, ahora hay que buscarlo en un menú, pero
+                  en EL menú: el de la cuenta, que es el primero que se abre. */}
+              <button type="button" onClick={() => setReporteAbierto(true)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <path d="M12 9v4" strokeLinecap="round" />
+                  <path d="M12 17h.01" strokeLinecap="round" />
+                  <path d="M10.3 3.9 2.6 17.3A1.6 1.6 0 0 0 4 19.7h16a1.6 1.6 0 0 0 1.4-2.4L13.7 3.9a1.6 1.6 0 0 0-2.8 0Z" strokeLinejoin="round" />
+                </svg>
+                Contar un fallo
+              </button>
+              {/* El tema, con su nombre escrito. Antes era una luna sola, y una
+                  luna sola no dice si la pulsas para encenderla o apagarla. */}
+              <button type="button" onClick={() => ponerTema(tema === 'dark' ? 'light' : 'dark')}>
+                {tema === 'dark' ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                  </svg>
+                )}
+                {tema === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+              </button>
+              <button type="button" onClick={handleSignOut}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" strokeLinecap="round" />
+                  <path d="M10 17 5 12l5-5M5 12h11" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Cerrar sesión
+              </button>
+            </MenuAcciones>
           </div>
         </header>
 

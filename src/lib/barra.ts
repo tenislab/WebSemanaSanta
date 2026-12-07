@@ -92,3 +92,54 @@ export function ranurasDeLaBarra(secciones: SeccionDeLaBarra[]): RanuraDeLaBarra
   }
   return ranuras
 }
+
+/**
+ * LA MIGA DE PAN: EN QUÉ GRUPO Y EN QUÉ PANTALLA ESTÁS.
+ *
+ * ============================================================================
+ * POR QUÉ SALE DE AQUÍ Y NO DE UNA LISTA APARTE
+ * ============================================================================
+ *
+ * Porque la miga y la barra de abajo dicen LO MISMO con otras palabras:
+ * «Secretaría / Papeletas de sitio» arriba y la pestaña «Secretaría»
+ * encendida abajo. Dos listas separadas acaban discrepando —y el día que
+ * discrepan, la de arriba miente mientras la de abajo acierta, porque la de
+ * abajo es la que se usa y la que se corrige—.
+ *
+ * Así que esto recorre las MISMAS ranuras que pinta la barra. Una pantalla
+ * que cambie de grupo cambia en los dos sitios a la vez, y una pantalla nueva
+ * que caiga en «Más» por el `else` aparece aquí como «Más / Lo que sea» sin
+ * que nadie venga a apuntarla.
+ *
+ * ============================================================================
+ * LAS SUBRUTAS
+ * ============================================================================
+ *
+ * `/app/tienda/caja` es Tienda, no una pantalla sin miga. Se compara por
+ * prefijo, con dos cuidados: el prefijo tiene que acabar en barra —si no,
+ * `/app/tiendaxyz` contaría como Tienda— y gana el más largo, que es lo que
+ * hace que `/app/tienda/caja` se quede en Tienda y no en Inicio.
+ *
+ * `/app` es la excepción: como prefijo encaja con TODO, así que solo vale
+ * exacto.
+ */
+export function migaDeLaBarra(
+  ruta: string,
+  secciones: SeccionDeLaBarra[],
+): { grupo: string | null; pantalla: string } | null {
+  const encaja = (to: string) => (to === '/app' ? ruta === '/app' : ruta === to || ruta.startsWith(to + '/'))
+
+  /* Se aplana primero y se elige después. Con un acumulador dentro de un
+     callback, TypeScript lo estrecha a `never` y no deja leerlo luego. */
+  const todas: { grupo: string | null; seccion: SeccionDeLaBarra }[] = []
+  for (const r of ranurasDeLaBarra(secciones)) {
+    if (r.tipo === 'sola') todas.push({ grupo: null, seccion: r.seccion })
+    else for (const s of r.secciones) todas.push({ grupo: r.label, seccion: s })
+  }
+
+  const candidatas = todas.filter((c) => encaja(c.seccion.to))
+  if (candidatas.length === 0) return null
+  /* Gana el prefijo más largo: `/app/tienda/caja` es Tienda, no Inicio. */
+  const mejor = candidatas.reduce((a, b) => (b.seccion.to.length > a.seccion.to.length ? b : a))
+  return { grupo: mejor.grupo, pantalla: mejor.seccion.label }
+}

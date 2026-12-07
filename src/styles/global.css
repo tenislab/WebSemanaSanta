@@ -295,9 +295,17 @@ img, svg { max-width: 100%; }
    caso por caso acaba teniendo un caso que nadie resolvió. La forma de que no
    se repita no es arreglar ese desplegable, es que el siguiente NAZCA BIEN.
 
-   ESTO NO PISA NADA. Va con selector de elemento (especificidad 0,0,1), así
-   que cualquier regla con clase —todas las de contexto— sigue mandando encima.
-   Solo pone el suelo donde no había nada.
+   LA PRIMERA REGLA no pisa nada: va con selector de elemento (0,0,1), así que
+   cualquier regla con clase manda encima. Solo pone el suelo.
+
+   LA SEGUNDA SÍ PISA, y conviene saberlo antes de pelearse con ella: la
+   cadena `:not([type='…'])` son CUATRO selectores de atributo, así que su
+   especificidad es (0,4,1) y le gana a cualquier clase suelta. Un
+   `max-width` puesto con una clase en un campo concreto no se aplica —pasó
+   con el buscador de Hermanos, que salía a 1.360 px— y desde fuera parece
+   que la regla no esté. Para dar ancho a un campo, dáselo por la caja que lo
+   coloca (`flex-basis`, la columna de la rejilla) en vez de subir aquí la
+   especificidad.
    ========================================================================= */
 input, select, textarea, button {
   /* Se hereda la letra: sin esto los controles salen en la del sistema, que en
@@ -1734,14 +1742,90 @@ span.logo-mark img { width: 100%; height: 100%; }
      con Ctrl+K desde cualquier sitio y sin bajar, que es como lo usa quien lo
      usa; y el atajo está escrito en el propio buscador para que se descubra.
 */
+/*
+  LA BARRA, DESPEGADA DE LOS BORDES.
+  ---------------------------------------------------------------------------
+  Era una franja de pared a pared con una línea debajo. Ahora es una tarjeta
+  flotando sobre el fondo, igual que la barra de navegación de abajo —que ya
+  era así— y que las tarjetas del contenido. Tres capas con la misma forma en
+  vez de una franja, dos tarjetas y una pastilla.
+
+  Se queda el cristal (`backdrop-filter`): al desplazar, el contenido pasa por
+  debajo y se ve difuminado, que es de lo que vive este aspecto.
+
+  El ancho se alinea con el contenido por `max-width` y `margin-inline: auto`,
+  no por relleno lateral calculado: con relleno, la tarjeta llegaba a los
+  bordes y lo único despegado era su contenido.
+*/
 .app-topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  /* La franja llega a los dos bordes; lo de dentro se alinea con el contenido. */
-  padding: 0.45rem max(1.6rem, calc((100vw - var(--maxw-app) - 4rem) / 2 + 2rem));
-  background: var(--glass-surface-strong); border-bottom: 1px solid var(--glass-border);
+  display: flex; align-items: center; gap: 1rem;
+  width: calc(100% - 2rem);
+  max-width: calc(var(--maxw-app) + 4rem);
+  margin: 0.7rem auto 0;
+  padding: 0.45rem 1.1rem;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.05);
   backdrop-filter: blur(18px) saturate(1.5);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
 }
+/* El buscador se queda en medio y lo de la cuenta a la derecha. Con
+   `space-between` y tres hijos, el buscador se pegaba al centro exacto y
+   bailaba según lo largo que fuera el nombre de la hermandad. */
+.app-topbar__right { margin-left: auto; }
+/* La campana y el avatar, del mismo tamaño y en redondo. */
+.app-topbar__campana { width: 34px; height: 34px; border-radius: 50%; }
+.app-topbar__campana svg { width: 19px; height: 19px; }
+/*
+  EL AVATAR DE LA CUENTA: LA MISMA CUENTA QUE `.row-avatar`.
+  ---------------------------------------------------------------------------
+  Primero se puso el tono EN CRUDO de fondo con la tinta de la página encima.
+  Resultado: iniciales casi negras sobre un círculo granate —visto en la foto,
+  no leído aquí—. El tono de `tonoDe()` es un color fuerte pensado para
+  teñir, no para ser fondo de un texto.
+
+  Así que lo mismo que hace el avatar de las filas del censo desde siempre:
+  15 % del tono sobre el fondo hundido, el borde al 28 %, y el texto con la
+  tinta de la página, que es la que se lee sobre ese fondo clarito. Si se
+  cambia una, se cambian las tres (filas, ficha y esta).
+*/
+.app-topbar__avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: color-mix(in srgb, var(--tono, var(--text-muted)) 15%, var(--bg-sunken));
+  border: 1px solid color-mix(in srgb, var(--tono, var(--line)) 28%, var(--line));
+  color: var(--text);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em;
+}
+/* El botón que lo envuelve no pinta nada: el avatar ya es el botón. */
+.app-topbar__right .menu-acciones > .btn {
+  padding: 0.18rem 0.35rem 0.18rem 0.18rem; border-radius: 999px;
+}
+/* Quién eres, arriba del menú de la cuenta: un menú de cuenta que no dice de
+   quién es la cuenta no sirve de nada en un ordenador compartido, que es lo
+   que hay en una casa hermandad. */
+.menu-acciones__quien {
+  display: block; padding: 0.45rem 0.6rem 0.55rem;
+  border-bottom: 1px solid var(--line); margin-bottom: 0.25rem;
+}
+.menu-acciones__quien b { display: block; font-size: 0.86rem; }
+.menu-acciones__quien small {
+  display: block; font-size: 0.74rem; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* Los enlaces del menú se pintan como sus botones: si no, «Mi área de
+   hermano» sale como un enlace azul suelto entre tres botones. */
+.menu-acciones__lista a {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.6rem; border-radius: 7px;
+  font-size: 0.86rem; color: var(--text); text-decoration: none;
+}
+.menu-acciones__lista a:hover { background: var(--surface-2); }
+.menu-acciones__lista a svg,
+.menu-acciones__lista button svg { width: 16px; height: 16px; flex: none; }
+/* Con icono, el texto se alinea por el centro y no por la base. */
+.menu-acciones__lista button:has(svg) { align-items: center; }
 .app-topbar .btn { padding-block: 0.38rem; font-size: 0.82rem; }
 .app-topbar__casa b { font-size: 0.82rem; }
 .app-topbar__casa small { font-size: 0.68rem; }
@@ -1761,7 +1845,7 @@ span.logo-mark img { width: 100%; height: 100%; }
  * siguen midiendo 44 px, que es lo que hay que poder tocar con el pulgar.
  */
 @media (max-width: 720px) {
-  .app-topbar { gap: 0.5rem; padding-inline: 0.9rem; }
+  .app-topbar { gap: 0.5rem; padding-inline: 0.7rem; width: calc(100% - 1.2rem); margin-top: 0.5rem; }
   .app-topbar__right { gap: 0.35rem; }
   .app-topbar__right .btn { padding-inline: 0.6rem; }
   .app-topbar__right .app-topbar__texto { display: none; }
@@ -1783,13 +1867,27 @@ span.logo-mark img { width: 100%; height: 100%; }
   lo decía la barra lateral, que ya no existe.
 */
 .app-topbar__marca { display: inline-flex; align-items: center; gap: 0.6rem; min-width: 0; }
-.app-topbar__casa { min-width: 0; line-height: 1.2; }
-.app-topbar__casa b {
-  display: block; font-size: 0.86rem; font-weight: 600; color: var(--text);
+/* Una barra vertical separa la marca del producto de dónde estás, como en el
+   dibujo: sin ella «GOBERGO Secretaría» se lee de corrido. */
+.app-topbar__donde {
+  min-width: 0; line-height: 1.25;
+  padding-left: 0.75rem; border-left: 1px solid var(--line);
+}
+.app-topbar__miga {
+  display: block; font-size: 0.86rem;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.app-topbar__casa small { display: block; font-size: 0.71rem; color: var(--text-muted); }
+/* El grupo, más flojo que la pantalla: lo que se viene a leer es dónde estás,
+   no de qué grupo cuelga. */
+.app-topbar__grupo { color: var(--text-muted); }
+.app-topbar__miga b { font-weight: 600; color: var(--text); }
+.app-topbar__casa {
+  display: block; min-width: 0; font-size: 0.71rem; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 /* En móvil, solo el dibujo: el nombre se come la fila del buscador. */
+/* En móvil, solo el dibujo y dónde estás: el nombre de la hermandad se come
+   la fila del buscador y es el dato menos urgente de los tres. */
 @media (max-width: 560px) { .app-topbar__casa { display: none; } }
 
 .app-content {
@@ -2174,7 +2272,18 @@ span.logo-mark img { width: 100%; height: 100%; }
      la fila de filtros pesaba más que la tabla que filtra. */
   border: 1px solid var(--line); background: transparent; color: var(--text-muted);
   padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.8rem; cursor: pointer;
+  /*
+    SITIO PARA UN ICONO DENTRO.
+    Los diez dibujos traen las pastillas con dibujo: «↗ Ingresos», «✓
+    Conciliados», «⚖ Por conciliar». Con la pastilla en `inline-block` el
+    icono se apoyaba en la línea base del texto y quedaba un par de píxeles
+    bajo; con `inline-flex` se centra, y el `gap` vale para las que llevan
+    icono sin tocar las que no.
+  */
+  display: inline-flex; align-items: center; gap: 0.4rem;
 }
+/* El icono NO se encoge: con la pastilla apretada se convertía en una raya. */
+.chip svg { width: 15px; height: 15px; flex: none; }
 .chip:hover { border-color: var(--gold); color: var(--text); }
 .chip--active { background: var(--accent); border-color: var(--accent-text); color: var(--accent-ink); }
 /*
@@ -2203,6 +2312,93 @@ span.logo-mark img { width: 100%; height: 100%; }
   `overflow-x` se queda: una tabla ancha tiene que poder arrastrarse SOLA, sin
   arrastrar la página entera de lado.
 */
+/*
+  LA TABLA COMO TARJETA, CON SU CABECERA Y SU PIE.
+  ===========================================================================
+  La tabla iba suelta sobre el fondo de la página, con el buscador y los
+  filtros flotando encima sin nada que los uniera a ella, y el paginador
+  colgando debajo. Tres trozos que son una sola cosa.
+
+  Ahora van dentro de una tarjeta: arriba qué lista es, cómo buscar en ella y
+  cómo filtrarla; en medio la lista; abajo cuántos hay y por dónde vas. Es la
+  propuesta de interfaz, y además arregla algo que ya chirriaba: un buscador
+  de 1.400 px de ancho para escribir «Rafael».
+
+  Se estrena en Hermanos. Las demás pantallas con tabla van después; mientras
+  tanto la aplicación va a dos caras, y eso es mejor que seis pantallas a
+  medio hacer.
+*/
+.tabla-ficha {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  overflow: hidden;
+}
+.tabla-ficha__cabeza {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  padding: 0.85rem 1.1rem;
+}
+.tabla-ficha__titulo { font-size: 0.95rem; font-weight: 600; margin: 0; }
+/* La cuenta, al lado del título y en gris: dice cuántos se están viendo
+   AHORA, con los filtros puestos. La cuenta total va abajo, en el pie. */
+.tabla-ficha__cuenta { margin-left: 0.4rem; font-weight: 500; color: var(--text-muted); }
+/* El buscador se come lo que sobra, pero con un tope: estirado de pared a
+   pared volvemos a la caja de 1.400 px que se venía a quitar. */
+/*
+  EL ANCHO VA EN `flex-basis` Y NO EN `max-width`, Y HAY MOTIVO.
+  ---------------------------------------------------------------------------
+  Con `max-width: 22rem` el buscador salía midiendo 1.360 px. No es que la
+  regla no estuviera: es que la pisa la base de la hoja,
+
+      input:not([type='checkbox']):not([type='radio'])
+           :not([type='range']):not([type='color']) { max-width: 100% }
+
+  que parece un selector de elemento y NO lo es: cada `:not([atributo])`
+  cuenta como un selector de atributo, así que son cuatro, y la
+  especificidad es (0,4,1) — por encima de cualquier clase suelta.
+
+  Se podría subir la especificidad de esto hasta ganarle. Es mejor no entrar:
+  con `flex: 0 1 22rem` el ancho lo manda la caja flexible, que no compite
+  con `max-width`, y la regla base sigue poniendo su suelo.
+*/
+.tabla-ficha__buscar {
+  flex: 0 1 22rem; margin-left: auto;
+  padding: 0.45rem 0.7rem; font: inherit; font-size: 0.85rem;
+  background: var(--bg-sunken); color: var(--text);
+  border: 1px solid var(--line); border-radius: 9px;
+}
+.tabla-ficha__buscar:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--ring); }
+/* El botón de filtros, cuando hay alguno puesto. */
+.tabla-ficha__cabeza .btn.is-active {
+  border-color: var(--accent-text); color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+/* El panel de filtros, cuando se abre: separado por una línea, no por aire,
+   para que se lea como parte de la cabecera y no como una banda nueva. */
+.tabla-ficha__filtros {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  padding: 0.75rem 1.1rem;
+  border-top: 1px solid var(--line);
+  background: var(--bg-sunken);
+}
+.tabla-ficha__pie {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem; color: var(--text-muted);
+}
+/* El paginador ya trae su propio margen de cuando colgaba suelto. Dentro del
+   pie sobra: lo descuadraba hacia abajo. */
+.tabla-ficha__pie .paginador { margin: 0; }
+/* El menú de descarga, compacto: en la cabecera es un icono, no una frase. */
+.tabla-ficha__cabeza .menu-acciones > .btn { padding: 0.4rem 0.5rem; line-height: 1; }
+.tabla-ficha__cabeza .menu-acciones svg { display: block; }
+@media (max-width: 640px) {
+  /* En un móvil el título y el buscador no caben en la misma línea: el
+     buscador se queda en 90 px y no se lee lo que escribes. */
+  .tabla-ficha__buscar { flex: 1 1 100%; margin-left: 0; order: 3; }
+}
 .table-card { overflow-x: auto; }
 .table-card table { width: 100%; border-collapse: collapse; min-width: 720px; }
 .table-card thead th {
@@ -2267,6 +2463,39 @@ span.logo-mark img { width: 100%; height: 100%; }
 .pill--ok { background: var(--ok-bg); color: var(--ok-fg); }
 .pill--warn { background: var(--warn-bg); color: var(--warn-fg); }
 .pill--err { background: var(--err-bg); color: var(--err-fg); }
+/*
+  LA MISMA PASTILLA, SIN RELLENO: EL PUNTO LLEVA EL COLOR Y EL TEXTO LA TINTA.
+  ---------------------------------------------------------------------------
+  Cincuenta filas con dos pastillas rellenas cada una son cien manchas de
+  color en una pantalla, y a partir de ahí el color deja de significar nada:
+  todo está resaltado, así que no hay nada resaltado.
+
+  Y hay un segundo motivo, menos de gusto: con el texto en el color del
+  estado, cada palabra se juega su contraste contra su propio fondo, y el
+  ámbar es el que siempre anda justo. Aquí el texto va en la tinta de la
+  página —la misma de la fila— y el color se queda en un punto de 6 px, que
+  no tiene que leerse, solo verse. El estado se sigue diciendo con PALABRAS,
+  así que quien no distinga los colores lee lo mismo.
+*/
+/*
+  DOS CLASES EN EL SELECTOR, A PROPÓSITO.
+  `.pill--llano` a secas pierde contra `.pill--off` y `.pill--info`, que están
+  más abajo en esta hoja: a igual especificidad gana la última, y las filas en
+  baja («Baja», «No paga cuota») se quedaban rellenas mientras las demás ya
+  eran llanas —visto en pantalla, no leído aquí—. Con `.pill.pill--llano` la
+  especificidad es (0,2,0) y deja de depender del orden del fichero, que es lo
+  que se va a mover la próxima vez que alguien añada un estado.
+*/
+.pill.pill--llano {
+  background: none; padding: 0.26rem 0; font-weight: 500;
+  color: var(--text);
+}
+.pill--llano.pill--ok::before { background: var(--ok-fg); }
+.pill--llano.pill--warn::before { background: var(--warn-fg); }
+.pill--llano.pill--err::before { background: var(--err-fg); }
+.pill--llano.pill--info::before { background: var(--accent-text); }
+.pill--llano.pill--off::before { background: var(--text-muted); }
+.pill--llano.pill--restricted::before { background: var(--restricted-fg); }
 .pill--off { background: var(--info-bg); color: var(--text-muted); }
 /*
   `--accent-text` Y NO `--gold`. Medido sobre `--info-bg`: el oro daba 3,26:1
@@ -2436,7 +2665,24 @@ span.logo-mark img { width: 100%; height: 100%; }
 /* =========================================================================
    Panel — Configuración (datos de la hermandad para los recibos)
    ========================================================================= */
-.settings-layout { display: flex; flex-direction: column; gap: 1.1rem; max-width: 640px; }
+/*
+  AJUSTES, A DOS COLUMNAS CUANDO HAY SITIO.
+  ---------------------------------------------------------------------------
+  Era una columna de 640 px: en una pantalla de 1.400 quedaban 760 px de
+  crema a la derecha y había que bajar cinco tarjetas para llegar a los datos
+  fiscales. El dibujo pone el escudo y los colores uno al lado del otro.
+
+  `auto-fit` con mínimo de 21rem: en un portátil estrecho vuelven a una
+  columna solas, sin punto de ruptura que mantener. Y las que llevan muchos
+  campos —los datos fiscales, con seis— se quedan a lo ancho con
+  `--ancha`, porque partidos en dos columnas de 21rem los campos salen de
+  nueve centímetros.
+*/
+.settings-layout {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr));
+  gap: 1.1rem; max-width: 1080px; align-items: start;
+}
+.settings-card--ancha { grid-column: 1 / -1; }
 /*
   LA TARJETA DE AJUSTES, SIN SOMBRA Y CON LA LÍNEA SUAVE.
   ---------------------------------------------------------------------------
@@ -2452,6 +2698,31 @@ span.logo-mark img { width: 100%; height: 100%; }
 .settings-card { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 1.1rem; }
 .settings-card__title { font-size: 1rem; font-weight: 600; margin: 0; }
 .settings-card__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+/*
+  LA CABECERA DE TARJETA CON SU ICONO.
+  ---------------------------------------------------------------------------
+  Sale en Ajustes, Personal, Campañas, Eventos, Tienda y Cuotas, así que es
+  pieza común y no adorno de una pantalla.
+
+  Para qué sirve, que no es decorar: estas pantallas son columnas de cinco o
+  seis tarjetas con el título en el mismo cuerpo y el mismo peso. Al bajar
+  buscando «los datos fiscales» hay que LEER los seis títulos. Con el dibujo
+  se encuentra de un vistazo y se lee uno.
+
+  Mismo cuadradito y mismo tinte al 15 % que las cifras y los avatares: tres
+  sitios con la misma receta, no tres recetas.
+*/
+.settings-card__ic {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 10px;
+  background: color-mix(in srgb, var(--tinte, var(--accent-text)) 15%, var(--bg-sunken));
+  color: var(--tinte, var(--accent-text));
+}
+.settings-card__ic svg { width: 18px; height: 18px; }
+/* Con icono, el título va pegado a él y lo de la derecha se queda donde
+   estaba: `space-between` con tres hijos deja el título flotando en medio. */
+.settings-card__head--ic { justify-content: flex-start; gap: 0.7rem; }
+.settings-card__head--ic > :last-child:not(.settings-card__title):not(.settings-card__ic) { margin-left: auto; }
 .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
 
 .tramos-card { max-width: 1180px; margin-top: 1.1rem; }
@@ -3571,6 +3842,10 @@ span.logo-mark img { width: 100%; height: 100%; }
   font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;
 }
 .cms-avisos__lista li span { flex: 1 1 260px; }
+/* La línea de «ver también los detalles», cuando la banda se ha abierto sola y
+   solo enseña lo grave. Separada por una línea para que se lea como el final de
+   la lista y no como un aviso más. */
+.cms-avisos__resto { margin-top: 0.2rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
 .form-hint--alerta { color: var(--warn-fg); font-weight: 600; }
 
 /* El aviso de «hay N sin confirmar» que sale al elegir a los suscriptores de la
@@ -3796,12 +4071,33 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
   padding: 0.5rem 0; border-bottom: 1px solid var(--line);
 }
 .secciones-lista > .seccion-item:last-child { border-bottom: 0; }
+/*
+  EL NOMBRE DE LA SECCIÓN.
+  ---------------------------------------------------------------------------
+  `flex: 1 1 0` y no `1 1 auto`, y sin `nowrap`. Con base automática, el nombre
+  entraba en la línea midiendo lo que mide escrito, y en «Donativos y
+  colaboración» —229 px medidos— ya no cabían las flechas: se iban solas a un
+  segundo renglón y esa fila medía 83 px mientras las otras dieciséis medían
+  47. Con base cero la fila SIEMPRE cabe entera, y el nombre se reparte lo que
+  sobra.
+
+  Y se parte en dos renglones en vez de cortarse con puntos suspensivos: un
+  «Donativos y co…» no distingue una sección de otra, que es justo para lo que
+  se lee esta lista. Dos renglones cuestan siete píxeles; cortar el nombre
+  cuesta saber qué fila es cuál.
+*/
 .seccion-item__nom {
-  display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem;
-  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; font-size: 0.9rem;
+  flex: 1 1 0; min-width: 0; line-height: 1.25;
 }
 .seccion-item__estado { font-size: 0.82rem; padding: 0.3rem 0.45rem; flex: 0 0 auto; width: auto; }
 .seccion-item__orden { display: flex; gap: 0.2rem; flex: 0 0 auto; order: 2; }
+/* El lápiz que abre el campo de renombrar. Va con las flechas —mismo `order`,
+   así que sale en el orden del HTML: primero el lápiz, luego subir y bajar— y
+   es un glifo como ellas, no una palabra: «Renombrar» escrito mide noventa
+   píxeles y en una fila de 385 se los quita al nombre de la sección, que es lo
+   único que hay que poder leer de un tirón. */
+.seccion-item__renombrar { flex: 0 0 auto; order: 2; }
 /* El campo de renombrar se define más abajo, junto a su aspecto: ahí está el
    `flex` que lo baja a su propio renglón. Dos sitios para la misma propiedad
    era lo que hacía que no se aplicara — ganaba el de abajo. */
@@ -3864,6 +4160,11 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
   `order: 3` lo manda detrás de las flechas; si no, se cuela entre el estado y
   ellas y vuelve a partir la fila en tres.
 */
+/* A SU PROPIO RENGLÓN, y solo cuando está. Ya no son diecisiete campos
+   abiertos: sale el de la fila que se pida con el lápiz y el de las que ya
+   tienen nombre a medida. Pero cuando sale, sigue necesitando el ancho entero
+   por lo que decía el comentario de arriba: la columna del editor mide 432 px
+   en pantalla ancha y el marcador de posición no cabe en lo que sobra. */
 .seccion-item__nombre {
   flex: 1 0 100%; order: 3; min-width: 0; margin: 0.4rem 0 0;
   padding: 0.3rem 0.55rem; font: inherit; font-size: 0.82rem;
@@ -4541,6 +4842,83 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 /* =========================================================================
    Eventos y tareas (calendario + trabajadores)
    ========================================================================= */
+/*
+  LA FILA DE CIFRAS: TARJETAS SUELTAS CON SU ICONO.
+  ===========================================================================
+  Primero se hizo como UNA tarjeta con líneas finas entre las celdas, que es
+  como venía en los dos primeros dibujos (Hermanos y Papeletas). Los ocho de
+  después —Informes, Tesorería, Cuotas, Cortejo, Eventos, Personal, Tienda—
+  las traen como tarjetas sueltas con hueco. Ocho contra dos, y los ocho son
+  los últimos: se toma esta y se lleva también a las dos primeras. Un
+  lenguaje, no dos.
+
+  Y respeta el orden que ya tenía `.stat-tile` —etiqueta, número, pie—, que
+  es además el que traen los ocho dibujos. Eso importa más de lo que parece:
+  son VEINTE pantallas con esta clase, y una variante que no cambie el
+  marcado se lleva a las otras dieciocho añadiendo una palabra.
+
+  `auto-fit` con mínimo y no cuatro columnas fijas: hay pantallas de tres
+  cifras (Eventos), de cuatro (Hermanos) y de seis (Tesorería), y seis
+  columnas fijas en un portátil dejan «1.000.018,00 €» partido en dos.
+*/
+.stat-grid--fichas {
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.8rem;
+}
+.stat-grid--fichas > .stat-tile,
+.stat-grid--fichas > .stat-tile:first-child {
+  flex-direction: row; align-items: center; gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  background: var(--bg-raised);
+  /* `border` entero y no `border-left`: la regla de `.stat-tile` pone una
+     línea a la izquierda para separar celdas de una misma fila, y aquí cada
+     una es su propia tarjeta. */
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  text-align: left;
+}
+.stat-grid--fichas .stat-tile__texto { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; }
+.stat-grid--fichas .stat-tile__label { text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+.stat-grid--fichas .stat-tile__value { font-size: clamp(1.2rem, 2vw, 1.55rem); font-weight: 600; }
+/* La que está puesta, cuando las cifras son el filtro (el censo). Marco en
+   granate y fondo tenue: aquí sí puede llevar fondo, porque la tarjeta YA es
+   una caja y no estamos metiendo una dentro de otra. */
+.stat-grid--fichas > .stat-tile--accion.is-active,
+.stat-grid--fichas > .stat-tile--accion.is-active:first-child {
+  border-color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-raised));
+  box-shadow: 0 0 0 1px var(--accent-text);
+}
+.stat-grid--fichas > .stat-tile--accion:hover { border-color: color-mix(in srgb, var(--accent-text) 45%, var(--line)); }
+
+/*
+  EL CUADRADITO DEL ICONO.
+  ---------------------------------------------------------------------------
+  En una fila de cuatro o seis números iguales, el icono es lo que deja
+  encontrar «lo cobrado» o «lo que falta» sin leerse las seis etiquetas.
+
+  El tinte es el MISMO 15 % que usan los avatares. Un cuadrado de color fuerte
+  al lado de cada cifra convierte la franja en un semáforo, y entonces el
+  número —que es lo que se viene a leer— pasa a segundo plano.
+
+  `aria-hidden` en el icono, siempre: lo que dice la cifra lo dice su
+  etiqueta, escrita al lado. El dibujo es para encontrarla con el ojo, no
+  para leerla.
+*/
+.stat-tile__icono {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 11px;
+  background: color-mix(in srgb, var(--tinte, var(--text-muted)) 15%, var(--bg-sunken));
+  color: var(--tinte, var(--text-muted));
+}
+.stat-tile__icono svg { width: 19px; height: 19px; }
+.stat-tile__icono--neutral { --tinte: var(--accent-text); }
+.stat-tile__icono--ok { --tinte: var(--ok-fg); }
+.stat-tile__icono--warn { --tinte: var(--warn-fg); }
+.stat-tile__icono--err { --tinte: var(--err-fg); }
+.stat-tile__label--ok { color: var(--ok-fg); font-weight: 600; }
+.stat-tile__label--warn { color: var(--warn-fg); font-weight: 600; }
 .stat-grid--3 { grid-template-columns: repeat(3, 1fr); }
 .eventos-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.2rem; align-items: start; }
 
@@ -6569,6 +6947,10 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
   /* La ficha ya se apila sola: los campos van en `auto-fit`. */
   .tramo-ficha__campos { grid-template-columns: 1fr; }
   .settings-card__head { flex-direction: column; align-items: stretch; }
+  /* Menos esta: es un `<summary>` de tres piezas pequeñas —triángulo, título y
+     nombre del estilo— y en columna el triángulo se queda solo en su renglón.
+     Cabe de sobra en una línea incluso a 320 px. */
+  .estilos__cabeza { flex-direction: row; align-items: center; }
   .tramos-grid { grid-template-columns: 1fr; }
   .dash-head__actions { flex-direction: column; align-items: stretch; }
   /* En columna todo se estira a lo ancho, y el desplegable «Exportar» se
@@ -6780,6 +7162,11 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress {
 .th-ordenable button:hover { color: var(--accent-text); }
 .th-flecha { font-size: 0.62rem; opacity: 0.45; }
 .th-ordenable button:hover .th-flecha { opacity: 0.9; }
+/* La de la columna puesta sí se lee: es la única que queda. */
+.th-flecha--puesta { opacity: 1; color: var(--accent-text); }
+/* Y en las demás, la señal de que se pueden ordenar la da el puntero y el
+   subrayado al pasar por encima, no un símbolo permanente. */
+.th-ordenable button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Estados vacíos con explicación y salida, no un «no hay resultados» a secas */
 .vacio__titulo { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.3rem; }
@@ -6841,6 +7228,20 @@ html:has(.sitio) { scroll-behavior: smooth; }
 .eventos-cal__punto--repetido { box-shadow: 0 0 0 1.5px currentColor inset; opacity: 0.75; }
 
 /* ---------------- Estilos completos de la web (un clic y ya está) ---------------- */
+/*
+  LA CABECERA PLEGABLE DEL ELEGIDOR DE ESTILO.
+  Reutiliza `.settings-card__head`, que es la cabecera de todas las tarjetas de
+  esta pantalla: plegarse no es motivo para tener otra cara. Lo que añade es el
+  triángulo, el nombre del estilo puesto y el cursor.
+*/
+.estilos__cabeza { cursor: pointer; list-style: none; user-select: none; }
+.estilos__cabeza::-webkit-details-marker { display: none; }
+.estilos__cabeza::before { content: '\25b8'; color: var(--text-muted); transition: transform 0.15s; }
+.estilos[open] .estilos__cabeza::before { transform: rotate(90deg); }
+/* Qué estilo hay puesto, para que plegado siga diciendo algo. Al abrirse sobra,
+   porque la propia tarjeta elegida lleva su ✓: se va. */
+.estilos__puesto { margin-left: auto; font-size: 0.82rem; color: var(--text-muted); }
+.estilos[open] .estilos__puesto { display: none; }
 .estilos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));

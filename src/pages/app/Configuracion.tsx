@@ -54,6 +54,7 @@
  */
 import { hayAlmacen, mudarImagenes, recibirImagen, sustituirImagenes } from '../../lib/almacenImagenes'
 import { leerArchivo } from '../../lib/imagen'
+import { IconoEscudo, IconoPaleta, IconoDocumento, IconoPapeleta } from '../../components/Iconos'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { LogoMark } from '../../components/Logo'
 import { useAuth } from '../../context/AuthContext'
@@ -325,7 +326,14 @@ export default function Configuracion() {
       {seccion === 'hermandad' && (
       <form className="settings-layout" onSubmit={handleSubmit}>
         <section className="settings-card">
-          <h2 className="settings-card__title">Escudo o logotipo</h2>
+          {/* Cabecera con icono: ver `.settings-card__ic`. Estas pantallas son
+              columnas de cinco o seis tarjetas con el título en el mismo
+              cuerpo y el mismo peso, y al bajar buscando una hay que leerse
+              los seis. Con el dibujo se encuentra de un vistazo. */}
+          <div className="settings-card__head settings-card__head--ic">
+            <span className="settings-card__ic" aria-hidden="true"><IconoEscudo /></span>
+            <h2 className="settings-card__title">Escudo o logotipo</h2>
+          </div>
           <div className="logo-uploader">
             <span className="logo-preview">
               {settings.logoDataUrl ? (
@@ -367,6 +375,21 @@ export default function Configuracion() {
               onChange={handleLogoChange}
               hidden
             />
+          </div>
+
+        </section>
+
+        {/*
+          LOS COLORES, EN SU PROPIA TARJETA.
+          Estaban dentro de la del escudo, debajo del subidor de imagen. Son
+          dos cosas distintas —una imagen que se sube y dos colores que se
+          eligen— y juntas hacían una tarjeta de 520 px que había que leer
+          entera para encontrar el cuentagotas.
+        */}
+        <section className="settings-card">
+          <div className="settings-card__head settings-card__head--ic">
+            <span className="settings-card__ic" aria-hidden="true"><IconoPaleta /></span>
+            <h2 className="settings-card__title">Colores de la hermandad</h2>
           </div>
 
           <div className="color-picker-row">
@@ -420,8 +443,11 @@ export default function Configuracion() {
           </div>
         </section>
 
-        <section className="settings-card">
-          <h2 className="settings-card__title">Datos fiscales y de contacto</h2>
+        <section className="settings-card settings-card--ancha">
+          <div className="settings-card__head settings-card__head--ic">
+            <span className="settings-card__ic" aria-hidden="true"><IconoDocumento /></span>
+            <h2 className="settings-card__title">Datos fiscales y de contacto</h2>
+          </div>
 
           <div className="form-row">
             <label htmlFor="nombreLegal">Nombre legal de la hermandad</label>
@@ -644,7 +670,8 @@ export default function Configuracion() {
 
       {seccion === 'papeletas' && (
       <section className="settings-card">
-        <div className="settings-card__head">
+        <div className="settings-card__head settings-card__head--ic">
+          <span className="settings-card__ic" aria-hidden="true"><IconoPapeleta /></span>
           <h2 className="settings-card__title">La papeleta simbólica</h2>
         </div>
         {/*

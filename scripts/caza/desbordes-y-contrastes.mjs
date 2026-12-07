@@ -27,6 +27,16 @@ await send('Emulation.setDeviceMetricsOverride',{width:1400,height:900,deviceSca
 await send('Page.navigate',{url:`${BASE}/mirar.html?ir=/app`})
 for(let i=0;i<80;i++){await espera(250); if(await ev("location.pathname==='/app' && !!localStorage.getItem('cabildo-suscripcion')"))break}
 await espera(1200)
+/*
+ * SE PUBLICA LA WEB DE PRUEBA ANTES DE EMPEZAR.
+ *
+ * Sin esto, `/w/mi-hermandad` enseña «esta web no está publicada» —una página
+ * de nueve líneas— y el barrido la daba por buena sin haber mirado nada: un
+ * verde falso sobre la única pantalla que ve alguien que no es de la
+ * hermandad. Publicada mide 4.539 px y siete secciones, que es lo que hay que
+ * medir.
+ */
+await ev(`(() => { try { const k='cabildo-web-publica', o=JSON.parse(localStorage.getItem(k)||'null'); if(!o) return 0; o.publicada=true; localStorage.setItem(k, JSON.stringify(o)); return 1 } catch { return 0 } })()`)
 
 const MEDIDA = `(() => {
   const de = document.documentElement
@@ -57,12 +67,24 @@ const MEDIDA = `(() => {
    * contraste daba 1.00:1 contra cualquier fondo: cinco avisos falsos y, lo
    * que importa, cualquier texto flojo DE VERDAD enterrado entre ellos.
    */
-  const lum = (c) => {
-    const nums = (c.match(/[\\d.]+/g) || []).slice(0, 3).map(Number)
-    if (nums.length < 3) return 1
-    const esc = /^color\\(/.test(c) || nums.every((v) => v <= 1)
-    const [r,g,b] = nums.map((v) => {
-      let x = esc ? v : v / 255
+  /*
+   * Y EL ALFA SE COMPONE, que es el segundo que me engañó.
+   *
+   * Un fondo \`rgba(122, 86, 38, 0.09)\` es un tinte del 9 % SOBRE lo que haya
+   * detrás, y el navegador pinta la mezcla. Tomándolo como si fuera opaco,
+   * el aviso del área del hermano salía a 1,19:1 cuando de verdad está en
+   * cinco y pico, y el de la portada a 1,18:1 con texto casi negro sobre
+   * blanco. Dos lobos en un barrido que existe para que se le haga caso.
+   */
+  const px = (c) => {
+    const n = (c.match(/[\\d.]+/g) || []).map(Number)
+    if (/^color\\(/.test(c)) return [n[0]*255, n[1]*255, n[2]*255, n[3] ?? 1]
+    return [n[0] || 0, n[1] || 0, n[2] || 0, n[3] ?? 1]
+  }
+  const sobre = (f, b) => [0,1,2].map((i) => f[i]*f[3] + b[i]*(1-f[3]))
+  const lum = (rgb) => {
+    const [r,g,b] = rgb.map((v) => {
+      const x = v / 255
       return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)
     })
     return 0.2126*r + 0.7152*g + 0.0722*b
@@ -74,15 +96,20 @@ const MEDIDA = `(() => {
    * caso del lema sobre la portada de la web).
    */
   const fondoDe = (el) => {
-    let n = el
+    let n = el, capas = []
     while (n) {
       const c = getComputedStyle(n)
       if (c.backgroundImage && c.backgroundImage !== 'none') return null
-      const b = c.backgroundColor
-      if (b && !/rgba\\(0, 0, 0, 0\\)|transparent/.test(b)) return b
+      const b = px(c.backgroundColor)
+      if (b[3] > 0) capas.push(b)
+      if (b[3] >= 1) break
       n = n.parentElement
     }
-    return 'rgb(255,255,255)'
+    if (!capas.length) return [255,255,255]
+    /* De la capa opaca de abajo hacia arriba, que es el orden en que pinta. */
+    let r = capas[capas.length-1].slice(0,3)
+    for (let i = capas.length-2; i >= 0; i--) r = sobre(capas[i], r)
+    return r
   }
   const vistos = new Set()
   for (const el of document.querySelectorAll('p,span,small,td,th,li,label,h1,h2,h3,h4,a,button,div')) {
@@ -95,7 +122,8 @@ const MEDIDA = `(() => {
     try {
       const fondo = fondoDe(el)
       if (fondo === null) continue
-      const l1 = lum(cs.color), l2 = lum(fondo)
+      /* El texto también puede llevar alfa: se compone sobre su fondo. */
+      const l1 = lum(sobre(px(cs.color), fondo)), l2 = lum(fondo)
       const ratio = (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05)
       if (ratio < 3) {
         const k = el.className + '|' + Math.round(ratio*10)
@@ -115,8 +143,28 @@ const RUTAS = [
   ['Informes','/app/informes'], ['Comunicados','/app/comunicados'], ['Configuración','/app/configuracion'],
   ['Web pública','/app/web'], ['Eventos','/app/eventos'], ['Personal','/app/personal'],
   ['Tienda','/app/tienda'], ['Notificaciones','/app/notificaciones'], ['Campañas','/app/campanas'],
+  /*
+   * LAS QUE FALTABAN.
+   *
+   * El barrido llevaba meses mirando quince pantallas y había DOCE más sin
+   * mirar nunca, más la web pública entera, que es la única que ve alguien que
+   * no es de la hermandad. Una pantalla que nadie mide es una pantalla en la
+   * que un desbordamiento vive tranquilo.
+   */
+  ['Inventario','/app/inventario'], ['Archivo','/app/archivo'], ['Seguridad','/app/seguridad'],
+  ['Errores','/app/errores'],
+  ['Área del hermano','/hermano'], ['Entrar','/entrar'], ['Portada','/'],
+  ['Login','/login'], ['Registro','/registro'], ['Recuperar','/recuperar'],
+  ['Verificar papeleta','/verificar'], ['Avisos por correo','/avisos'],
+  ['Web pública (visitante)','/w/mi-hermandad'],
 ]
-for (const [vista, ancho, tema] of [['MÓVIL 390 claro', 390, 'light'], ['MÓVIL 390 oscuro', 390, 'dark'], ['ESCRITORIO 1400 oscuro', 1400, 'dark']]) {
+/*
+ * Y EL CUARTO COMBO: ESCRITORIO EN CLARO.
+ *
+ * Estaban móvil-claro, móvil-oscuro y escritorio-oscuro. Faltaba justo el que
+ * usa la mayoría de las juntas: un ordenador de la casa hermandad, de día.
+ */
+for (const [vista, ancho, tema] of [['MÓVIL 390 claro', 390, 'light'], ['MÓVIL 390 oscuro', 390, 'dark'], ['ESCRITORIO 1400 claro', 1400, 'light'], ['ESCRITORIO 1400 oscuro', 1400, 'dark']]) {
   console.log(`\n================== ${vista}`)
   await send('Emulation.setDeviceMetricsOverride',{width:ancho,height:844,deviceScaleFactor:1,mobile:ancho<500})
   for (const [n, ruta] of RUTAS) {

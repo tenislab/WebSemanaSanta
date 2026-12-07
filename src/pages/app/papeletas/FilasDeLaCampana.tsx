@@ -68,7 +68,11 @@ export const FilasDeLaCampana = memo(function FilasDeLaCampana({
             </td>
             <td className="col-opcional">{tramoAnterior ? etiquetaTramo(tramoAnterior) : <span className="table-muted">—</span>}</td>
             <td>
-              <span className={`pill ${claseEstado(r.estado)}`}>{r.estado}</span>
+              {/* Llana, como en el censo: cincuenta filas con la pastilla rellena
+                  son cincuenta manchas de color, y a partir de ahí el color
+                  deja de significar nada. El punto lleva el color y el texto
+                  la tinta; el estado se sigue diciendo con palabras. */}
+              <span className={`pill pill--llano ${claseEstado(r.estado)}`}>{r.estado}</span>
             </td>
             <td>
               {tramoActual ? (

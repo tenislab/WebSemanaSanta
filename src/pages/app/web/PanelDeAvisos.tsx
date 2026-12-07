@@ -10,6 +10,19 @@ export function AvisosWeb({ avisos, irA }: { avisos: AvisoWeb[]; irA: (p: Pestan
   // aviso grave que aparece después (al borrar la dirección) tiene que salir.
   const [abiertoManual, setAbiertoManual] = useState<boolean | null>(null)
   const abierto = abiertoManual ?? graves.length > 0
+  /*
+   * ABIERTA SOLA ENSEÑA LO GRAVE, NO LAS NUEVE COSAS.
+   * -------------------------------------------------------------------------
+   * La banda se abría por sí misma al haber algo grave —«sin dirección ni
+   * forma de contactar, la web no sirve»— y entonces escribía la lista
+   * COMPLETA: dos cosas graves y siete detalles, 467 px medidos por delante
+   * del editor en la pantalla más larga de la aplicación.
+   *
+   * Lo que la abrió son las graves; son las que se enseñan. Los detalles están
+   * a un clic, en la línea de abajo, y quien la abre a mano los ve todos: si
+   * has pulsado para mirar, quieres mirarlo todo.
+   */
+  const soloGraves = abiertoManual === null && graves.length > 0
   const hechos = COMPROBACIONES_WEB - avisos.length
   const pct = Math.round((hechos / COMPROBACIONES_WEB) * 100)
 
@@ -53,13 +66,21 @@ export function AvisosWeb({ avisos, irA }: { avisos: AvisoWeb[]; irA: (p: Pestan
       </button>
       {abierto && (
         <ul className="cms-avisos__lista">
-          {ordenados.map((a) => (
+          {(soloGraves ? graves : ordenados).map((a) => (
             <li key={a.id}>
               {a.grave && <span className="cms-avisos__marca" aria-hidden="true">!</span>}
               <span>{a.texto}</span>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => irA(a.pestana)}>Arreglar</button>
             </li>
           ))}
+          {soloGraves && avisos.length > graves.length && (
+            <li className="cms-avisos__resto">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAbiertoManual(true)}>
+                Ver también {avisos.length - graves.length}{' '}
+                {avisos.length - graves.length === 1 ? 'detalle' : 'detalles'} por rematar
+              </button>
+            </li>
+          )}
         </ul>
       )}
     </section>

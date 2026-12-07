@@ -140,6 +140,19 @@ export function DisenoTab({
    * intercambio no se distingue de que no haya pasado nada.
    */
   const [movida, setMovida] = useState<{ tipo: TipoSeccion; dir: -1 | 1 } | null>(null)
+
+  /*
+   * QUÉ SECCIÓN SE ESTÁ RENOMBRANDO.
+   * -------------------------------------------------------------------------
+   * El campo de renombrar estaba abierto en las DIECISIETE filas a la vez.
+   * Medido: cada fila pasaba de 57 a 100 px por un campo que una hermandad
+   * usa dos o tres veces en su vida —la lista entera, 1.802 px— y dejaba
+   * diecisiete cajas de texto vacías seguidas en el recorrido del tabulador.
+   *
+   * Ahora se abre el de la fila que se pida, y se queda abierto el de las que
+   * YA tienen nombre a medida: si está puesto hay que verlo, no esconderlo.
+   */
+  const [renombrando, setRenombrando] = useState<TipoSeccion | null>(null)
   useEffect(() => {
     if (!movida) return
     const boton = document.querySelector<HTMLButtonElement>(
@@ -333,8 +346,28 @@ export function DisenoTab({
         </details>
       </section>
 
+      {/*
+        EL ELEGIDOR DE ESTILO, ABIERTO MIENTRAS LA WEB NO ESTÁ PUBLICADA.
+        ---------------------------------------------------------------------
+        Son ocho miniaturas de verdad —una web de mentira pintada con los
+        colores y la letra de cada estilo— y por eso ocupan 850 px medidos.
+        Las miniaturas se quedan: elegir un estilo por su nombre escrito no es
+        elegir. Lo que cambia es CUÁNDO se ven.
+
+        El estilo se toca una vez, al montar la web. Después se entra aquí a
+        escribir contenido, y esos 850 px van por delante de todo lo demás en
+        la pantalla más larga de la aplicación.
+
+        `publicada` es justo esa frontera: mientras no lo esté, estás
+        montándola y el elegidor es lo primero que hace falta; una vez
+        publicada, se pliega a una línea que dice qué estilo hay puesto.
+      */}
       <section className="settings-card">
-        <div className="settings-card__head"><h2 className="settings-card__title">Estilo de tu web</h2></div>
+        <details className="estilos" open={!web.publicada}>
+        <summary className="settings-card__head estilos__cabeza">
+          <h2 className="settings-card__title">Estilo de tu web</h2>
+          <span className="estilos__puesto">{puesto ? puesto.nombre : 'A medida'}</span>
+        </summary>
         <p className="form-hint">
           Pulsa uno y la web queda hecha: plantilla, colores, letra, esquinas y aire, todo a la vez.
           Es lo único que hace falta tocar para que se vea bien.
@@ -380,6 +413,7 @@ export function DisenoTab({
             uno de los preparados.
           </p>
         )}
+        </details>
       </section>
 
       {/* Todo lo de abajo es opcional: con el estilo de arriba la web ya está.
@@ -571,14 +605,35 @@ export function DisenoTab({
                 <option value="borrador">En borrador</option>
                 <option value="oculta">Oculta</option>
               </select>
-              <input
-                className="seccion-item__nombre"
-                type="text"
-                value={s.nombre ?? ''}
-                onChange={(e) => renombrarSeccion(i, e.target.value)}
-                placeholder={`Se verá como «${SECCIONES_INFO[s.tipo].publico}»`}
-                aria-label={`Título a medida para ${SECCIONES_INFO[s.tipo].nombre}`}
-              />
+              {/* El lápiz abre el campo de abajo; no hace falta si ya hay nombre
+                  puesto, porque entonces el campo está abierto de por sí. */}
+              {!s.nombre && (
+                <button
+                  type="button"
+                  className="icon-btn seccion-item__renombrar"
+                  /* El actualizador recibe el valor de antes en vez de leer
+                     `renombrando` de fuera: en React el de fuera puede venir
+                     de un render anterior. Lo vigila una prueba del proyecto,
+                     y aquí la saltó a la primera. */
+                  onClick={() => setRenombrando((a) => (a === s.tipo ? null : s.tipo))}
+                  aria-expanded={renombrando === s.tipo}
+                  aria-label={`Renombrar ${SECCIONES_INFO[s.tipo].nombre}`}
+                  title={`Renombrar ${SECCIONES_INFO[s.tipo].nombre}`}
+                >✎</button>
+              )}
+              {(renombrando === s.tipo || !!s.nombre) && (
+                <input
+                  className="seccion-item__nombre"
+                  type="text"
+                  value={s.nombre ?? ''}
+                  onChange={(e) => renombrarSeccion(i, e.target.value)}
+                  placeholder={`Se verá como «${SECCIONES_INFO[s.tipo].publico}»`}
+                  aria-label={`Título a medida para ${SECCIONES_INFO[s.tipo].nombre}`}
+                  /* Se acaba de abrir a propósito: el foco va dentro, que es
+                     para lo que se ha pulsado el lápiz. */
+                  autoFocus={renombrando === s.tipo}
+                />
+              )}
               <span className="seccion-item__orden">
                 {/* La marca lleva el TIPO, no la posición: la posición es justo
                     lo que acaba de cambiar. */}
