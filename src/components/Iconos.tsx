@@ -293,3 +293,128 @@ export function IconoDocumento() {
     </svg>
   )
 }
+
+/** Entra dinero: la flecha que sube. */
+export function IconoEntra() {
+  return (
+    <svg {...COMUN}>
+      <path d="M6.4 17.6 17.6 6.4" />
+      <path d="M9.6 6.4h8v8" />
+    </svg>
+  )
+}
+
+/** Sale dinero: la flecha que baja. */
+export function IconoSale() {
+  return (
+    <svg {...COMUN}>
+      <path d="M6.4 6.4 17.6 17.6" />
+      <path d="M17.6 9.6v8h-8" />
+    </svg>
+  )
+}
+
+/** Cuadrar cuentas: la balanza. */
+export function IconoBalanza() {
+  return (
+    <svg {...COMUN}>
+      <path d="M12 4.2v15.6M7 19.8h10" />
+      <path d="M4.4 9.4h15.2M7.6 8.6 4.4 9.4 7.6 8.6Z" />
+      <path d="M4.4 9.4 2 14.6a2.7 2.7 0 0 0 4.8 0Z" />
+      <path d="M19.6 9.4 22 14.6a2.7 2.7 0 0 1-4.8 0Z" />
+      <path d="M12 6.4 4.4 9.4M12 6.4l7.6 3" />
+    </svg>
+  )
+}
+
+/** Un recibo: lo que se emite y se cobra. */
+export function IconoRecibo() {
+  return (
+    <svg {...COMUN}>
+      <path d="M5.4 3.2v17.6l2.2-1.5 2.2 1.5 2.2-1.5 2.2 1.5 2.2-1.5 2.2 1.5V3.2Z" />
+      <path d="M8.8 8.4h6.4M8.8 12.2h4.2" />
+    </svg>
+  )
+}
+
+/** El tiempo que falta: el reloj. */
+export function IconoReloj() {
+  return (
+    <svg {...COMUN}>
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="M12 7.2V12l3.2 1.9" />
+    </svg>
+  )
+}
+
+/** Un porcentaje. */
+export function IconoPorcentaje() {
+  return (
+    <svg {...COMUN}>
+      <path d="M18.6 5.4 5.4 18.6" />
+      <circle cx="7.8" cy="7.8" r="2.4" />
+      <circle cx="16.2" cy="16.2" r="2.4" />
+    </svg>
+  )
+}
+
+/** Capas apiladas: los tramos, los proyectos, lo que va por partes. */
+export function IconoCapas() {
+  return (
+    <svg {...COMUN}>
+      <path d="M12 3.4 2.9 8 12 12.6 21.1 8Z" />
+      <path d="m2.9 12.6 9.1 4.6 9.1-4.6" />
+      <path d="m2.9 17 9.1 4.6 9.1-4.6" />
+    </svg>
+  )
+}
+
+/** Un candado: quién puede entrar. */
+export function IconoCandado() {
+  return (
+    <svg {...COMUN}>
+      <rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.2" />
+      <path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8" />
+    </svg>
+  )
+}
+
+/** Un portapapeles: la lista de cosas que repasar. */
+export function IconoLista() {
+  return (
+    <svg {...COMUN}>
+      <rect x="5" y="4.6" width="14" height="16" rx="2" />
+      <path d="M9 3.2h6v3H9Z" />
+      <path d="M8.8 11h6.4M8.8 15h4.2" />
+    </svg>
+  )
+}
+
+/** Un calendario: la agenda. */
+export function IconoCalendario() {
+  return (
+    <svg {...COMUN}>
+      <rect x="3.6" y="5.2" width="16.8" height="15.4" rx="2.2" />
+      <path d="M3.6 10h16.8M8.4 3.2v4M15.6 3.2v4" />
+    </svg>
+  )
+}
+
+/** Un visto dentro de una casilla: lo que ya está hecho. */
+export function IconoTarea() {
+  return (
+    <svg {...COMUN}>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="m8.4 12.2 2.6 2.6 4.6-5" />
+    </svg>
+  )
+}
+
+/** Un embudo: los filtros, lo que deja pasar y lo que no. */
+export function IconoEmbudo() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3.4 4.6h17.2l-6.6 7.8v6.4l-4 2.6v-9Z" />
+    </svg>
+  )
+}

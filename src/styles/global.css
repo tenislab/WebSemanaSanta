@@ -4865,9 +4865,46 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
   grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
   gap: 0.8rem;
 }
+/*
+  LA FILA EN COLUMNA O EN RENGLÓN, SEGÚN HAYA ICONO O NO.
+  ---------------------------------------------------------------------------
+  Esto es lo que deja llevar la tarjeta a las veinte pantallas de golpe. Con
+  el renglón forzado, una celda SIN icono apilaba su etiqueta y su número uno
+  al lado del otro, que no es lo que se quiere; así que el renglón solo
+  aparece cuando hay un cuadradito que poner a la izquierda.
+
+  `:has()` y no una clase más: la clase habría que acordarse de ponerla en
+  cada una de las celdas con icono, y olvidarla en una no rompe nada visible
+  —hasta que se mira de cerca—. Esto no se puede olvidar porque depende del
+  propio contenido.
+*/
+.stat-grid--fichas > .stat-tile:has(.stat-tile__icono),
+.stat-grid--fichas > .stat-tile:first-child:has(.stat-tile__icono) {
+  /*
+    REJILLA Y NO RENGLÓN, para no tener que envolver el texto.
+    ------------------------------------------------------------------------
+    Con `flex-direction: row`, la etiqueta, el número y el pie se ponen uno
+    AL LADO del otro, así que hacía falta meterlos en un `<span>` envoltorio
+    en cada celda de cada pantalla. Son veinte pantallas y sesenta y pico
+    celdas: trabajo de copiar y pegar, y un sitio más donde olvidarse.
+
+    Con rejilla, el icono ocupa la columna 1 de arriba abajo y todo lo demás
+    cae solo en la columna 2, apilado. Añadir un icono a cualquier cifra de
+    la aplicación es UNA línea, sin tocar lo que ya hay.
+  */
+  flex-direction: row; align-items: center; gap: 0.75rem;
+}
+/*
+  Y EL TEXTO VA ENVUELTO. Se intentó primero con rejilla para no tener que
+  tocar el marcado de cada celda —el icono en la columna 1 de arriba abajo—,
+  y NO FUNCIONA: `grid-row: 1 / -1` cuenta filas de la rejilla EXPLÍCITA, y
+  aquí no hay ninguna declarada, así que el `-1` es la fila 1 y el icono se
+  quedaba arriba, a la altura de la etiqueta, en vez de centrado con el
+  bloque entero. Se vio en la foto.
+*/
+.stat-tile__texto { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; }
 .stat-grid--fichas > .stat-tile,
 .stat-grid--fichas > .stat-tile:first-child {
-  flex-direction: row; align-items: center; gap: 0.75rem;
   padding: 0.8rem 0.95rem;
   background: var(--bg-raised);
   /* `border` entero y no `border-left`: la regla de `.stat-tile` pone una
@@ -4878,7 +4915,6 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
   box-shadow: 0 1px 2px rgba(0,0,0,0.04);
   text-align: left;
 }
-.stat-grid--fichas .stat-tile__texto { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; }
 .stat-grid--fichas .stat-tile__label { text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
 .stat-grid--fichas .stat-tile__value { font-size: clamp(1.2rem, 2vw, 1.55rem); font-weight: 600; }
 /* La que está puesta, cuando las cifras son el filtro (el censo). Marco en
@@ -6160,7 +6196,13 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
   border: 1px solid var(--line); border-radius: 12px; padding: 0.7rem 0.85rem;
   background: var(--bg-raised); display: flex; flex-direction: column; gap: 0.45rem;
 }
-.caja__linea-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
+/* `center` y no `baseline` desde que la línea lleva miniatura: con la línea
+   base, una foto de 38 px arrastra el nombre y el importe hacia abajo y la
+   fila queda descuadrada. (Se escribió una SEGUNDA regla con `center` más
+   abajo en la hoja, que pisaba esta entera y se llevaba por delante el
+   `space-between` que empuja el importe a la derecha. Lo cazó la foto, no la
+   lectura: una propiedad se cambia donde está, no se vuelve a declarar.) */
+.caja__linea-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
 /* El importe de la línea, a la derecha y con cifras de ancho fijo: es lo que
    se va leyendo en voz alta mientras se marca. */
 .caja__linea-cabeza > b:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -6204,6 +6246,38 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 /* Lo que la web tiene prometido de este artículo. Va DENTRO de la tarjeta y en
    pequeño porque explica el número de arriba: sin ella, «quedan 2» con cinco
    camisetas a la vista en el mostrador parece un error de la aplicación. */
+/*
+  LA FOTO DEL ARTÍCULO EN EL MOSTRADOR.
+  ---------------------------------------------------------------------------
+  `aspect-ratio` y `object-fit: cover` y no un alto fijo: las fotos de una
+  hermandad vienen de un móvil y de un escáner, verticales y horizontales
+  mezcladas. Con alto fijo, la fila de ocho tarjetas quedaba a ocho alturas
+  distintas; recortando al cuadrado, todas iguales y ninguna deformada.
+
+  Y sin foto NO queda un hueco gris: va la inicial sobre el tono que le toca
+  al artículo por su nombre, el mismo truco que los avatares del censo. Una
+  hermandad que no haya subido ninguna foto sigue viendo ocho tarjetas
+  distintas entre sí en vez de ocho rectángulos iguales.
+*/
+.caja__foto {
+  display: block; width: 100%; aspect-ratio: 4 / 3;
+  margin-bottom: 0.5rem; border-radius: 10px; overflow: hidden;
+  background: var(--bg-sunken);
+}
+.caja__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.caja__foto--sin {
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--tono, var(--text-muted)) 15%, var(--bg-sunken));
+  color: var(--text-muted);
+  font-family: 'Iowan Old Style', Palatino, Georgia, serif;
+  font-size: 1.6rem; font-weight: 600;
+}
+/* En la cesta va pequeña y cuadrada: ahí la foto acompaña al nombre, no lo
+   sustituye. */
+.caja__foto--mini {
+  flex: none; width: 38px; height: 38px; aspect-ratio: auto;
+  margin: 0 0.6rem 0 0; border-radius: 8px; font-size: 0.95rem;
+}
 .caja__apartadas {
   margin-top: 0.3rem; font-size: 0.7rem; font-weight: 600;
   color: var(--warn-fg); letter-spacing: 0.01em;
@@ -7169,6 +7243,26 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress {
 .th-ordenable button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Estados vacíos con explicación y salida, no un «no hay resultados» a secas */
+/*
+  EL VACÍO, CON CARA.
+  ---------------------------------------------------------------------------
+  Una tabla vacía con «no hay resultados» es la peor pantalla que puede ver
+  alguien que acaba de entrar: no dice si es que no hay nada, si lo ha
+  filtrado sin querer o si la aplicación está rota.
+
+  El dibujo de Cuotas lo resuelve con cuatro cosas, y las cuatro hacen falta:
+  un icono grande y flojo para que se lea como un estado y no como un error,
+  un titular que diga QUÉ pasa, una frase que diga POR QUÉ, y un botón que
+  lleve a arreglarlo. Eso último es lo que lo convierte de aviso en salida.
+
+  El icono va en gris flojo y a `aria-hidden`: lo que dice el estado lo dicen
+  el titular y la frase, escritos.
+*/
+.vacio__ic {
+  display: block; width: 46px; height: 46px; margin: 0 auto 0.7rem;
+  color: var(--text-muted); opacity: 0.45;
+}
+.vacio__ic svg { width: 100%; height: 100%; }
 .vacio__titulo { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.3rem; }
 .vacio__texto { font-size: 0.86rem; color: var(--text-muted); max-width: 46ch; margin: 0 auto; line-height: 1.5; }
 .vacio__acciones { margin-top: 0.9rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
@@ -7641,6 +7735,34 @@ html:has(.sitio) { scroll-behavior: smooth; }
    Lo demás pasa a la gramática de todo lo nuevo: hairline debajo, tinta de la
    página y las pastillas normales, sin vestir.
    --------------------------------------------------------------------------- */
+/*
+  LAS PESTAÑAS DE LA FICHA.
+  ---------------------------------------------------------------------------
+  Pegadas arriba del cuerpo del cajón, no colgadas del principio: dentro de
+  «Datos» hay un formulario largo, y si las pestañas se van con la rueda hay
+  que subir dos pantallas para volver al resumen.
+
+  Reutilizan `.chip`, que ya es la pastilla de los filtros y de las vistas de
+  la tienda: una fila de pastillas que cambia lo que se mira se pinta igual en
+  toda la aplicación, se llame filtro o se llame pestaña.
+*/
+.ficha-tabs {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; gap: 0.4rem; flex-wrap: wrap;
+  margin: 0 0 1.1rem; padding: 0.7rem 0;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+/* En un cajón estrecho, cuatro pastillas con su dibujo no caben en una línea.
+   Se deslizan de lado antes que partirse en dos renglones, que es lo que las
+   deja de leer como una fila de pestañas. */
+@media (max-width: 560px) {
+  .ficha-tabs {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+  }
+  .ficha-tabs::-webkit-scrollbar { display: none; }
+  .ficha-tabs .chip { flex: none; }
+}
+
 .ficha-hero {
   display: flex;
   align-items: center;
@@ -9979,6 +10101,12 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
   border-top: 1px solid var(--line);
   position: sticky; left: 0;
 }
+/* El selector de filas por página. Va al otro extremo del paginador, pegado a
+   la cuenta: las dos cosas hablan de lo mismo —cuántas hay y cuántas se ven—
+   y los números de página son otra cosa. */
+.paginador__tamano { display: inline-flex; align-items: center; gap: 0.4rem; }
+.paginador__tamano-texto { font-size: 0.78rem; color: var(--text-muted); }
+.paginador__tamano select { padding: 0.3rem 0.5rem; font-size: 0.8rem; }
 .paginador__cuenta {
   margin: 0; font-size: 0.8rem; color: var(--text-muted);
   /* Los dígitos alineados: el texto cambia con cada página y sin esto baila. */

@@ -138,7 +138,7 @@ export default function TiendaDatos() {
         <p className="form-hint">Sumando lo del ejercicio…</p>
       ) : (
         <>
-          <section className="stat-grid">
+          <section className="stat-grid stat-grid--fichas">
             <div className="stat-tile">
               <span className="stat-tile__label">Cobrado</span>
               <span className="stat-tile__value">{formatCurrency(resumen.total)}</span>

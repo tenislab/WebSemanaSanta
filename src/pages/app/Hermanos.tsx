@@ -123,7 +123,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom'
 import { FilasDelCenso } from './censo/FilasDelCenso'
 import { Paginador } from '../../components/Paginador'
-import { IconoHermanos, IconoAltaNueva, IconoHecho, IconoAviso } from '../../components/Iconos'
+import { IconoHermanos, IconoAltaNueva, IconoHecho, IconoAviso, IconoEmbudo, IconoLista, IconoMonedas, IconoDocumento } from '../../components/Iconos'
 import { usePaginado } from '../../lib/paginar'
 import { useImprimiendo } from '../../lib/imprimir'
 import { CajonSolicitudes } from './censo/CajonSolicitudes'
@@ -563,6 +563,23 @@ export default function Hermanos() {
    * qué falta gente en la lista.
    */
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false)
+  /*
+   * QUÉ PESTAÑA DE LA FICHA ESTÁ ABIERTA.
+   * -------------------------------------------------------------------------
+   * Medido antes de tocar nada: 2.716 px de cajón en una ventana de 851. Tres
+   * pantallas y pico de rueda DENTRO de un panel, con el resumen de quién es
+   * arriba del todo y el formulario para corregir sus datos a dos mil píxeles.
+   *
+   * Y no sobraba nada: hacen falta las cuotas, la participación, el
+   * certificado, los datos, la cuenta y la administración. Lo que sobraba era
+   * tenerlo TODO a la vez.
+   *
+   * Se abre en «Resumen» porque es lo que se mira nueve de cada diez veces, y
+   * vuelve a «Resumen» al abrir otra ficha: quedarse en «Datos» de la anterior
+   * es abrir la de otro hermano directamente en su formulario.
+   */
+  const [pestanaFicha, setPestanaFicha] = useState<'resumen' | 'datos' | 'cuotas' | 'mas'>('resumen')
+  useEffect(() => { if (selectedId) setPestanaFicha('resumen') }, [selectedId])
 
   const cumplenEsteMes = useMemo(
     () => hermanos.filter((h) => h.estado !== 'Baja' && cumpleEsteMes(h.fechaNacimiento)).length,
@@ -1265,6 +1282,12 @@ export default function Hermanos() {
                 <td colSpan={8} className="table-empty">
                   {/* Decir POR QUÉ está vacío y ofrecer la salida, en vez de
                       dejar al usuario mirando un «no hay resultados». */}
+                  {/* El icono cambia con el motivo: sin censo, gente; con
+                      filtros que no dejan pasar a nadie, el embudo. Dos
+                      estados distintos no se dibujan igual. */}
+                  <span className="vacio__ic" aria-hidden="true">
+                    {hermanos.length === 0 ? <IconoHermanos /> : <IconoEmbudo />}
+                  </span>
                   <p className="vacio__titulo">
                     {hermanos.length === 0 ? 'Todavía no hay nadie en el censo' : 'Ningún hermano coincide'}
                   </p>
@@ -1406,6 +1429,41 @@ export default function Hermanos() {
               </div>
             </header>
 
+            {/*
+              CUATRO PESTAÑAS, por lo que se viene a hacer:
+                · RESUMEN — quién es y cómo va.
+                · DATOS   — corregir lo suyo: identidad, contacto, lo de la
+                            hermandad, la cuenta, las etiquetas y las bajas.
+                · CUOTAS  — sus recibos.
+                · MÁS     — el certificado y la participación, de mirar una
+                            vez al año.
+
+              La cabecera —avatar, nombre, pastillas— se queda FUERA: a quién
+              estás mirando no cambia al cambiar de pestaña, y si se fuera con
+              ellas habría que volver atrás para acordarse.
+            */}
+            <div className="ficha-tabs" role="tablist" aria-label="Qué parte de la ficha">
+              {([
+                ['resumen', 'Resumen', IconoLista],
+                ['datos', 'Datos', IconoHermanos],
+                ['cuotas', 'Cuotas', IconoMonedas],
+                ['mas', 'Más', IconoDocumento],
+              ] as const).map(([id, texto, Icono]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`ficha-tab-${id}`}
+                  aria-selected={pestanaFicha === id}
+                  className={`chip${pestanaFicha === id ? ' chip--active' : ''}`}
+                  onClick={() => setPestanaFicha(id)}
+                >
+                  <Icono />
+                  {texto}
+                </button>
+              ))}
+            </div>
+
             {esSuCumpleHoy(selected.fechaNacimiento) && (
               <p className="ficha-cumple">🎂 Hoy es su cumpleaños.</p>
             )}
@@ -1437,6 +1495,8 @@ export default function Hermanos() {
               Los datos que se consultan de un vistazo van primero; lo que se
               lee —las explicaciones— se queda debajo o plegado.
             */}
+            {pestanaFicha === 'resumen' && (
+            <div role="tabpanel" aria-labelledby="ficha-tab-resumen">
             <dl className="ficha__list ficha__list--dos">
               <div><dt>DNI / NIE</dt><dd>{selected.dni}</dd></div>
               {selected.fechaNacimiento && (
@@ -1508,6 +1568,36 @@ export default function Hermanos() {
               )}
             </dl>
 
+            {/* La participación va en el resumen y no en «Más»: «cuántas
+                veces ha salido» es parte de cómo va este hermano, que es lo
+                que se viene a mirar al abrir su ficha. */}
+            <section className="ficha-bloque ficha-asistencia">
+              <h4>Participación en la estación de penitencia</h4>
+              {historialAsistencia.length === 0 ? (
+                <p className="table-subtle">
+                  Todavía no consta ninguna edición. Se va llenando solo: lo que se marque el día
+                  de la salida, en Cortejo, queda aquí para los años siguientes.
+                </p>
+              ) : (
+                <>
+                  <p className="table-subtle">{fraseAsistencia}</p>
+                  <ul className="ficha-bloque__filas">
+                    {historialAsistencia.map((a) => (
+                      <li key={a.anio}>
+                        <b>{a.anio}</b>
+                        <span className={`pill ${a.estado === 'asiste' ? 'pill--ok' : a.estado === 'no_asiste' ? 'pill--warn' : 'pill--off'}`}>
+                          {a.estado === 'asiste' ? 'Salió' : a.estado === 'no_asiste' ? 'No salió' : 'Sin cerrar'}
+                        </span>
+                        {a.motivo && <span className="table-subtle">{a.motivo}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+            </div>
+            )}
+
             {/*
               SUS CUOTAS, QUE ES LO PRIMERO QUE SE MIRA.
 
@@ -1519,6 +1609,8 @@ export default function Hermanos() {
               cuántos recibos tiene este año — con el enlace a Cuotas para
               verlos uno a uno.
             */}
+            {pestanaFicha === 'cuotas' && (
+            <div role="tabpanel" aria-labelledby="ficha-tab-cuotas">
             {suSituacionDeCuota && (
             <section className="ficha-bloque ficha-cuotas">
               <h4>Cuotas</h4>
@@ -1556,33 +1648,13 @@ export default function Hermanos() {
               <Link className="btn btn-ghost btn-sm" to="/app/cuotas">Ver sus recibos</Link>
             </section>
             )}
+            </div>
+            )}
 
-            <section className="ficha-bloque ficha-asistencia">
-              <h4>Participación en la estación de penitencia</h4>
-              {historialAsistencia.length === 0 ? (
-                <p className="table-subtle">
-                  Todavía no consta ninguna edición. Se va llenando solo: lo que se marque el día
-                  de la salida, en Cortejo, queda aquí para los años siguientes.
-                </p>
-              ) : (
-                <>
-                  <p className="table-subtle">{fraseAsistencia}</p>
-                  <ul className="ficha-bloque__filas">
-                    {historialAsistencia.map((a) => (
-                      <li key={a.anio}>
-                        <b>{a.anio}</b>
-                        <span className={`pill ${a.estado === 'asiste' ? 'pill--ok' : a.estado === 'no_asiste' ? 'pill--warn' : 'pill--off'}`}>
-                          {a.estado === 'asiste' ? 'Salió' : a.estado === 'no_asiste' ? 'No salió' : 'Sin cerrar'}
-                        </span>
-                        {a.motivo && <span className="table-subtle">{a.motivo}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </section>
 
             {/*
+            </div>
+            )}
               EL CERTIFICADO DE ANTIGÜEDAD.
 
               Lo prometía la portada —dos veces— y no existía en ninguna parte.
@@ -1594,7 +1666,11 @@ export default function Hermanos() {
               Va aquí, en su ficha, y no en una pantalla aparte: se pide de uno
               en uno, mirando a la persona que lo está pidiendo.
             */}
+            {pestanaFicha === 'mas' && (
+            <div role="tabpanel" aria-labelledby="ficha-tab-mas">
             <FichaCertificado selected={selected} hermandad={hermandad} hermanos={hermanos} />
+            </div>
+            )}
 
 
             {/*
@@ -1605,6 +1681,8 @@ export default function Hermanos() {
               aquí arriba, teclear una letra del nombre repintaba la tabla
               entera del censo.
             */}
+            {pestanaFicha === 'datos' && (
+            <div role="tabpanel" aria-labelledby="ficha-tab-datos">
             <FichaCorregir
               selected={selected}
               hermanos={hermanos}
@@ -1648,6 +1726,8 @@ export default function Hermanos() {
               descargarDatosRgpd={descargarDatosRgpd}
               borrarHermanoRgpd={borrarHermanoRgpd}
             />
+            </div>
+            )}
           </div>
         )}
       </Drawer>

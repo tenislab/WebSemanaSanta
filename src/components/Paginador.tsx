@@ -1,4 +1,4 @@
-import { type Paginado } from '../lib/paginar'
+import { TAMANOS_DE_PAGINA, type Paginado } from '../lib/paginar'
 
 /**
  * EL PIE DE UNA TABLA PAGINADA.
@@ -50,6 +50,32 @@ export function Paginador({ p, que }: {
             ? `Viendo los ${p.total.toLocaleString('es-ES')} ${que}`
             : `${p.desde.toLocaleString('es-ES')}–${p.hasta.toLocaleString('es-ES')} de ${p.total.toLocaleString('es-ES')} ${que}`}
       </p>
+      {/*
+        CUÁNTAS FILAS POR PÁGINA.
+        ---------------------------------------------------------------------
+        Va aquí dentro y no suelto en la cabecera a propósito: solo se enseña
+        cuando se enseña el paginador, o sea cuando hay más de una página. Una
+        hermandad de ochenta hermanos no ve ni el paginador ni esto, que es
+        justo lo que se buscaba al elegir cien por defecto.
+
+        Y lo elegido se recuerda para todas las tablas: quien trabaja en un
+        portátil estrecho lo hace en Hermanos, en Cuotas y en Tesorería, y
+        tener que elegirlo cinco veces es peor que no poder elegirlo.
+      */}
+      {!p.todas && (
+        <label className="paginador__tamano">
+          <span className="paginador__tamano-texto">Filas</span>
+          <select
+            value={p.porPagina}
+            onChange={(e) => p.ponerPorPagina(Number(e.target.value))}
+            aria-label={`Cuántos ${que} por página`}
+          >
+            {TAMANOS_DE_PAGINA.map((n) => (
+              <option key={n} value={n}>{n} por página</option>
+            ))}
+          </select>
+        </label>
+      )}
       {p.todas ? (
         <button type="button" className="btn btn-ghost btn-sm" onClick={p.verPorPaginas}>
           Volver a verlos por páginas

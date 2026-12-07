@@ -62,6 +62,7 @@
  * · EL MODELO DEL RECIBO SE TRAE DE LA BASE. Sin eso, quien entra desde otro
  *   ordenador imprime el recibo de fábrica aunque la hermandad tenga el suyo.
  */
+import { IconoRecibo, IconoMonedas, IconoReloj, IconoPorcentaje, IconoEmbudo } from '../../components/Iconos'
 import { llano } from '../../lib/buscar'
 import { useCallback, useDeferredValue, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { prepararAvisos } from '../../lib/avisosCorreo'
@@ -1058,28 +1059,37 @@ export default function Cuotas() {
         quiere cerrarlo.
       */}
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Recibos emitidos</span>
-          <span className="stat-tile__value">{stats.total}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Ejercicio {ejercicioMirado}</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Cobrado</span>
-          <span className="stat-tile__value">{formatCurrency(stats.cobrado)}</span>
-          {/*
-            Sin un solo recibo emitido, «0% al día» no es una cifra mala: es
-            una cifra que no significa nada, y en verde encima. Se dice lo que
-            pasa de verdad.
-          */}
-          <span className={`stat-tile__trend stat-tile__trend--${stats.total ? 'ok' : 'neutral'}`}>
-            {stats.total ? `${stats.alDia}% al día · ${ejercicioMirado}` : `Sin emitir · ${ejercicioMirado}`}
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoRecibo /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Recibos emitidos</span>
+            <span className="stat-tile__value">{stats.total}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Ejercicio {ejercicioMirado}</span>
           </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Pendiente de cobro</span>
-          <span className="stat-tile__value">{formatCurrency(stats.pendiente)}</span>
-          <span className="stat-tile__trend stat-tile__trend--warn">Deuda viva (todos los años)</span>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoMonedas /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Cobrado</span>
+            <span className="stat-tile__value">{formatCurrency(stats.cobrado)}</span>
+            {/*
+              Sin un solo recibo emitido, «0% al día» no es una cifra mala: es
+              una cifra que no significa nada, y en verde encima. Se dice lo que
+              pasa de verdad.
+            */}
+            <span className={`stat-tile__trend stat-tile__trend--${stats.total ? 'ok' : 'neutral'}`}>
+              {stats.total ? `${stats.alDia}% al día · ${ejercicioMirado}` : `Sin emitir · ${ejercicioMirado}`}
+            </span>
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoReloj /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Pendiente de cobro</span>
+            <span className="stat-tile__value">{formatCurrency(stats.pendiente)}</span>
+            <span className="stat-tile__trend stat-tile__trend--warn">Deuda viva (todos los años)</span>
+          </span>
         </div>
         {/*
           ESTE INDICADOR HABLA DE PERSONAS, no de recibos, y antes no.
@@ -1096,16 +1106,19 @@ export default function Cuotas() {
           explica; el indicador tenía que dejar de contradecirlo.
         */}
         <div className="stat-tile">
-          <span className="stat-tile__label">% al corriente</span>
-          <span className="stat-tile__value">
-            {stats.total === 0
-              ? '—'
-              : `${recuento.conCuota ? Math.round((recuento.alDia / recuento.conCuota) * 100) : 0}%`}
-          </span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">
-            {stats.total === 0
-              ? `Todavía no se ha emitido el ${ejercicioMirado}`
-              : `${recuento.alDia} de ${recuento.conCuota} hermanos`}
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoPorcentaje /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">% al corriente</span>
+            <span className="stat-tile__value">
+              {stats.total === 0
+                ? '—'
+                : `${recuento.conCuota ? Math.round((recuento.alDia / recuento.conCuota) * 100) : 0}%`}
+            </span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">
+              {stats.total === 0
+                ? `Todavía no se ha emitido el ${ejercicioMirado}`
+                : `${recuento.alDia} de ${recuento.conCuota} hermanos`}
+            </span>
           </span>
         </div>
       </section>
@@ -1358,6 +1371,13 @@ export default function Cuotas() {
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={7} className="table-empty">
+                  {/* La cara del vacío. El texto de debajo ya distingue los
+                      tres casos; esto solo hace que se lea como un estado y
+                      no como un error, que es lo que parecía una tabla vacía
+                      con una frase suelta en gris. */}
+                  <span className="vacio__ic" aria-hidden="true">
+                    {cuotas.length === 0 ? <IconoRecibo /> : <IconoEmbudo />}
+                  </span>
                   {/*
                     TRES VACÍOS DISTINTOS, y antes los tres decían lo mismo.
                     «No hay recibos que coincidan con la búsqueda» delante de

@@ -1,4 +1,5 @@
 import { limpiarDni, mismoDni, problemaDeDocumento } from '../../lib/dni'
+import { IconoHermanos, IconoCandado, IconoCapas } from '../../components/Iconos'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import Drawer from '../../components/Drawer'
@@ -588,21 +589,30 @@ export default function Personal() {
         </div>
       </div>
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Con acceso al panel</span>
-          <span className="stat-tile__value">{stats.total}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Además del titular</span>
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoHermanos /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Con acceso al panel</span>
+            <span className="stat-tile__value">{stats.total}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Además del titular</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Activos</span>
-          <span className="stat-tile__value">{stats.activos}</span>
-          <span className="stat-tile__trend stat-tile__trend--ok">Pueden entrar ahora</span>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoCandado /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Activos</span>
+            <span className="stat-tile__value">{stats.activos}</span>
+            <span className="stat-tile__trend stat-tile__trend--ok">Pueden entrar ahora</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Cargos en uso</span>
-          <span className="stat-tile__value">{stats.cargosEnUso}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">de {CARGOS_DE_JUNTA.length} posibles</span>
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoCapas /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Cargos en uso</span>
+            <span className="stat-tile__value">{stats.cargosEnUso}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">de {CARGOS_DE_JUNTA.length} posibles</span>
+          </span>
         </div>
       </section>
 

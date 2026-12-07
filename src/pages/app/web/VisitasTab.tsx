@@ -81,7 +81,7 @@ export function VisitasTab() {
 
       {!cargando && datos.hayDatos && datos.total > 0 && (
         <>
-          <section className="stat-grid">
+          <section className="stat-grid stat-grid--fichas">
             <div className="stat-tile">
               <span className="stat-tile__label">Visitas</span>
               <span className="stat-tile__value">{datos.total.toLocaleString('es-ES')}</span>

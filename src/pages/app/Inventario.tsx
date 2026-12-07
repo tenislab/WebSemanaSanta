@@ -206,7 +206,7 @@ export default function Inventario() {
         </div>
       </div>
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
           <span className="stat-tile__label">Piezas registradas</span>
           <span className="stat-tile__value">{stats.total}</span>

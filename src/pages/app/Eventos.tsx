@@ -39,6 +39,7 @@
  * Y los cultos de esta agenda son los que salen en la web pública: ver
  * `lib/cultosDelCalendario.ts`.
  */
+import { IconoCalendario, IconoTarea, IconoAltaNueva } from '../../components/Iconos'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CalendarioMes from '../../components/CalendarioMes'
@@ -373,24 +374,33 @@ export default function Eventos() {
         </div>
       </div>
 
-      <section className="stat-grid stat-grid--3">
+      <section className="stat-grid stat-grid--fichas stat-grid--3">
         <div className="stat-tile">
-          <span className="stat-tile__label">Próximos eventos</span>
-          <span className="stat-tile__value">{stats.proximosN}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">En agenda</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Tareas pendientes</span>
-          <span className="stat-tile__value">{stats.pendientes}</span>
-          <span className={`stat-tile__trend ${stats.pendientes > 0 ? 'stat-tile__trend--warn' : 'stat-tile__trend--ok'}`}>
-            {stats.pendientes > 0 ? 'Por hacer' : 'Todo al día'}
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoCalendario /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Próximos eventos</span>
+            <span className="stat-tile__value">{stats.proximosN}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">En agenda</span>
           </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Sin asignar</span>
-          <span className="stat-tile__value">{stats.sinAsignar}</span>
-          <span className={`stat-tile__trend ${stats.sinAsignar > 0 ? 'stat-tile__trend--warn' : 'stat-tile__trend--ok'}`}>
-            {stats.sinAsignar > 0 ? 'Buscan voluntario' : 'Todas repartidas'}
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoTarea /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Tareas pendientes</span>
+            <span className="stat-tile__value">{stats.pendientes}</span>
+            <span className={`stat-tile__trend ${stats.pendientes > 0 ? 'stat-tile__trend--warn' : 'stat-tile__trend--ok'}`}>
+              {stats.pendientes > 0 ? 'Por hacer' : 'Todo al día'}
+            </span>
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoAltaNueva /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Sin asignar</span>
+            <span className="stat-tile__value">{stats.sinAsignar}</span>
+            <span className={`stat-tile__trend ${stats.sinAsignar > 0 ? 'stat-tile__trend--warn' : 'stat-tile__trend--ok'}`}>
+              {stats.sinAsignar > 0 ? 'Buscan voluntario' : 'Todas repartidas'}
+            </span>
           </span>
         </div>
       </section>

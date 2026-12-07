@@ -47,7 +47,23 @@ export default async function ({ caso }) {
       i = fin + 1
       if (!el.includes('chip--active')) continue
       total += 1
+      /*
+       * TRES FORMAS CORRECTAS, NO UNA.
+       *
+       * `aria-pressed` es lo que lleva un filtro: un botón que se queda
+       * hundido. `aria-current` es lo que lleva el sitio donde estás. Y en
+       * una FILA DE PESTAÑAS —`role="tab"`— lo correcto es `aria-selected`:
+       * `aria-pressed` ahí está mal, porque una pestaña no es un interruptor
+       * que se queda pulsado, es una de varias y solo una está elegida.
+       *
+       * Esto se amplió al partir la ficha del hermano en pestañas: reutilizan
+       * `.chip` —una fila de pastillas que cambia lo que se mira se pinta
+       * igual en toda la aplicación— y la regla las daba por mudas estando
+       * bien marcadas. Lo que NO se afloja es el fondo: una pastilla que solo
+       * se distingue por el color sigue saltando.
+       */
       if (/aria-pressed|aria-current/.test(el)) continue
+      if (/role="tab"/.test(el) && /aria-selected/.test(el)) continue
       mudos.push(`${ruta}:${txt.slice(0, j).split('\n').length}`)
     }
   }

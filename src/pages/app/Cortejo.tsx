@@ -52,6 +52,7 @@
  * Y COBRAR LA PAPELETA AQUÍ DEJA SU APUNTE EN TESORERÍA, igual que en Cuotas:
  * por eso esta pantalla monta también `movimientos`.
  */
+import { IconoHermanos, IconoCapas, IconoAviso, IconoLista } from '../../components/Iconos'
 import { hayDatosDeEjemplo } from '../../lib/demo'
 import { llano } from '../../lib/buscar'
 import { useMemo, useState, type FormEvent, useRef } from 'react'
@@ -555,35 +556,47 @@ export default function Cortejo() {
         </div>
       )}
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Puestos cubiertos</span>
-          <span className="stat-tile__value">
-            {stats.cubiertos}/{stats.total}
-          </span>
-          <span className="stat-tile__trend stat-tile__trend--ok">
-            {stats.total ? Math.round((stats.cubiertos / stats.total) * 100) : 0}%
-          </span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Tramos completos</span>
-          <span className="stat-tile__value">
-            {stats.completos}/{stats.tramosTotal}
-          </span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Al aforo máximo</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Exceden el aforo</span>
-          <span className="stat-tile__value">{stats.excedeAforo}</span>
-          <span className={`stat-tile__trend stat-tile__trend--${stats.excedeAforo > 0 ? 'warn' : 'ok'}`}>
-            {stats.excedeAforo > 0 ? 'Amplía tramos' : 'Todo cabe'}
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoHermanos /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Puestos cubiertos</span>
+            <span className="stat-tile__value">
+              {stats.cubiertos}/{stats.total}
+            </span>
+            <span className="stat-tile__trend stat-tile__trend--ok">
+              {stats.total ? Math.round((stats.cubiertos / stats.total) * 100) : 0}%
+            </span>
           </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Incidencias abiertas</span>
-          <span className="stat-tile__value">{stats.incidenciasAbiertas}</span>
-          <span className={`stat-tile__trend stat-tile__trend--${stats.incidenciasAbiertas > 0 ? 'warn' : 'ok'}`}>
-            {stats.incidenciasAbiertas > 0 ? 'Requieren atención' : 'Todo en orden'}
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoCapas /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Tramos completos</span>
+            <span className="stat-tile__value">
+              {stats.completos}/{stats.tramosTotal}
+            </span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Al aforo máximo</span>
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoAviso /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Exceden el aforo</span>
+            <span className="stat-tile__value">{stats.excedeAforo}</span>
+            <span className={`stat-tile__trend stat-tile__trend--${stats.excedeAforo > 0 ? 'warn' : 'ok'}`}>
+              {stats.excedeAforo > 0 ? 'Amplía tramos' : 'Todo cabe'}
+            </span>
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoLista /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Incidencias abiertas</span>
+            <span className="stat-tile__value">{stats.incidenciasAbiertas}</span>
+            <span className={`stat-tile__trend stat-tile__trend--${stats.incidenciasAbiertas > 0 ? 'warn' : 'ok'}`}>
+              {stats.incidenciasAbiertas > 0 ? 'Requieren atención' : 'Todo en orden'}
+            </span>
           </span>
         </div>
       </section>

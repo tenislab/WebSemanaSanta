@@ -17,7 +17,8 @@
  * coinciden. Si se separaran, se le diría un precio a alguien y se le cobraría
  * otro.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { tonoDe } from '../../../lib/hermanoFicha'
 import Drawer from '../../../components/Drawer'
 import FacturaTienda from '../../../components/FacturaTienda'
 import { formatCurrency } from '../../../lib/format'
@@ -437,6 +438,34 @@ export default function PanelVender({ avisar, acciones, alCobrar, activa }: Prop
                   disabled={quedan <= 0}
                   onClick={() => anadir(p)}
                 >
+                  {/*
+                    LA FOTO DEL ARTÍCULO, ARRIBA DE LA TARJETA.
+                    ---------------------------------------------------------
+                    El campo `fotoUrl` existía desde hace tiempo —se edita en
+                    la pestaña «Artículos» y la web pública ya lo pintaba—,
+                    pero el mostrador no lo enseñaba: ocho tarjetas de texto
+                    con un código y un nombre.
+
+                    Y quien está en el mostrador no vende por código: vende
+                    señalando lo que el hermano acaba de coger de la mesa.
+                    Una medalla y un llavero se distinguen por la foto en un
+                    golpe de vista; por «ART-003» y «ART-007», no.
+
+                    Sin foto NO se deja un hueco gris: se pinta la inicial
+                    del artículo sobre el tono que le toca por su nombre, el
+                    mismo truco que los avatares del censo. Una hermandad que
+                    no haya subido fotos sigue viendo tarjetas distintas
+                    entre sí en vez de ocho rectángulos iguales.
+                  */}
+                  <span
+                    className={`caja__foto${p.fotoUrl ? '' : ' caja__foto--sin'}`}
+                    style={p.fotoUrl ? undefined : ({ '--tono': tonoDe(p.nombre).fondo } as CSSProperties)}
+                    aria-hidden="true"
+                  >
+                    {p.fotoUrl
+                      ? <img src={p.fotoUrl} alt="" loading="lazy" />
+                      : <span>{(p.nombre.trim()[0] ?? '·').toUpperCase()}</span>}
+                  </span>
                   <span className="portal__card-mini__label">{p.codigo}</span>
                   <span className="portal__card-mini__value">{p.nombre}</span>
                   <span className="portal__card-mini__sub">
@@ -483,6 +512,18 @@ export default function PanelVender({ avisar, acciones, alCobrar, activa }: Prop
                 return (
                   <li key={l.producto.id} className="caja__linea">
                     <div className="caja__linea-cabeza">
+                      {/* La misma foto, en pequeño: la cesta se repasa en voz
+                          alta con el hermano delante («la medalla y dos
+                          velas»), y con solo texto hay que leerla. */}
+                      <span
+                        className={`caja__foto caja__foto--mini${l.producto.fotoUrl ? '' : ' caja__foto--sin'}`}
+                        style={l.producto.fotoUrl ? undefined : ({ '--tono': tonoDe(l.producto.nombre).fondo } as CSSProperties)}
+                        aria-hidden="true"
+                      >
+                        {l.producto.fotoUrl
+                          ? <img src={l.producto.fotoUrl} alt="" loading="lazy" />
+                          : <span>{(l.producto.nombre.trim()[0] ?? '·').toUpperCase()}</span>}
+                      </span>
                       <span>
                         <b>{l.producto.nombre}</b>{' '}
                         <small className="portal__card-mini__sub">{l.producto.codigo}</small>

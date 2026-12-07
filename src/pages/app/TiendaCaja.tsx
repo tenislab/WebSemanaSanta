@@ -516,7 +516,7 @@ export default function TiendaCaja() {
             Datos para la factura{comprador.nif ? ` · ${comprador.nif}` : ''}
           </button>
 
-          <div className="stat-grid">
+          <div className="stat-grid stat-grid--fichas">
             <div className="stat-tile">
               <span className="stat-tile__label">Base</span>
               <span className="stat-tile__value">{formatCurrency(totales.base)}</span>

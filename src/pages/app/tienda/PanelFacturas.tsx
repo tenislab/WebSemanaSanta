@@ -126,7 +126,7 @@ export default function PanelFacturas({ avisar }: { avisar: (t: string) => void 
         onFiltrar={setFiltro}
       />
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
           <span className="stat-tile__label">Facturas</span>
           <span className="stat-tile__value">{resumen.facturas}</span>

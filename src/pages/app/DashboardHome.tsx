@@ -469,7 +469,7 @@ export default function DashboardHome() {
       <GuiaPrimerosPasos estado={estadoPuestaEnMarcha} />
 
       {statsVisibles.length > 0 && (
-        <section className="stat-grid">
+        <section className="stat-grid stat-grid--fichas">
           {statsVisibles.map((s) => (
             <div className="stat-tile" key={s.label}>
               <span className="stat-tile__label">{s.label}</span>

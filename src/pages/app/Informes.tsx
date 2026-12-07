@@ -635,7 +635,7 @@ export default function Informes() {
         </div>
       </div>
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
           <span className="stat-tile__label">Hermanos</span>
           <span className="stat-tile__value">{kpis.totalHermanos}</span>

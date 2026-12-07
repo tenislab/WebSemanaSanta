@@ -131,7 +131,7 @@ export function AvisosTab({ web, editar }: { web: WebPublica; editar: EditarFn }
 
       {!cargando && (
         <>
-          <section className="stat-grid">
+          <section className="stat-grid stat-grid--fichas">
             <div className="stat-tile">
               <span className="stat-tile__label">Se les puede avisar</span>
               <span className="stat-tile__value">{confirmados.length}</span>

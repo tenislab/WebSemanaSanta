@@ -375,7 +375,7 @@ export default function Archivo() {
         </div>
       )}
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
           <span className="stat-tile__label">Total documentos</span>
           <span className="stat-tile__value">{stats.total}</span>

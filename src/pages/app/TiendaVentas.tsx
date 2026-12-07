@@ -131,7 +131,7 @@ export default function TiendaVentas() {
       {!reqBase.listo && <AvisoFalta requisito={reqBase} />}
       {hecho && <div className="banner banner--ok" role="status">{hecho}</div>}
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
           <span className="stat-tile__label">Facturas</span>
           <span className="stat-tile__value">{resumen.facturas}</span>

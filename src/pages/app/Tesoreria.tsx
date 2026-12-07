@@ -41,6 +41,7 @@
  * (`lib/catalogos.ts`), no constantes: cada hermandad lleva sus cuentas como
  * quiere, y una lista cerrada obligaría a meter todo en «Otros».
  */
+import { IconoMonedas, IconoEntra, IconoSale, IconoBalanza } from '../../components/Iconos'
 import { llano } from '../../lib/buscar'
 import { sumaEuros, aCentimos } from '../../lib/format'
 import { useCallback, useDeferredValue, useMemo, useState, type FormEvent } from 'react'
@@ -244,29 +245,41 @@ export default function Tesoreria() {
         </div>
       </div>
 
-      <section className="stat-grid">
+      <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Saldo conciliado</span>
-          <span className="stat-tile__value">{formatCurrency(stats.saldo)}</span>
-          <span className={`stat-tile__trend stat-tile__trend--${stats.saldo >= 0 ? 'ok' : 'warn'}`}>
-            {stats.saldo >= 0 ? 'En positivo' : 'En números rojos'}
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoMonedas /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Saldo conciliado</span>
+            <span className="stat-tile__value">{formatCurrency(stats.saldo)}</span>
+            <span className={`stat-tile__trend stat-tile__trend--${stats.saldo >= 0 ? 'ok' : 'warn'}`}>
+              {stats.saldo >= 0 ? 'En positivo' : 'En números rojos'}
+            </span>
           </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Ingresos</span>
-          <span className="stat-tile__value">{formatCurrency(stats.ingresos)}</span>
-          <span className="stat-tile__trend stat-tile__trend--ok">Este ejercicio</span>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoEntra /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Ingresos</span>
+            <span className="stat-tile__value">{formatCurrency(stats.ingresos)}</span>
+            <span className="stat-tile__trend stat-tile__trend--ok">Este ejercicio</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Gastos</span>
-          <span className="stat-tile__value">{formatCurrency(stats.gastos)}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Este ejercicio</span>
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoSale /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Gastos</span>
+            <span className="stat-tile__value">{formatCurrency(stats.gastos)}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Este ejercicio</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Por conciliar</span>
-          <span className="stat-tile__value">{stats.pendientes}</span>
-          <span className={`stat-tile__trend stat-tile__trend--${stats.pendientes > 0 ? 'warn' : 'ok'}`}>
-            {stats.pendientes > 0 ? 'Revisa el extracto' : 'Todo conciliado'}
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoBalanza /></span>
+          <span className="stat-tile__texto">
+            <span className="stat-tile__label">Por conciliar</span>
+            <span className="stat-tile__value">{stats.pendientes}</span>
+            <span className={`stat-tile__trend stat-tile__trend--${stats.pendientes > 0 ? 'warn' : 'ok'}`}>
+              {stats.pendientes > 0 ? 'Revisa el extracto' : 'Todo conciliado'}
+            </span>
           </span>
         </div>
       </section>
@@ -279,7 +292,7 @@ export default function Tesoreria() {
         el 303 y es una resta que nadie tiene por qué hacer a mano.
       */}
       {(iva.repercutido !== 0 || iva.soportado !== 0 || iva.liquidado !== 0) && (
-        <section className="stat-grid">
+        <section className="stat-grid stat-grid--fichas">
           <div className="stat-tile">
             <span className="stat-tile__label">IVA repercutido</span>
             <span className="stat-tile__value">{formatCurrency(iva.repercutido)}</span>
