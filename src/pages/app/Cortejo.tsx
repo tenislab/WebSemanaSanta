@@ -52,7 +52,7 @@
  * Y COBRAR LA PAPELETA AQUÍ DEJA SU APUNTE EN TESORERÍA, igual que en Cuotas:
  * por eso esta pantalla monta también `movimientos`.
  */
-import { IconoHermanos, IconoCapas, IconoAviso, IconoLista } from '../../components/Iconos'
+import { IconoHermanos, IconoCapas, IconoAviso, IconoLista, IconoHecho, IconoAltaNueva, IconoDesborde } from '../../components/Iconos'
 import { hayDatosDeEjemplo } from '../../lib/demo'
 import { llano } from '../../lib/buscar'
 import { useMemo, useState, type FormEvent, useRef } from 'react'
@@ -527,7 +527,9 @@ export default function Cortejo() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoCapas /></span>
+          <div>
           <p className="eyebrow">Cortejo</p>
           <h1>Reparto y organización del cortejo</h1>
           <p className="dash-head__lead">
@@ -536,6 +538,7 @@ export default function Cortejo() {
               Editar tramos
             </Link>
           </p>
+        </div>
         </div>
         <div className="dash-head__actions">
           <button className="btn btn-outline" onClick={() => setOrdenOpen(true)}>
@@ -618,6 +621,19 @@ export default function Cortejo() {
               type="button"
               aria-pressed={estadoFiltro === f}
             >
+              {/*
+                EL DIBUJO DEL FILTRO, como en Tesorería. Aquí hacía más falta
+                que en ninguna: «Con incidencia» y «Excede aforo» son los dos
+                avisos de esta pantalla y se parecen al leerlos de refilón.
+                El desbordamiento tiene su propio dibujo por eso —ver
+                `IconoDesborde`—, y no se reaprovecha el del aviso.
+                «Todos» va sin dibujo, que es la de partida.
+              */}
+              {f === 'Con hueco' ? <IconoAltaNueva />
+                : f === 'Completo' ? <IconoHecho />
+                : f === 'Con incidencia' ? <IconoAviso />
+                : f === 'Excede aforo' ? <IconoDesborde />
+                : null}
               {f}
             </button>
           ))}

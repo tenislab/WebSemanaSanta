@@ -47,6 +47,7 @@ import {
   type Recaudacion,
 } from '../../lib/recaudaciones'
 import { BarrasHorizontales, ColumnasPorMes } from '../../components/Graficas'
+import { IconoPorcentaje, IconoMonedas, IconoTarea } from '../../components/Iconos'
 import {
   useProyectos, useTareasProyecto, ordenDeProyectos, tareasDelProyecto,
   comoVaElProyecto, vaTarde, tareaVaTarde, ESTADOS_PROYECTO,
@@ -86,14 +87,18 @@ export default function Campanas() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
-          <p className="eyebrow">Campañas</p>
+        {/* Sin el «CAMPAÑAS» de encima: el dibujo dice lo mismo y no repite la
+            palabra que ya está en el título. Igual que en las demás. */}
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoPorcentaje /></span>
+          <div>
           <h1>Campañas y proyectos</h1>
           <p className="dash-head__lead">
             Las campañas recogen dinero para algo concreto y enseñan cuánto falta. Los proyectos
             son el trabajo largo: lo que dura meses y no cabe en la agenda de{' '}
             <Link to="/app/eventos" className="dash-head__link">Eventos</Link>.
           </p>
+          </div>
         </div>
         <div className="dash-head__actions">
           <button type="button" className="btn btn-primary" onClick={() => setCreando(true)}>
@@ -115,6 +120,7 @@ export default function Campanas() {
           onClick={() => setPestana('campanas')}
           aria-pressed={pestana === 'campanas'}
         >
+          <IconoMonedas />
           Campañas
         </button>
         <button
@@ -124,6 +130,7 @@ export default function Campanas() {
           onClick={() => setPestana('proyectos')}
           aria-pressed={pestana === 'proyectos'}
         >
+          <IconoTarea />
           Proyectos
         </button>
       </div>

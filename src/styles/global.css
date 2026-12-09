@@ -2247,6 +2247,40 @@ span.logo-mark img { width: 100%; height: 100%; }
    Panel — listados (Hermanos y, en próximas fases, Cuotas/Papeletas)
    ========================================================================= */
 .dash-head--row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+/*
+  LA CABECERA DE PANTALLA CON SU ICONO.
+  ===========================================================================
+  Cinco de los trece dibujos traen lo mismo arriba a la izquierda: un
+  cuadradito grande y teñido con el dibujo de la pantalla, y a su derecha el
+  antetítulo, el título y la frase de qué es esto. Así que es pieza común y
+  va a las veintiocho, no a cinco.
+
+  Para qué sirve, que no es decorar: con la navegación abajo y media
+  aplicación dentro de «Más», se llega a pantallas sin saber bien a cuál. La
+  miga de pan lo dice con palabras y esto lo dice con un dibujo, que es lo
+  que se ve antes de leer. Y es EL MISMO dibujo que lleva esa sección en la
+  barra de abajo y en la paleta: tres sitios, un dibujo.
+
+  Envoltorio y no rejilla: `grid-row: 1 / -1` cuenta filas de la rejilla
+  explícita y aquí no hay ninguna, así que el icono se quedaría a la altura
+  del antetítulo en vez de centrado con el bloque. Ya pasó con las cifras.
+*/
+.dash-head__titulo { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.dash-head__ic {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 60px; height: 60px; border-radius: 18px;
+  background: color-mix(in srgb, var(--tinte, var(--accent-text)) 13%, var(--bg-sunken));
+  color: var(--tinte, var(--accent-text));
+}
+.dash-head__ic svg { width: 28px; height: 28px; }
+/* Redondo donde el dibujo lo pide (Inventario). */
+.dash-head__ic--redondo { border-radius: 50%; }
+/* En un móvil, sesenta píxeles de dibujo al lado de un título de dos
+   renglones dejan el título en una columna de siete letras. */
+@media (max-width: 560px) {
+  .dash-head__ic { width: 44px; height: 44px; border-radius: 14px; }
+  .dash-head__ic svg { width: 22px; height: 22px; }
+}
 
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
 .search-box {
@@ -2264,9 +2298,24 @@ span.logo-mark img { width: 100%; height: 100%; }
 .filters__vista { margin-left: auto; }
 /* Celdas que no deben partir en dos líneas (fechas, "39 años · 1988"…) */
 .table-card td.td-nowrap { white-space: nowrap; }
-/* Sin caja, la primera columna se alinea con el título de la pantalla. */
+/*
+  SIN CAJA, la primera columna se alinea con el título de la pantalla: la
+  tabla va suelta sobre el fondo y el relleno de la celda la separaría de
+  todo lo demás.
+
+  DENTRO DE UNA TARJETA ES AL REVÉS, y se vio en la foto: la cabecera de la
+  tarjeta lleva su relleno de 1,1rem y la primera columna se quedaba pegada
+  al borde, diecisiete píxeles a la izquierda del título que tiene justo
+  encima. Medido: tarjeta en 32, título en 51, primera celda en 33.
+
+  Así que el cero vale solo fuera de la tarjeta.
+*/
 .table-card thead th:first-child, .table-card tbody td:first-child { padding-left: 0; }
 .table-card thead th:last-child, .table-card tbody td:last-child { padding-right: 0; }
+.tabla-ficha .table-card thead th:first-child,
+.tabla-ficha .table-card tbody td:first-child { padding-left: 1.1rem; }
+.tabla-ficha .table-card thead th:last-child,
+.tabla-ficha .table-card tbody td:last-child { padding-right: 1.1rem; }
 .chip {
   /* Línea suave y sin fondo propio: son seis seguidos y con el borde fuerte
      la fila de filtros pesaba más que la tabla que filtra. */
@@ -2399,6 +2448,54 @@ span.logo-mark img { width: 100%; height: 100%; }
      buscador se queda en 90 px y no se lee lo que escribes. */
   .tabla-ficha__buscar { flex: 1 1 100%; margin-left: 0; order: 3; }
 }
+/*
+  UNA TABLA QUE YA VIVE DENTRO DE UNA TARJETA.
+  ---------------------------------------------------------------------------
+  `.tabla-ficha` pone la tabla en una tarjeta propia. En Personal no vale: sus
+  tres tablas están YA dentro de una `.settings-card` —con su título, su
+  explicación, sus avisos y su botón de guardar debajo—, y meter una tarjeta
+  dentro de otra deja dos bordes a dos milímetros y un escalón de relleno.
+
+  Medido antes de decidirlo: la tarjeta tiene 1,4rem de relleno a los lados, y
+  la primera columna lleva `padding-left: 0`, así que el texto de la celda cae
+  justo bajo el título. Eso ya estaba bien y no se toca. Lo que faltaba era lo
+  que sí trae `.tabla-ficha` y aquí no había: una LÍNEA que diga dónde empieza
+  la lista, otra donde acaba, y un pie con la cuenta.
+
+  Así que la tabla sale a los bordes de la tarjeta —de ahí el margen negativo,
+  que es exactamente el relleno— y recupera ese mismo relleno dentro de las
+  celdas, para que el texto no se mueva ni un píxel de donde ya estaba.
+*/
+.tabla-en-tarjeta {
+  margin-inline: -1.4rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.tabla-en-tarjeta .table-card thead th:first-child,
+.tabla-en-tarjeta .table-card tbody td:first-child { padding-left: 1.4rem; }
+.tabla-en-tarjeta .table-card thead th:last-child,
+.tabla-en-tarjeta .table-card tbody td:last-child { padding-right: 1.4rem; }
+/* El mismo pie que en `.tabla-ficha`, con el mismo tamaño y el mismo gris; lo
+   único que cambia es el relleno, que es el de ESTA tarjeta. */
+.tabla-en-tarjeta__pie {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+  padding: 0.7rem 1.4rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem; color: var(--text-muted);
+}
+/* El aviso de «la tabla sigue a la derecha» cuelga de `TablaAncha` como
+   hermano de la tabla. Dentro de esto iba pegado al borde: se le da el
+   relleno de la tarjeta y la línea que lo separa de la última fila. */
+.tabla-en-tarjeta .tabla-ancha__aviso {
+  margin: 0; padding: 0.6rem 1.4rem;
+  border-top: 1px solid var(--line);
+}
+/* Y el mismo aviso dentro de una `.tabla-ficha`, con el relleno de ESA
+   tarjeta, que es 1,1rem y no 1,4rem. Sale en Informes. */
+.tabla-ficha .tabla-ancha__aviso {
+  margin: 0; padding: 0.6rem 1.1rem;
+  border-top: 1px solid var(--line);
+}
 .table-card { overflow-x: auto; }
 .table-card table { width: 100%; border-collapse: collapse; min-width: 720px; }
 .table-card thead th {
@@ -2486,6 +2583,21 @@ span.logo-mark img { width: 100%; height: 100%; }
   especificidad es (0,2,0) y deja de depender del orden del fichero, que es lo
   que se va a mover la próxima vez que alguien añada un estado.
 */
+/*
+  CUÁNDO LLANA Y CUÁNDO RELLENA: LA REGLA.
+  ---------------------------------------------------------------------------
+  Al pasar las filas a llanas quedaron dieciocho pastillas rellenas y pareció
+  que faltaban por hacer. No: son otra cosa, y los dibujos las traen así.
+
+    · UN ESTADO va llano —«Activo», «Renovada», «Pendiente», «Conciliado»—.
+      Es un dato que cambia, de los que hay uno por fila, y cincuenta filas
+      con cincuenta manchas de color dejan el color sin significado.
+    · UN TIPO O CATEGORÍA va relleno —«Acta», «Campaña», «Tesorero/a»,
+      «Hermanos» como módulo—. No es cómo va esa fila: es a qué familia
+      pertenece, se repite poco y sirve para agrupar con el ojo.
+
+  Es la diferencia entre «cómo está» y «qué es».
+*/
 .pill.pill--llano {
   background: none; padding: 0.26rem 0; font-weight: 500;
   color: var(--text);
@@ -2496,7 +2608,25 @@ span.logo-mark img { width: 100%; height: 100%; }
 .pill--llano.pill--info::before { background: var(--accent-text); }
 .pill--llano.pill--off::before { background: var(--text-muted); }
 .pill--llano.pill--restricted::before { background: var(--restricted-fg); }
+.pill--llano.pill--alerta::before { background: var(--warn-fg); }
 .pill--off { background: var(--info-bg); color: var(--text-muted); }
+/*
+  `pill--alerta` NO EXISTÍA, y se usaba en cinco sitios.
+  ---------------------------------------------------------------------------
+  Lo caza una sonda al pasar las pastillas de las filas a llanas: la clase
+  estaba escrita en el HTML desde hace tiempo y no tenía NINGUNA regla, así
+  que esas pastillas salían sin color —texto normal con un punto— y el
+  navegador no se queja de una clase que no existe.
+
+  Dónde sale: «Sin acceso» y «Sin acceso: no puede entrar» en Personal, que
+  es precisamente un aviso de que alguien NO PUEDE ENTRAR en el panel. Que
+  eso se vea igual que el resto del texto es lo contrario de lo que se quería
+  al escribir la clase.
+
+  Va con el ámbar de avisar, que es lo que es: no está roto —la persona está
+  bien dada de alta— pero hay algo que hacer.
+*/
+.pill--alerta { background: var(--warn-bg); color: var(--warn-fg); }
 /*
   `--accent-text` Y NO `--gold`. Medido sobre `--info-bg`: el oro daba 3,26:1
   en tema claro, por debajo del 4,5:1 que pide el texto pequeño —y la letra de
@@ -2543,22 +2673,13 @@ span.logo-mark img { width: 100%; height: 100%; }
   background: var(--surface-2);
   border-radius: 0 6px 6px 0;
 }
-/* La fila que encabeza la lista de informes: la explicación a la izquierda y
-   el botón de bajarlos todos a la derecha. El texto lleva `flex: 1 1 22rem`
-   —no un ancho suelto— porque el contenedor envuelve: sin base mínima, el
-   párrafo ocupaba la fila entera y tiraba el botón a una segunda línea aunque
-   sobrara sitio a su lado. Por debajo de esas 22rem sí baja, que es cuando
-   ponerlos en fila deja el texto en una columna de tres palabras. */
-.informes-lista__head {
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.9rem;
-}
-.informes-lista__head p { flex: 1 1 22rem; }
-.informes-lista__head .btn { flex: none; }
-@media (max-width: 640px) {
-  .informes-lista__head { align-items: stretch; }
-}
+/* La explicación que encabeza la lista de informes. Antes iba en una fila con
+   el botón de «Descargar todo en Excel» al lado, y hacía falta repartir el
+   ancho a mano —`flex: 1 1 22rem` en el párrafo— para que el botón no se
+   cayera a una segunda línea. Ese botón se ha mudado a la cabecera de la
+   tarjeta, que es donde está en las demás pantallas, así que aquí no queda
+   fila que repartir: solo un párrafo y el aire hasta la tarjeta. */
+.informes-lista__pie-texto { margin: 0 0 0.9rem; }
 .form-hint--error { color: var(--err-fg); }
 .form-hint--ok { color: var(--ok-fg); }
 /* El aviso que no es un error: «esto ya lo has empezado», «espera un momento». */
@@ -9937,6 +10058,39 @@ button.aviso-falta__enlace { background: none; border: none; cursor: pointer; fo
   display: grid; gap: 1rem; justify-content: start;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 420px));
 }
+/*
+  CADA CAMPAÑA ES UNA TARJETA, Y AQUÍ SÍ.
+  ---------------------------------------------------------------------------
+  `.panel` se de-encajó a propósito en toda la aplicación: eran marcos del
+  mismo grosor por todas partes y ninguno decía «mira aquí primero». Pero un
+  `.panel` de esos vive SOLO, uno debajo de otro, y lo que lo separa del
+  siguiente es su título y el aire.
+
+  Aquí no: son tres o cuatro EN FILA, cada una con su barra, sus cifras y sus
+  dos botones. Sin contorno, el ojo no sabe dónde acaba una campaña y empieza
+  la de al lado, y «Faltan 14.934,50 €» se lee como si fuera de la siguiente.
+  Es el mismo caso que las cifras de `.stat-grid--fichas`: cuando van en
+  rejilla, cada una lleva su caja.
+
+  Y DE PASO, UN FALLO QUE SE VEÍA EN LA FOTO. `.panel + .panel` pone 1,6rem
+  de margen arriba, que entre bloques apilados es el aire que los separa. En
+  una rejilla, ese margen cae sobre la segunda y la tercera tarjeta y las
+  hunde: medido en la captura, la primera empezaba en 310 px y las otras dos
+  en 336 —esos mismos 25,6 px—, con la fila descuadrada y sin motivo visible.
+*/
+.objetivos > .panel {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  padding: 1.1rem 1.2rem;
+  display: flex; flex-direction: column;
+}
+.objetivos > .panel + .panel { margin-top: 0; }
+/* Los botones, abajo del todo: con tarjetas de alto distinto —una campaña con
+   descripción larga y otra sin ella— los pares de botones quedaban a tres
+   alturas. Pegados al fondo, la fila de abajo se lee como una fila. */
+.objetivos .campana__acciones, .objetivos .proyecto__nueva { margin-top: auto; }
 .objetivos__vacio {
   color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;
   max-width: 62ch; margin: 1.4rem 0;

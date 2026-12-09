@@ -58,6 +58,7 @@
  * El correo de verdad lo manda la función `enviar-correo` de Supabase, no el
  * navegador; el camino completo está en `docs/COMO-VIAJA-UN-CORREO.md`.
  */
+import { IconoMegafono, IconoReloj, IconoEnviado, IconoGlobo, IconoSobre, IconoMovil, IconoChat, IconoCampanilla, IconoCompartir, IconoEtiqueta } from '../../components/Iconos'
 import { llano } from '../../lib/buscar'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { prepararAvisos } from '../../lib/avisosCorreo'
@@ -142,6 +143,22 @@ function claseEstado(estado: EstadoComunicado) {
   if (estado === 'Enviado') return 'pill--ok'
   if (estado === 'Programado') return 'pill--warn'
   return 'pill--off'
+}
+
+/*
+  EL DIBUJO DE CADA CANAL. Mismo caso que en Inventario y Archivo: la lista de
+  canales se puede editar, así que un canal que no conocemos lleva la etiqueta
+  genérica y la fila no se queda coja.
+*/
+function iconoDeCanal(c: string) {
+  switch (c) {
+    case 'Email': return <IconoSobre />
+    case 'SMS': return <IconoMovil />
+    case 'WhatsApp': return <IconoChat />
+    case 'Push': return <IconoCampanilla />
+    case 'Redes sociales': return <IconoCompartir />
+    default: return <IconoEtiqueta />
+  }
 }
 
 export default function Comunicados() {
@@ -694,12 +711,15 @@ export default function Comunicados() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoMegafono /></span>
+          <div>
           <p className="eyebrow">Comunicados</p>
           <h1>Avisos y difusión</h1>
           <p className="dash-head__lead">
             {stats.total} comunicados{hayDatosDeEjemplo() ? ' · datos de ejemplo mientras conectamos la base de datos' : ''}
           </p>
+        </div>
         </div>
         <button className="btn btn-primary" onClick={abrirNuevo}>
           + Nuevo comunicado
@@ -728,24 +748,32 @@ export default function Comunicados() {
 
       <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Total comunicados</span>
-          <span className="stat-tile__value">{stats.total}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Todos los canales</span>
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoMegafono /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Total comunicados</span>
+            <span className="stat-tile__value">{stats.total}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Todos los canales</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Programados</span>
-          <span className="stat-tile__value">{stats.programados}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Pendientes de enviar</span>
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoReloj /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Programados</span>
+            <span className="stat-tile__value">{stats.programados}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Pendientes de enviar</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Enviados este mes</span>
-          <span className="stat-tile__value">{stats.enviadosEsteMes}</span>
-          <span className="stat-tile__trend stat-tile__trend--ok">Difusión activa</span>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoEnviado /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Enviados este mes</span>
+            <span className="stat-tile__value">{stats.enviadosEsteMes}</span>
+            <span className="stat-tile__trend stat-tile__trend--ok">Difusión activa</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Redes conectadas</span>
-          <span className="stat-tile__value">{stats.redesConectadas}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">de {cuentas.length}</span>
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoGlobo /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Redes conectadas</span>
+            <span className="stat-tile__value">{stats.redesConectadas}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">de {cuentas.length}</span>
+          </span>
         </div>
       </section>
 
@@ -766,68 +794,78 @@ export default function Comunicados() {
               type="button"
               aria-pressed={filtroCanal === f}
             >
+              {f === 'Todos' ? null : iconoDeCanal(f)}
               {f}
             </button>
           ))}
         </div>
       </div>
 
+
+      <div className="tabla-ficha">
+        <div className="tabla-ficha__cabeza">
+          <h2 className="tabla-ficha__titulo">Comunicados <span className="tabla-ficha__cuenta">{filtered.length}</span></h2>
+        </div>
       <div className="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th className="col-opcional">Nº</th>
-              <th>Comunicado</th>
-              <th className="col-opcional">Destinatarios</th>
-              <th>Estado</th>
-              <th className="col-opcional">Fecha</th>
-              <th className="col-opcional"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((c) => (
-              <tr
-                key={c.id}
-                className={c.id === justAddedId ? 'row--flash' : undefined}
-                {...filaQueAbre(() => setSelected(c))}
-              >
-                <td className="num col-opcional">{c.numero}</td>
-                <td>
-                  <span className="row-person__name">{c.titulo}</span>
-                  <br />
-                  <span className="table-subtle">
-                    {c.canal}
-                    {c.redes && c.redes.length > 0 ? ` · ${c.redes.join(', ')}` : ''}
-                  </span>
-                  {/* En el móvil se ocultan destinatarios y fecha. */}
-                  <span className="row-person__sub solo-movil">
-                    {c.destinatarios} · {fmt(c.fechaEnvio ?? c.fechaProgramada ?? c.fechaCreacion)}
-                  </span>
-                </td>
-                <td className="col-opcional">{c.destinatarios}</td>
-                <td>
-                  <span className={`pill ${claseEstado(c.estado)}`}>{c.estado}</span>
-                </td>
-                <td className="num col-opcional">{fmt(c.fechaEnvio ?? c.fechaProgramada ?? c.fechaCreacion)}</td>
-                <td className="col-opcional">
-                  <button className="icon-btn" title="Ver comunicado" onClick={(e) => { e.stopPropagation(); setSelected(c) }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
+          <table>
+            <thead>
               <tr>
-                <td colSpan={6} className="table-empty">
-                  No hay comunicados que coincidan con la búsqueda.
-                </td>
+                <th className="col-opcional">Nº</th>
+                <th>Comunicado</th>
+                <th className="col-opcional">Destinatarios</th>
+                <th>Estado</th>
+                <th className="col-opcional">Fecha</th>
+                <th className="col-opcional"></th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filtered.map((c) => (
+                <tr
+                  key={c.id}
+                  className={c.id === justAddedId ? 'row--flash' : undefined}
+                  {...filaQueAbre(() => setSelected(c))}
+                >
+                  <td className="num col-opcional">{c.numero}</td>
+                  <td>
+                    <span className="row-person__name">{c.titulo}</span>
+                    <br />
+                    <span className="table-subtle">
+                      {c.canal}
+                      {c.redes && c.redes.length > 0 ? ` · ${c.redes.join(', ')}` : ''}
+                    </span>
+                    {/* En el móvil se ocultan destinatarios y fecha. */}
+                    <span className="row-person__sub solo-movil">
+                      {c.destinatarios} · {fmt(c.fechaEnvio ?? c.fechaProgramada ?? c.fechaCreacion)}
+                    </span>
+                  </td>
+                  <td className="col-opcional">{c.destinatarios}</td>
+                  <td>
+                    <span className={`pill pill--llano ${claseEstado(c.estado)}`}>{c.estado}</span>
+                  </td>
+                  <td className="num col-opcional">{fmt(c.fechaEnvio ?? c.fechaProgramada ?? c.fechaCreacion)}</td>
+                  <td className="col-opcional">
+                    <button className="icon-btn" title="Ver comunicado" onClick={(e) => { e.stopPropagation(); setSelected(c) }}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="table-empty">
+                    No hay comunicados que coincidan con la búsqueda.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="tabla-ficha__pie">
+          <span className="tabla-ficha__cuantos">{filtered.length} comunicado{filtered.length === 1 ? '' : 's'} con los filtros puestos</span>
+        </div>
       </div>
 
       {/*

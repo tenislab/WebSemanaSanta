@@ -36,6 +36,7 @@
  *   comodín el elemento no se mueve del árbol: solo cambia lo que dice
  *   `useLocation()`.
  */
+import { IconoCesta, IconoReloj, IconoAviso, IconoMonedas, IconoCaja, IconoRecibo, IconoPorcentaje } from '../../components/Iconos'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AvisoFalta from '../../components/AvisoFalta'
@@ -121,12 +122,20 @@ function Pantalla() {
     }
   }, [reservas, hoy])
 
-  const PESTANAS: { id: Pestana; texto: string; cuenta: number | null }[] = [
-    { id: 'vender', texto: 'Vender', cuenta: null },
-    { id: 'articulos', texto: 'Artículos', cuenta: bajoMinimo || null },
-    { id: 'reservas', texto: 'Reservas', cuenta: reservasResumen.pendientes || null },
-    { id: 'facturas', texto: 'Ventas y facturas', cuenta: null },
-    { id: 'datos', texto: 'Cómo va', cuenta: null },
+  /*
+    CADA PESTAÑA CON SU DIBUJO. No son filtros —cambian lo que se mira—, pero
+    el problema es el mismo que en la fila de filtros de Tesorería: cinco
+    pastillas iguales que hay que leer una a una. Aquí además se salta entre
+    ellas constantemente, que es la forma de trabajar de esta pantalla.
+    Ninguna repite el dibujo de la cabecera (la cesta): la cesta es LA TIENDA,
+    no una parte suya.
+  */
+  const PESTANAS: { id: Pestana; texto: string; cuenta: number | null; icono: ReactNode }[] = [
+    { id: 'vender', texto: 'Vender', cuenta: null, icono: <IconoMonedas /> },
+    { id: 'articulos', texto: 'Artículos', cuenta: bajoMinimo || null, icono: <IconoCaja /> },
+    { id: 'reservas', texto: 'Reservas', cuenta: reservasResumen.pendientes || null, icono: <IconoReloj /> },
+    { id: 'facturas', texto: 'Ventas y facturas', cuenta: null, icono: <IconoRecibo /> },
+    { id: 'datos', texto: 'Cómo va', cuenta: null, icono: <IconoPorcentaje /> },
   ]
 
   /*
@@ -143,13 +152,16 @@ function Pantalla() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoCesta /></span>
+          <div>
           <p className="eyebrow">Tienda</p>
           <h1>Tienda de la hermandad</h1>
           <p className="dash-head__lead">
             Cobra en el mostrador, lleva el almacén y entrega lo que se aparta por la web.
             Todo sale del mismo género y se apunta en el mismo libro.
           </p>
+        </div>
         </div>
         <div className="dash-head__actions">{acciones[pestana]}</div>
       </div>
@@ -166,6 +178,8 @@ function Pantalla() {
           ------------------------------------------------------------------ */}
       <section className="stat-grid stat-grid--vitales" aria-label="Cómo va la tienda hoy">
         <button type="button" className="stat-tile stat-tile--accion" onClick={() => irA('facturas')}>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoCesta /></span>
+          <span className="stat-tile__texto">
           <span className="stat-tile__label">Caja de hoy</span>
           <span className="stat-tile__value">{formatCurrency(caja.total)}</span>
           <span className="stat-tile__trend stat-tile__trend--neutral">
@@ -173,9 +187,12 @@ function Pantalla() {
               ? 'Todavía no se ha cobrado nada'
               : `${caja.ventas} ${caja.ventas === 1 ? 'factura' : 'facturas'} · verlas`}
           </span>
+          </span>
         </button>
 
         <button type="button" className="stat-tile stat-tile--accion" onClick={() => irA('reservas')}>
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoReloj /></span>
+          <span className="stat-tile__texto">
           <span className="stat-tile__label">Sin recoger</span>
           <span className="stat-tile__value">{reservasResumen.pendientes}</span>
           <span className={`stat-tile__trend stat-tile__trend--${reservasResumen.vencidas > 0 ? 'warn' : 'neutral'}`}>
@@ -187,9 +204,12 @@ function Pantalla() {
                   ? 'Nadie tiene nada apartado'
                   : `${formatCurrency(reservasResumen.comprometido)} comprometidos`}
           </span>
+          </span>
         </button>
 
         <button type="button" className="stat-tile stat-tile--accion" onClick={() => irA('articulos')}>
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoAviso /></span>
+          <span className="stat-tile__texto">
           <span className="stat-tile__label">Bajo mínimo</span>
           <span className="stat-tile__value">{bajoMinimo}</span>
           <span className={`stat-tile__trend stat-tile__trend--${bajoMinimo > 0 ? 'warn' : 'ok'}`}>
@@ -198,6 +218,7 @@ function Pantalla() {
               : agotados > 0
                 ? `${agotados} ${agotados === 1 ? 'agotado' : 'agotados'} · reponer`
                 : 'Por debajo del mínimo · reponer'}
+          </span>
           </span>
         </button>
       </section>
@@ -229,7 +250,7 @@ function Pantalla() {
           document.getElementById(`tab-${a}`)?.focus()
         }}
       >
-        {PESTANAS.map(({ id, texto, cuenta }) => (
+        {PESTANAS.map(({ id, texto, cuenta, icono }) => (
           <button
             key={id}
             type="button"
@@ -242,6 +263,7 @@ function Pantalla() {
             onClick={() => irA(id)}
             aria-pressed={pestana === id}
           >
+            {icono}
             {texto}
             {cuenta !== null && <small>{cuenta}</small>}
           </button>

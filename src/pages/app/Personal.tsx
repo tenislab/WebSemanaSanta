@@ -1,5 +1,5 @@
 import { limpiarDni, mismoDni, problemaDeDocumento } from '../../lib/dni'
-import { IconoHermanos, IconoCandado, IconoCapas } from '../../components/Iconos'
+import { IconoHermanos, IconoCandado, IconoCapas, IconoEntra, IconoEscudo } from '../../components/Iconos'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import Drawer from '../../components/Drawer'
@@ -571,13 +571,16 @@ export default function Personal() {
       )}
 
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoCandado /></span>
+          <div>
           <p className="eyebrow">Personal</p>
           <h1>Personal y permisos</h1>
           <p className="dash-head__lead">
             {stats.total} persona{stats.total === 1 ? '' : 's'} con acceso además del titular ·
             cada cargo ve solo los módulos que le permitas.
           </p>
+        </div>
         </div>
         <div className="dash-head__actions">
           <button className="btn btn-primary" onClick={() => { setError(null); setCargoElegido(null); setElegidoId(null); setCargoOpen(true) }}>
@@ -618,13 +621,15 @@ export default function Personal() {
 
       {/* --- Los hermanos que llevan cargo. La lista principal. ------------ */}
       <section className="settings-card" style={{ marginTop: '1.6rem' }}>
-        <div className="settings-card__head">
+        <div className="settings-card__head settings-card__head--ic">
+          <span className="settings-card__ic" aria-hidden="true"><IconoHermanos /></span>
           <h2 className="settings-card__title">Hermanos con cargo</h2>
         </div>
         <p className="form-hint">
           Son hermanos del censo que además llevan un cargo. Entran a su área con su DNI y su
           clave, y al panel con su correo. Es la misma persona con dos puertas.
         </p>
+        <div className="tabla-en-tarjeta">
         <div className="table-card">
           <table>
             <thead>
@@ -647,13 +652,13 @@ export default function Personal() {
                   <td>
                     <span className="row-person__name">{h.nombre}</span>
                     <span className="row-person__sub solo-movil">{h.cargo} · {h.email}</span>
-                    {h.civil && <span className="pill pill--info" style={{ marginLeft: '.5rem' }}>Civil</span>}
-                    {h.estado === 'Baja' && <span className="pill pill--off" style={{ marginLeft: '.5rem' }}>De baja</span>}
+                    {h.civil && <span className="pill pill--llano pill--info" style={{ marginLeft: '.5rem' }}>Civil</span>}
+                    {h.estado === 'Baja' && <span className="pill pill--llano pill--off" style={{ marginLeft: '.5rem' }}>De baja</span>}
                   </td>
                   <td className="table-subtle col-opcional">
                     {h.email || '—'}
                     {sinAcceso(h) && (
-                      <span className="pill pill--alerta" style={{ marginLeft: '.5rem' }}>Sin acceso</span>
+                      <span className="pill pill--llano pill--alerta" style={{ marginLeft: '.5rem' }}>Sin acceso</span>
                     )}
                   </td>
                   <td>
@@ -721,6 +726,18 @@ export default function Personal() {
             </tbody>
           </table>
         </div>
+        {/* La cuenta, abajo y en gris: la misma pieza que en las tablas de
+            Hermanos o Tesorería, con el relleno de esta tarjeta. */}
+        <div className="tabla-en-tarjeta__pie">
+          <span>
+            {conCargo.length === 0
+              ? 'Ningún hermano con cargo'
+              : conCargo.length === 1
+                ? '1 hermano con cargo'
+                : `${conCargo.length} hermanos con cargo`}
+          </span>
+        </div>
+        </div>
         {/*
           La misma persona en las dos listas. Se avisa arriba del todo porque
           es el enredo que más llamadas genera: se cambia el cargo de la ficha,
@@ -756,7 +773,8 @@ export default function Personal() {
       {/* --- La vía antigua, solo si queda alguien en ella. ---------------- */}
       {personal.length > 0 && (
         <section className="settings-card" style={{ marginTop: '1.6rem' }}>
-          <div className="settings-card__head">
+          <div className="settings-card__head settings-card__head--ic">
+            <span className="settings-card__ic" aria-hidden="true"><IconoEntra /></span>
             <h2 className="settings-card__title">Accesos sin ficha en el censo</h2>
           </div>
           <p className="form-hint">
@@ -765,6 +783,7 @@ export default function Personal() {
             ponerle el cargo en su ficha —una persona, una ficha— o darle de alta como hermano
             civil si no está en el censo.
           </p>
+          <div className="tabla-en-tarjeta">
           <div className="table-card">
             <table>
               <thead>
@@ -790,14 +809,14 @@ export default function Personal() {
                     <td className="table-subtle col-opcional">
                       {p.email}
                       {sinAcceso(p) && (
-                        <span className="pill pill--alerta" style={{ marginLeft: '.5rem' }}>Sin acceso</span>
+                        <span className="pill pill--llano pill--alerta" style={{ marginLeft: '.5rem' }}>Sin acceso</span>
                       )}
                     </td>
                     <td className="col-opcional">
                       <span className="pill pill--info">{p.cargo}</span>
                     </td>
                     <td>
-                      <span className={`pill ${p.activo ? 'pill--ok' : 'pill--off'}`}>
+                      <span className={`pill pill--llano ${p.activo ? 'pill--ok' : 'pill--off'}`}>
                         {p.activo ? 'Activo' : 'Desactivado'}
                       </span>
                     </td>
@@ -818,11 +837,18 @@ export default function Personal() {
               </tbody>
             </table>
           </div>
+          <div className="tabla-en-tarjeta__pie">
+            <span>
+              {personal.length === 1 ? '1 acceso sin ficha' : `${personal.length} accesos sin ficha`}
+            </span>
+          </div>
+          </div>
         </section>
       )}
 
       <section className="settings-card" style={{ marginTop: '1.6rem' }}>
-        <div className="settings-card__head">
+        <div className="settings-card__head settings-card__head--ic">
+          <span className="settings-card__ic" aria-hidden="true"><IconoEscudo /></span>
           <h2 className="settings-card__title">Permisos por cargo</h2>
         </div>
         <p className="form-hint">
@@ -858,6 +884,7 @@ export default function Personal() {
           Alguien puede no enterarse nunca de que ese permiso existe. En un
           móvil se esconden 1.685 de 1.993.
         */}
+        <div className="tabla-en-tarjeta">
         <TablaAncha nombre="Permisos por cargo">
           {/* La primera columna se queda fija al desplazar (ver .permisos-tabla). */}
           <table className="permisos-tabla">
@@ -892,6 +919,7 @@ export default function Personal() {
             </tbody>
           </table>
         </TablaAncha>
+        </div>
         <div className="settings-actions">
           {permisosSaved && <span className="alert-item alert-item--ok">Permisos guardados</span>}
           {permisosError && <span className="alert-item alert-item--alerta">{permisosError}</span>}

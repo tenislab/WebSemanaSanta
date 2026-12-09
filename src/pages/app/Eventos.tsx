@@ -358,7 +358,9 @@ export default function Eventos() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoCalendario /></span>
+          <div>
           <p className="eyebrow">Eventos</p>
           <h1>Eventos y tareas</h1>
           <p className="dash-head__lead">
@@ -366,6 +368,7 @@ export default function Eventos() {
             mano. La asistencia del día de salida se gestiona en{' '}
             <Link to="/app/cortejo" className="dash-head__link">Cortejo</Link>.
           </p>
+        </div>
         </div>
         <div className="dash-head__actions">
           <button className="btn btn-primary" onClick={() => setFormOpen(true)}>

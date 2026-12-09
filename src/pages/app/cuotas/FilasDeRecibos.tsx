@@ -60,7 +60,7 @@ export const FilasDeRecibos = memo(function FilasDeRecibos({
             </td>
             <td className="col-opcional">{c.concepto}</td>
             <td>
-              <span className={`pill ${estadoClass(c.estado)}`}>{c.estado}</span>
+              <span className={`pill pill--llano ${estadoClass(c.estado)}`}>{c.estado}</span>
               {esAvisado(c) && (
                 <span className="pill-avisado" title={`El hermano avisó el ${c.pagoComunicado?.fecha} de que ha pagado por ${c.pagoComunicado?.metodo}`}>
                   Dice que ha pagado

@@ -31,6 +31,7 @@
  * no una lista cerrada: orfebrería, textil y túnicas son de todas, pero cada
  * hermandad tiene lo suyo, y una lista cerrada obligaría a meterlo en «Otro».
  */
+import { IconoCaja, IconoPincel, IconoPrestamo, IconoAsegurado, IconoCaliz, IconoTextil, IconoCirio, IconoTunica, IconoMueble, IconoEtiqueta } from '../../components/Iconos'
 import { llano } from '../../lib/buscar'
 import { useMemo, useState, type FormEvent } from 'react'
 import Drawer from '../../components/Drawer'
@@ -64,6 +65,26 @@ function estadoClass(estado: EstadoConservacion) {
 }
 
 const ESTADOS_CONSERVACION: EstadoConservacion[] = ['Bueno', 'Regular', 'Necesita restauración']
+
+/*
+  EL DIBUJO DE CADA CATEGORÍA DE ENSER.
+  ---------------------------------------------------------------------------
+  Las categorías las edita cada hermandad —salen de un catálogo con estos
+  valores de fábrica—, así que lo que no reconocemos lleva la etiqueta
+  genérica y no un hueco: una fila con cinco dibujos y un vacío se lee como
+  un fallo, no como «esta categoría es tuya».
+*/
+function iconoDeCategoria(c: string) {
+  switch (c) {
+    case 'Orfebrería': return <IconoCaliz />
+    case 'Textil': return <IconoTextil />
+    case 'Enser de culto': return <IconoCirio />
+    case 'Túnica': return <IconoTunica />
+    case 'Mobiliario': return <IconoMueble />
+    case 'Otro': return <IconoCaja />
+    default: return <IconoEtiqueta />
+  }
+}
 
 export default function Inventario() {
   const [enseres, setEnseres] = useSupabaseTable<Enser>(
@@ -186,12 +207,15 @@ export default function Inventario() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic dash-head__ic--redondo" aria-hidden="true"><IconoCaja /></span>
+          <div>
           <p className="eyebrow">Inventario</p>
           <h1>Enseres y patrimonio</h1>
           <p className="dash-head__lead">
             {stats.total} piezas registradas{hayDatosDeEjemplo() ? ' · datos de ejemplo mientras conectamos la base de datos' : ''}
           </p>
+        </div>
         </div>
         <div className="dash-head__actions">
           {/* Traer el inventario vive junto a «nueva pieza»: es la misma idea
@@ -208,26 +232,34 @@ export default function Inventario() {
 
       <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Piezas registradas</span>
-          <span className="stat-tile__value">{stats.total}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Inventario completo</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Necesitan restauración</span>
-          <span className="stat-tile__value">{stats.restaurar}</span>
-          <span className={`stat-tile__trend stat-tile__trend--${stats.restaurar > 0 ? 'warn' : 'ok'}`}>
-            {stats.restaurar > 0 ? 'Revisar' : 'Todo en orden'}
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoCaja /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Piezas registradas</span>
+            <span className="stat-tile__value">{stats.total}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Inventario completo</span>
           </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">En préstamo</span>
-          <span className="stat-tile__value">{stats.prestados}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Fuera de la casa hermandad</span>
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoPincel /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Necesitan restauración</span>
+            <span className="stat-tile__value">{stats.restaurar}</span>
+            <span className={`stat-tile__trend stat-tile__trend--${stats.restaurar > 0 ? 'warn' : 'ok'}`}>
+              {stats.restaurar > 0 ? 'Revisar' : 'Todo en orden'}
+            </span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Valor asegurado</span>
-          <span className="stat-tile__value">{formatCurrency(stats.valorAsegurado)}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Suma de pólizas</span>
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoPrestamo /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">En préstamo</span>
+            <span className="stat-tile__value">{stats.prestados}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Fuera de la casa hermandad</span>
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoAsegurado /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Valor asegurado</span>
+            <span className="stat-tile__value">{formatCurrency(stats.valorAsegurado)}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Suma de pólizas</span>
+          </span>
         </div>
       </section>
 
@@ -248,72 +280,82 @@ export default function Inventario() {
               type="button"
               aria-pressed={filter === f}
             >
+              {f === 'Todos' ? null : iconoDeCategoria(f)}
               {f}
             </button>
           ))}
         </div>
       </div>
 
+
+      <div className="tabla-ficha">
+        <div className="tabla-ficha__cabeza">
+          <h2 className="tabla-ficha__titulo">Piezas <span className="tabla-ficha__cuenta">{filtered.length}</span></h2>
+        </div>
       <div className="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th className="col-opcional">Nº</th>
-              <th>Pieza</th>
-              <th className="col-opcional">Ubicación</th>
-              <th>Conservación</th>
-              <th className="col-opcional">Valor asegurado</th>
-              <th className="col-opcional"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((e) => (
-              <tr
-                key={e.id}
-                className={e.id === justAddedId ? 'row--flash' : undefined}
-                {...filaQueAbre(() => openDetail(e))}
-              >
-                <td className="num col-opcional">{e.numero}</td>
-                <td>
-                  <span className="row-person__name">{e.nombre}</span>
-                  <br />
-                  <span className="table-subtle">
-                    {e.categoria}
-                    {e.prestadoA && ' · en préstamo'}
-                  </span>
-                  {/* En el móvil se oculta la columna de ubicación. */}
-                  <span className="row-person__sub solo-movil">
-                    {e.ubicacion} · {e.valorAsegurado != null ? formatCurrency(e.valorAsegurado) : 'sin asegurar'}
-                  </span>
-                </td>
-                <td className="col-opcional">{e.ubicacion}</td>
-                <td>
-                  <span className={`pill ${estadoClass(e.estadoConservacion)}`}>{e.estadoConservacion}</span>
-                </td>
-                <td className="num col-opcional">{e.valorAsegurado != null ? formatCurrency(e.valorAsegurado) : <span className="table-muted">Sin asegurar</span>}</td>
-                <td className="col-opcional">
-                  <button
-                    className="icon-btn"
-                    title="Ver ficha"
-                    onClick={(ev) => {
-                      ev.stopPropagation()
-                      openDetail(e)
-                    }}
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
+          <table>
+            <thead>
               <tr>
-                <td colSpan={6} className="table-empty">
-                  No hay piezas que coincidan con la búsqueda.
-                </td>
+                <th className="col-opcional">Nº</th>
+                <th>Pieza</th>
+                <th className="col-opcional">Ubicación</th>
+                <th>Conservación</th>
+                <th className="col-opcional">Valor asegurado</th>
+                <th className="col-opcional"></th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filtered.map((e) => (
+                <tr
+                  key={e.id}
+                  className={e.id === justAddedId ? 'row--flash' : undefined}
+                  {...filaQueAbre(() => openDetail(e))}
+                >
+                  <td className="num col-opcional">{e.numero}</td>
+                  <td>
+                    <span className="row-person__name">{e.nombre}</span>
+                    <br />
+                    <span className="table-subtle">
+                      {e.categoria}
+                      {e.prestadoA && ' · en préstamo'}
+                    </span>
+                    {/* En el móvil se oculta la columna de ubicación. */}
+                    <span className="row-person__sub solo-movil">
+                      {e.ubicacion} · {e.valorAsegurado != null ? formatCurrency(e.valorAsegurado) : 'sin asegurar'}
+                    </span>
+                  </td>
+                  <td className="col-opcional">{e.ubicacion}</td>
+                  <td>
+                    <span className={`pill pill--llano ${estadoClass(e.estadoConservacion)}`}>{e.estadoConservacion}</span>
+                  </td>
+                  <td className="num col-opcional">{e.valorAsegurado != null ? formatCurrency(e.valorAsegurado) : <span className="table-muted">Sin asegurar</span>}</td>
+                  <td className="col-opcional">
+                    <button
+                      className="icon-btn"
+                      title="Ver ficha"
+                      onClick={(ev) => {
+                        ev.stopPropagation()
+                        openDetail(e)
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="table-empty">
+                    No hay piezas que coincidan con la búsqueda.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="tabla-ficha__pie">
+          <span className="tabla-ficha__cuantos">{filtered.length} pieza{filtered.length === 1 ? '' : 's'} con los filtros puestos</span>
+        </div>
       </div>
 
       {/* Ficha de la pieza */}

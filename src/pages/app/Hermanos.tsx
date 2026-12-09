@@ -926,11 +926,14 @@ export default function Hermanos() {
           línea qué es esto. La cuenta no se pierde: baja al pie de la tabla,
           que es donde está lo que cuenta.
         */}
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoHermanos /></span>
+          <div>
           <h1>Hermanos</h1>
           <p className="dash-head__lead">
             Censo general de tu hermandad.{hayDatosDeEjemplo() ? ' Datos de ejemplo mientras conectamos la base de datos.' : ''}
           </p>
+          </div>
         </div>
         <div className="dash-head__actions">
           {pendientes.length > 0 && (

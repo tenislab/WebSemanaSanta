@@ -62,7 +62,7 @@
  * · EL MODELO DEL RECIBO SE TRAE DE LA BASE. Sin eso, quien entra desde otro
  *   ordenador imprime el recibo de fábrica aunque la hermandad tenga el suyo.
  */
-import { IconoRecibo, IconoMonedas, IconoReloj, IconoPorcentaje, IconoEmbudo } from '../../components/Iconos'
+import { IconoRecibo, IconoMonedas, IconoReloj, IconoPorcentaje, IconoEmbudo, IconoHecho, IconoAviso, IconoGlobo, IconoNoAplica, IconoDevuelto } from '../../components/Iconos'
 import { llano } from '../../lib/buscar'
 import { useCallback, useDeferredValue, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { prepararAvisos } from '../../lib/avisosCorreo'
@@ -843,7 +843,9 @@ export default function Cuotas() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoRecibo /></span>
+          <div>
           <p className="eyebrow">Cuotas</p>
           <h1>Cuotas y recibos</h1>
           {/*
@@ -863,6 +865,7 @@ export default function Cuotas() {
               Personalizar datos de la hermandad
             </Link>
           </p>
+        </div>
         </div>
         <div className="dash-head__actions">
           <MenuAcciones>
@@ -1287,6 +1290,16 @@ export default function Cuotas() {
                 onClick={() => setFiltroSituacion(f)}
                 aria-pressed={filtroSituacion === f}
               >
+                {/*
+                  EL DIBUJO DEL FILTRO, como en Tesorería: en una fila de
+                  cinco pastillas iguales hay que leerlas todas. «Todos» va
+                  sin dibujo, que es la de partida.
+                */}
+                {f === 'debe' ? <IconoAviso />
+                  : f === 'sinEmitir' ? <IconoRecibo />
+                  : f === 'alDia' ? <IconoHecho />
+                  : f === 'noAplica' ? <IconoNoAplica />
+                  : null}
                 {f === 'Todos'
                   ? 'Todos'
                   : `${etiquetaDeSituacion(f).texto} (${
@@ -1316,6 +1329,12 @@ export default function Cuotas() {
               type="button"
               aria-pressed={filter === f}
             >
+              {f === 'Avisados' ? <IconoGlobo />
+                : f === 'Pagada' ? <IconoHecho />
+                : f === 'Pendiente' ? <IconoReloj />
+                : f === 'En mora' ? <IconoAviso />
+                : f === 'Devuelta' ? <IconoDevuelto />
+                : null}
               {f === 'Todas'
                 ? 'Todas'
                 : f === 'Avisados'
@@ -1334,90 +1353,99 @@ export default function Cuotas() {
       </div>
 
       {vista === 'recibos' ? (
-      <div className="table-card">
-        <table>
-          <thead>
-            {/* En el móvil solo caben tres columnas: el resto se oculta y sus
-                datos se doblan bajo el nombre del hermano (`solo-movil`). */}
-            <tr>
-              <th className="col-opcional">Nº</th>
-              <th>Hermano</th>
-              <th className="col-opcional">Concepto</th>
-              <th>Estado</th>
-              <th>Importe</th>
-              <th className="col-opcional">Cobro</th>
-              <th className="col-opcional"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {/*
-              EL CUERPO, MEMORIZADO. Cada letra del buscador re-renderiza esta
-              pantalla; sin el límite de `memo`, React recorría las cuatro mil
-              quinientas filas en el render urgente —el de la letra— aunque la
-              lista filtrada no hubiera cambiado todavía. Medido: 304 ms por
-              tecla. Ver `cuotas/FilasDeRecibos.tsx`.
 
-              Las props tienen que ser ESTABLES o el límite no sirve:
-              `hermanoDe` ya venía de un `useMemo` y `marcarPagada` está en un
-              `useCallback` por esto mismo.
-            */}
-            <FilasDeRecibos
-              filtered={paginadoDeRecibos.pagina}
-              justAddedId={justAddedId}
-              hermanoDe={hermanoDe}
-              setSelected={setSelected}
-              marcarPagada={marcarPagada}
-            />
-            {filtered.length === 0 && (
+      <div className="tabla-ficha">
+        <div className="tabla-ficha__cabeza">
+          <h2 className="tabla-ficha__titulo">Recibos <span className="tabla-ficha__cuenta">{filtered.length}</span></h2>
+        </div>
+      <div className="table-card">
+          <table>
+            <thead>
+              {/* En el móvil solo caben tres columnas: el resto se oculta y sus
+                  datos se doblan bajo el nombre del hermano (`solo-movil`). */}
               <tr>
-                <td colSpan={7} className="table-empty">
-                  {/* La cara del vacío. El texto de debajo ya distingue los
-                      tres casos; esto solo hace que se lea como un estado y
-                      no como un error, que es lo que parecía una tabla vacía
-                      con una frase suelta en gris. */}
-                  <span className="vacio__ic" aria-hidden="true">
-                    {cuotas.length === 0 ? <IconoRecibo /> : <IconoEmbudo />}
-                  </span>
-                  {/*
-                    TRES VACÍOS DISTINTOS, y antes los tres decían lo mismo.
-                    «No hay recibos que coincidan con la búsqueda» delante de
-                    una hermandad que todavía no ha emitido NINGUNO manda a
-                    revisar un buscador que está vacío, y deja la pantalla sin
-                    decir lo único que hay que hacer: emitir el ejercicio.
-                  */}
-                  {cuotas.length === 0 ? (
-                    /*
-                      SIN CONCEPTO, EL BOTÓN NO LLEVA A EMITIR SINO A DEFINIR LA
-                      CUOTA. Antes, «Emitir el ejercicio entero» abría un cajón
-                      donde no se podía emitir —falta el nombre y el importe de la
-                      cuota—: prometía algo que no cumplía, y quedaba en «no me
-                      deja». Con la cuota ya definida, el botón sí emite.
-                    */
-                    !catalogoListo ? (
-                      <>
-                        Para emitir las cuotas, antes hay que decir cuánto se paga: define la cuota
-                        —su nombre e importe— en{' '}
-                        <Link to="/app/configuracion" className="dash-head__link">Configuración → Catálogos y cuotas</Link>.
-                      </>
-                    ) : (
-                      <>
-                        Todavía no se ha emitido ningún recibo.{' '}
-                        <button type="button" className="btn btn-outline btn-sm" onClick={abrirEmision}>
-                          Emitir el ejercicio entero
-                        </button>
-                      </>
-                    )
-                  ) : query.trim() ? (
-                    <>No hay recibos que coincidan con «{query.trim()}».</>
-                  ) : (
-                    <>Ningún recibo en «{filter}». Prueba con «Todas».</>
-                  )}
-                </td>
+                <th className="col-opcional">Nº</th>
+                <th>Hermano</th>
+                <th className="col-opcional">Concepto</th>
+                <th>Estado</th>
+                <th>Importe</th>
+                <th className="col-opcional">Cobro</th>
+                <th className="col-opcional"></th>
               </tr>
-            )}
-          </tbody>
-        </table>
-        <Paginador p={paginadoDeRecibos} que="recibos" />
+            </thead>
+            <tbody>
+              {/*
+                EL CUERPO, MEMORIZADO. Cada letra del buscador re-renderiza esta
+                pantalla; sin el límite de `memo`, React recorría las cuatro mil
+                quinientas filas en el render urgente —el de la letra— aunque la
+                lista filtrada no hubiera cambiado todavía. Medido: 304 ms por
+                tecla. Ver `cuotas/FilasDeRecibos.tsx`.
+
+                Las props tienen que ser ESTABLES o el límite no sirve:
+                `hermanoDe` ya venía de un `useMemo` y `marcarPagada` está en un
+                `useCallback` por esto mismo.
+              */}
+              <FilasDeRecibos
+                filtered={paginadoDeRecibos.pagina}
+                justAddedId={justAddedId}
+                hermanoDe={hermanoDe}
+                setSelected={setSelected}
+                marcarPagada={marcarPagada}
+              />
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="table-empty">
+                    {/* La cara del vacío. El texto de debajo ya distingue los
+                        tres casos; esto solo hace que se lea como un estado y
+                        no como un error, que es lo que parecía una tabla vacía
+                        con una frase suelta en gris. */}
+                    <span className="vacio__ic" aria-hidden="true">
+                      {cuotas.length === 0 ? <IconoRecibo /> : <IconoEmbudo />}
+                    </span>
+                    {/*
+                      TRES VACÍOS DISTINTOS, y antes los tres decían lo mismo.
+                      «No hay recibos que coincidan con la búsqueda» delante de
+                      una hermandad que todavía no ha emitido NINGUNO manda a
+                      revisar un buscador que está vacío, y deja la pantalla sin
+                      decir lo único que hay que hacer: emitir el ejercicio.
+                    */}
+                    {cuotas.length === 0 ? (
+                      /*
+                        SIN CONCEPTO, EL BOTÓN NO LLEVA A EMITIR SINO A DEFINIR LA
+                        CUOTA. Antes, «Emitir el ejercicio entero» abría un cajón
+                        donde no se podía emitir —falta el nombre y el importe de la
+                        cuota—: prometía algo que no cumplía, y quedaba en «no me
+                        deja». Con la cuota ya definida, el botón sí emite.
+                      */
+                      !catalogoListo ? (
+                        <>
+                          Para emitir las cuotas, antes hay que decir cuánto se paga: define la cuota
+                          —su nombre e importe— en{' '}
+                          <Link to="/app/configuracion" className="dash-head__link">Configuración → Catálogos y cuotas</Link>.
+                        </>
+                      ) : (
+                        <>
+                          Todavía no se ha emitido ningún recibo.{' '}
+                          <button type="button" className="btn btn-outline btn-sm" onClick={abrirEmision}>
+                            Emitir el ejercicio entero
+                          </button>
+                        </>
+                      )
+                    ) : query.trim() ? (
+                      <>No hay recibos que coincidan con «{query.trim()}».</>
+                    ) : (
+                      <>Ningún recibo en «{filter}». Prueba con «Todas».</>
+                    )}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="tabla-ficha__pie">
+          <span className="tabla-ficha__cuantos">{filtered.length} recibo{filtered.length === 1 ? '' : 's'} con los filtros puestos</span>
+          <Paginador p={paginadoDeRecibos} que="recibos" />
+        </div>
       </div>
       ) : (
       /*

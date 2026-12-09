@@ -62,7 +62,7 @@
 import { llano } from '../../lib/buscar'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { prepararAvisos } from '../../lib/avisosCorreo'
-import { IconoPapeleta, IconoMonedas, IconoHecho, IconoAviso } from '../../components/Iconos'
+import { IconoPapeleta, IconoMonedas, IconoHecho, IconoAviso, IconoReloj, IconoAltaNueva, IconoNoAplica } from '../../components/Iconos'
 import { Link, useSearchParams } from 'react-router-dom'
 import Drawer from '../../components/Drawer'
 import MenuAcciones from '../../components/MenuAcciones'
@@ -516,7 +516,9 @@ export default function Papeletas() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoPapeleta /></span>
+          <div>
           <p className="eyebrow">Papeletas de sitio</p>
           <h1>Renovación de papeletas</h1>
           <p className="dash-head__lead">
@@ -532,6 +534,7 @@ export default function Papeletas() {
               Personalizar datos de la hermandad
             </Link>
           </p>
+        </div>
         </div>
         <div className="dash-head__actions">
           {solicitudesPendientes.length > 0 && (
@@ -761,6 +764,21 @@ export default function Papeletas() {
               type="button"
               aria-pressed={filter === f}
             >
+              {/*
+                EL DIBUJO DEL FILTRO, como en Tesorería. Aquí son SIETE
+                pastillas seguidas y casi todas empiezan por lo mismo
+                —«Renovadas», «No renovadas»—, así que había que leerlas
+                enteras para no equivocarse. El texto se queda: el dibujo
+                acompaña, no sustituye. «Todos» va sin dibujo, como allí: es
+                la de partida y no compite con ninguna.
+              */}
+              {f === 'Por renovar' ? <IconoReloj />
+                : f === 'Renovadas' ? <IconoHecho />
+                : f === 'Nuevas' ? <IconoAltaNueva />
+                : f === 'No renovadas' ? <IconoNoAplica />
+                : f === 'Sin papeleta' ? <IconoPapeleta />
+                : f === 'Pendientes de pago' ? <IconoMonedas />
+                : null}
               {f}
             </button>
           ))}

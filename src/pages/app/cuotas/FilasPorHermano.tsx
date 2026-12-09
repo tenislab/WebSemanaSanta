@@ -48,7 +48,7 @@ export const FilasPorHermano = memo(function FilasPorHermano({
               </div>
             </td>
             <td>
-              <span className={`pill ${etiqueta.clase}`}>{etiqueta.texto}</span>
+              <span className={`pill pill--llano ${etiqueta.clase}`}>{etiqueta.texto}</span>
               {x.avisa && (
                 <span className="pill-avisado" title="Ha avisado desde su área de que ya ha pagado">
                   Dice que ha pagado

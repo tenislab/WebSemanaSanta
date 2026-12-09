@@ -418,3 +418,352 @@ export function IconoEmbudo() {
     </svg>
   )
 }
+
+/** Un megáfono: lo que se anuncia, los comunicados. */
+export function IconoMegafono() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3.4 9.6v4.8h3.4l6.4 4.2V5.4L6.8 9.6Z" />
+      <path d="M17 9a4.2 4.2 0 0 1 0 6" />
+      <path d="M19.6 6.6a7.6 7.6 0 0 1 0 10.8" />
+    </svg>
+  )
+}
+
+/** Un avión de papel: lo ya enviado. */
+export function IconoEnviado() {
+  return (
+    <svg {...COMUN}>
+      <path d="M21.4 3.2 2.6 10.4l7 2.8Z" />
+      <path d="M21.4 3.2 9.6 13.2l1.2 7.2 3-4.1Z" />
+    </svg>
+  )
+}
+
+/** Un mundo con sus meridianos: lo que sale a internet. */
+export function IconoGlobo() {
+  return (
+    <svg {...COMUN}>
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="M3.4 12h17.2" />
+      <path d="M12 3.4c2.2 2.4 3.4 5.4 3.4 8.6s-1.2 6.2-3.4 8.6c-2.2-2.4-3.4-5.4-3.4-8.6S9.8 5.8 12 3.4Z" />
+    </svg>
+  )
+}
+
+/** Una caja de archivo: los enseres, lo guardado. */
+export function IconoCaja() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3.2 7.6 12 3.4l8.8 4.2v8.8L12 20.6l-8.8-4.2Z" />
+      <path d="M3.2 7.6 12 11.8l8.8-4.2M12 11.8v8.8" />
+    </svg>
+  )
+}
+
+/** Un pincel: restaurar, lo que hay que arreglar. */
+export function IconoPincel() {
+  return (
+    <svg {...COMUN}>
+      <path d="M18.4 3.6a2.4 2.4 0 0 1 2 4l-7.6 7.6-3.4-3.4Z" />
+      <path d="M9.4 11.8 7 14.2c-1 1-1.2 2.4-1.8 3.4-.4.7-1 1.2-1.8 1.4 1.3 1.3 3.2 1.6 4.6.8 1-.6 1.6-1.6 2.4-2.4l2.4-2.4Z" />
+    </svg>
+  )
+}
+
+/** Un billete con flecha: lo que sale prestado. */
+export function IconoPrestamo() {
+  return (
+    <svg {...COMUN}>
+      <rect x="3" y="6.4" width="18" height="11.2" rx="2" />
+      <path d="M8.4 12h7.2M13.2 9.6 15.6 12l-2.4 2.4" />
+    </svg>
+  )
+}
+
+/** Un escudo con visto: lo asegurado, lo que está cubierto. */
+export function IconoAsegurado() {
+  return (
+    <svg {...COMUN}>
+      <path d="M12 3.2 4.8 5.8v5.8c0 4.1 2.9 7.3 7.2 8.7 4.3-1.4 7.2-4.6 7.2-8.7V5.8Z" />
+      <path d="m9 11.8 2.2 2.2 4-4.2" />
+    </svg>
+  )
+}
+
+/** Un archivador: el archivo documental. */
+export function IconoArchivador() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3 7.4h18v11.2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      <path d="M3 7.4 4.6 4h14.8L21 7.4" />
+      <path d="M9.6 12h4.8" />
+    </svg>
+  )
+}
+
+/** Un documento con cruz: lo que acaba de entrar. */
+export function IconoDocumentoNuevo() {
+  return (
+    <svg {...COMUN}>
+      <path d="M13.6 3.2H7a2 2 0 0 0-2 2v13.6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.6Z" />
+      <path d="M13.6 3.2v5.4H19" />
+      <path d="M12 11.8v5.2M9.4 14.4h5.2" />
+    </svg>
+  )
+}
+
+/** Una cesta de la compra: la tienda, la caja. */
+export function IconoCesta() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3.4 8.6h17.2l-1.6 9.4a2 2 0 0 1-2 1.6H7a2 2 0 0 1-2-1.6Z" />
+      <path d="M8.4 8.6 12 3.6l3.6 5" />
+    </svg>
+  )
+}
+
+/*
+  LOS TRES QUE FALTABAN PARA LOS FILTROS DE ESTADO.
+  ---------------------------------------------------------------------------
+  Los filtros de Tesorería ya llevan su dibujo: en una fila de cinco pastillas
+  iguales hay que leerlas todas para encontrar «Gastos», y con la flecha se ve
+  sin leer. Al llevar lo mismo a Papeletas, Cuotas y Cortejo aparecieron tres
+  significados que no tenían dibujo, y estirar uno que ya existe habría roto
+  la regla que sostiene todo esto: EL MISMO DIBUJO SIGNIFICA LO MISMO EN TODA
+  LA APLICACIÓN. La balanza es «por conciliar» en Tesorería; no puede ser
+  además «excede aforo» en Cortejo.
+*/
+
+/** Un círculo tachado: no aplica, está fuera de la cuenta. */
+export function IconoNoAplica() {
+  return (
+    <svg {...COMUN}>
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="m6.2 17.8 11.6-11.6" />
+    </svg>
+  )
+}
+
+/** Una flecha que da media vuelta: lo que vino y se volvió. */
+export function IconoDevuelto() {
+  return (
+    <svg {...COMUN}>
+      <path d="M8.6 5.4 4.2 9.8l4.4 4.4" />
+      <path d="M4.2 9.8h10.2a5 5 0 0 1 0 10H9" />
+    </svg>
+  )
+}
+
+/** Una caja con algo que se sale por arriba: pasa de lo que cabe. */
+export function IconoDesborde() {
+  return (
+    <svg {...COMUN}>
+      <path d="M4.4 12.6v5.6a2 2 0 0 0 2 2h11.2a2 2 0 0 0 2-2v-5.6" />
+      <path d="M12 15.4V3.6" />
+      <path d="m7.8 7.8 4.2-4.2 4.2 4.2" />
+    </svg>
+  )
+}
+
+/*
+  LOS DIBUJOS DE LAS CATEGORÍAS.
+  ---------------------------------------------------------------------------
+  Los filtros de Comunicados, Archivo e Inventario no son estados —pagado,
+  pendiente, en mora— sino CATEGORÍAS: un canal, un tipo de papel, una clase
+  de enser. Y esas categorías las edita cada hermandad: salen de `useLista`
+  sobre un catálogo, con unos valores de fábrica que se pueden cambiar.
+
+  Eso obliga a algo que los filtros de estado no necesitaban: una pastilla con
+  un valor que NO conocemos tiene que llevar dibujo igual. Si no, la hermandad
+  que renombre «Orfebrería» a «Plata» se encuentra una fila con cinco dibujos
+  y un hueco, que se lee como un fallo. Por eso existe `IconoEtiqueta`: es el
+  dibujo de «una categoría, sin más», y lo lleva todo lo que no reconocemos.
+*/
+
+/** Una etiqueta colgando: una categoría cualquiera, la que sea. */
+export function IconoEtiqueta() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3.6 11.4V4.8a1.2 1.2 0 0 1 1.2-1.2h6.6l9 9-7.8 7.8-9-9Z" />
+      <path d="M7.6 7.6h.01" />
+    </svg>
+  )
+}
+
+/** Un sobre: el correo. */
+export function IconoSobre() {
+  return (
+    <svg {...COMUN}>
+      <rect x="2.8" y="5" width="18.4" height="14" rx="2" />
+      <path d="m3.4 6.4 8.6 6.2 8.6-6.2" />
+    </svg>
+  )
+}
+
+/** Un teléfono de mano: el mensaje corto. */
+export function IconoMovil() {
+  return (
+    <svg {...COMUN}>
+      <rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.4" />
+      <path d="M10.6 18.4h2.8" />
+    </svg>
+  )
+}
+
+/** Dos bocadillos: una conversación, no un aviso suelto. */
+export function IconoChat() {
+  return (
+    <svg {...COMUN}>
+      <path d="M8.6 13.4H5.4L2.8 16V6.4a1.8 1.8 0 0 1 1.8-1.8h8.6a1.8 1.8 0 0 1 1.8 1.8v1.2" />
+      <path d="M9.6 9.4h9.8a1.8 1.8 0 0 1 1.8 1.8v9.4l-2.6-2.6h-9a1.8 1.8 0 0 1-1.8-1.8v-5a1.8 1.8 0 0 1 1.8-1.8Z" />
+    </svg>
+  )
+}
+
+/** Una campanilla: el aviso que salta en el teléfono. */
+export function IconoCampanilla() {
+  return (
+    <svg {...COMUN}>
+      <path d="M18 8.4a6 6 0 1 0-12 0c0 6-2.4 7.6-2.4 7.6h16.8S18 14.4 18 8.4Z" />
+      <path d="M13.8 19.6a2 2 0 0 1-3.6 0" />
+    </svg>
+  )
+}
+
+/** Tres puntos unidos: lo que se reparte por ahí fuera. */
+export function IconoCompartir() {
+  return (
+    <svg {...COMUN}>
+      <circle cx="18.2" cy="5.4" r="2.4" />
+      <circle cx="5.8" cy="12" r="2.4" />
+      <circle cx="18.2" cy="18.6" r="2.4" />
+      <path d="m7.9 10.8 8.2-4.3M7.9 13.2l8.2 4.3" />
+    </svg>
+  )
+}
+
+/** Un libro abierto: las reglas. */
+export function IconoLibro() {
+  return (
+    <svg {...COMUN}>
+      <path d="M2.8 4.6h5.6a3.2 3.2 0 0 1 3.6 3.2v11.6a2.4 2.4 0 0 0-2.6-1.8H2.8Z" />
+      <path d="M21.2 4.6h-5.6a3.2 3.2 0 0 0-3.6 3.2v11.6a2.4 2.4 0 0 1 2.6-1.8h6.6Z" />
+    </svg>
+  )
+}
+
+/** Una pluma sobre una línea: lo que se firma. */
+export function IconoFirma() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3.6 20.4h16.8" />
+      <path d="M5.6 16.4 16.2 5.8a2.3 2.3 0 0 1 3.2 3.2L8.8 19.6l-4 1 .8-4.2Z" />
+    </svg>
+  )
+}
+
+/** Un papel doblado con sus líneas: el boletín que se reparte. */
+export function IconoPeriodico() {
+  return (
+    <svg {...COMUN}>
+      <path d="M4.4 5.4h12.2v14H6.2a1.8 1.8 0 0 1-1.8-1.8Z" />
+      <path d="M16.6 8.6h3v8.8a2.2 2.2 0 0 1-2.2 2.2" />
+      <path d="M7.2 8.6h6.6M7.2 11.6h6.6M7.2 14.6h4" />
+    </svg>
+  )
+}
+
+/** Una carpeta: el expediente, con lo suyo dentro. */
+export function IconoCarpeta() {
+  return (
+    <svg {...COMUN}>
+      <path d="M3.4 7.4a2 2 0 0 1 2-2h3.8l2 2.4h7.4a2 2 0 0 1 2 2v8.8a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2Z" />
+    </svg>
+  )
+}
+
+/*
+  Un cáliz: la orfebrería.
+
+  SEGUNDA VERSIÓN, Y POR QUÉ. El primero tenía la copa estrecha y el pie
+  dibujado con una curva, y a 15 px —que es el tamaño al que sale dentro de
+  una pastilla de filtro— se leía como un RELOJ DE ARENA. Medido en la foto,
+  no deducido. Copa ancha y poco honda, pie de dos rayas rectas: menos dibujo
+  y se reconoce.
+*/
+export function IconoCaliz() {
+  return (
+    <svg {...COMUN}>
+      <path d="M4.6 3.8h14.8c0 5-3.3 7.6-7.4 7.6S4.6 8.8 4.6 3.8Z" />
+      <path d="M12 11.4v6.4" />
+      <path d="M7.2 20.2h9.6" />
+    </svg>
+  )
+}
+
+/*
+  Un paño colgado, con el borde de abajo ondulado: lo textil.
+
+  SEGUNDA VERSIÓN. El primero llevaba dos pliegues dentro y una caída curva, y
+  a 15 px los tres trazos se juntaban en una mancha que parecía un cubo. Sin
+  pliegues y con la onda más marcada se reconoce la tela.
+*/
+export function IconoTextil() {
+  return (
+    <svg {...COMUN}>
+      <path d="M4.2 3.6h15.6v11.8c-1.3 0-1.3 2.6-2.6 2.6s-1.3-2.6-2.6-2.6-1.3 2.6-2.6 2.6-1.3-2.6-2.6-2.6-1.3 2.6-2.6 2.6S5.5 15.4 4.2 15.4Z" />
+    </svg>
+  )
+}
+
+/*
+  Un cirio encendido: el enser de culto.
+
+  La llama va SEPARADA del cuerpo y el cuerpo es ancho: juntos y estrechos,
+  a 15 px el conjunto se leía como un frasco.
+*/
+export function IconoCirio() {
+  return (
+    <svg {...COMUN}>
+      <path d="M12 2.2s2.6 2.2 2.6 3.9a2.6 2.6 0 0 1-5.2 0C9.4 4.4 12 2.2 12 2.2Z" />
+      <rect x="7.6" y="10.2" width="8.8" height="11.2" rx="1.6" />
+    </svg>
+  )
+}
+
+/*
+  Una túnica colgada: hombros anchos, cuerpo recto y el cuello en medio.
+
+  SEGUNDA VERSIÓN, Y ESTA SÍ QUE HACÍA FALTA. La primera llevaba el capirote
+  encima, y a 15 px el cono con el cuerpo debajo se leía exactamente como un
+  CANDADO. Fuera el capirote: la prenda sola se reconoce, y además es lo que
+  se guarda en el almacén —el capirote va aparte—.
+*/
+export function IconoTunica() {
+  return (
+    <svg {...COMUN}>
+      <path d="M9 3.2 4.2 6.4l1.8 4 2-1v9.4h8V9.4l2 1 1.8-4L15 3.2Z" />
+      <path d="M9 3.2a3 3 0 0 0 6 0" />
+    </svg>
+  )
+}
+
+/*
+  Un sillón de frente: respaldo, brazos, asiento y dos patas.
+
+  TERCERA VERSIÓN, y las dos anteriores están aquí porque cuestan tiempo:
+  la primera era una silla de frente hecha con dos verticales y dos
+  horizontales, y a 15 px era una H; la segunda, la misma silla de perfil,
+  y la pata izquierda caía JUSTO en la línea del respaldo, así que se veía
+  un palo largo y una rayita, un «⊢». Lo que sobrevive a 15 px no son los
+  trazos: es la SILUETA. El sillón la tiene y la silla no.
+*/
+export function IconoMueble() {
+  return (
+    <svg {...COMUN}>
+      <path d="M5.6 10.6V6.8a2.2 2.2 0 0 1 2.2-2.2h8.4a2.2 2.2 0 0 1 2.2 2.2v3.8" />
+      <path d="M3.9 10.6a2.1 2.1 0 0 1 2.1 2.1v2.1h12v-2.1a2.1 2.1 0 1 1 4.2 0v6.1H1.8v-6.1a2.1 2.1 0 0 1 2.1-2.1Z" />
+    </svg>
+  )
+}

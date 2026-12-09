@@ -35,7 +35,7 @@ export const FilasDeApuntes = memo(function FilasDeApuntes({
           <td className="num col-opcional">{m.fecha}</td>
           <td>
             {m.concepto}
-            <span className={`pill pill--${m.tipo === 'Ingreso' ? 'ok' : 'err'} tesoreria-tipo`}>{m.tipo}</span>
+            <span className={`pill pill--llano pill--${m.tipo === 'Ingreso' ? 'ok' : 'err'} tesoreria-tipo`}>{m.tipo}</span>
             {/* En el móvil se ocultan fecha, categoría, cuenta y estado. */}
             <span className="row-person__sub solo-movil">
               {m.fecha} · {m.categoria} · {m.estado}
@@ -48,7 +48,7 @@ export const FilasDeApuntes = memo(function FilasDeApuntes({
             {formatCurrency(m.importe)}
           </td>
           <td className="col-opcional">
-            <span className={`pill ${m.estado === 'Conciliado' ? 'pill--ok' : 'pill--warn'}`}>{m.estado}</span>
+            <span className={`pill pill--llano ${m.estado === 'Conciliado' ? 'pill--ok' : 'pill--warn'}`}>{m.estado}</span>
           </td>
           <td className="col-opcional">
             <div className="row-actions">

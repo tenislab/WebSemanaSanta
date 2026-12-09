@@ -69,8 +69,15 @@ export default async function ({ cargar, caso }) {
   caso('los cuatro iconos son compartidos', true,
     /export function IconoPapeleta/.test(iconos) && /export function IconoMonedas/.test(iconos)
     && /export function IconoHecho/.test(iconos) && /export function IconoAviso/.test(iconos))
-  caso('y la pantalla los importa, no los redibuja', true,
-    /import \{ IconoPapeleta, IconoMonedas, IconoHecho, IconoAviso \} from '\.\.\/\.\.\/components\/Iconos'/.test(pap))
+  /* La lista del `import` NO se clava palabra por palabra: la pantalla fue
+     sumando iconos —los de los filtros, después— y una prueba que exige esos
+     cuatro y ningún otro salta por crecer, que no es un fallo. Lo que importa
+     es que los cuatro vengan de `Iconos.tsx` y no estén dibujados aquí. */
+  const importados = (pap.match(/import \{([^}]*)\} from '\.\.\/\.\.\/components\/Iconos'/) ?? [, ''])[1]
+    .split(',').map((x) => x.trim())
+  const faltan = ['IconoPapeleta', 'IconoMonedas', 'IconoHecho', 'IconoAviso']
+    .filter((n) => !importados.includes(n))
+  caso('y la pantalla los importa, no los redibuja', '', faltan.join(', '))
   caso('no queda ningún svg suelto en la fila de cifras', false,
     /stat-tile__icono[^>]*>\s*<svg/.test(pap))
 

@@ -61,6 +61,7 @@
  * impresión vive en `styles/`; ojo con el TEMA OSCURO, que ya dejó un papel en
  * blanco (fondo oscuro que la impresora no pinta, texto claro que sí).
  */
+import { IconoHermanos, IconoMonedas, IconoPapeleta, IconoBalanza, IconoDocumento } from '../../components/Iconos'
 import { useEffect, useMemo, useState } from 'react'
 import InformeImpreso from '../../components/InformeImpreso'
 import EstadoCuentas from '../../components/EstadoCuentas'
@@ -620,7 +621,9 @@ export default function Informes() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoDocumento /></span>
+          <div>
           <p className="eyebrow">Informes</p>
           <h1>Informes y exportación</h1>
           <p className="dash-head__lead">
@@ -633,28 +636,37 @@ export default function Informes() {
             {informes.length} informes · calculados en vivo con los datos de la hermandad.
           </p>
         </div>
+        </div>
       </div>
 
       <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Hermanos</span>
-          <span className="stat-tile__value">{kpis.totalHermanos}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Censo actual</span>
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoHermanos /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Hermanos</span>
+            <span className="stat-tile__value">{kpis.totalHermanos}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Censo actual</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Cuotas cobradas</span>
-          <span className="stat-tile__value">{formatCurrency(kpis.cobrado)}</span>
-          <span className="stat-tile__trend stat-tile__trend--ok">Este ejercicio</span>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoMonedas /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Cuotas cobradas</span>
+            <span className="stat-tile__value">{formatCurrency(kpis.cobrado)}</span>
+            <span className="stat-tile__trend stat-tile__trend--ok">Este ejercicio</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Papeletas emitidas</span>
-          <span className="stat-tile__value">{kpis.papeletasEmitidas}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Estación de penitencia</span>
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoPapeleta /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Papeletas emitidas</span>
+            <span className="stat-tile__value">{kpis.papeletasEmitidas}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Estación de penitencia</span>
+          </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Saldo conciliado</span>
-          <span className="stat-tile__value">{formatCurrency(kpis.balance)}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Tesorería</span>
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoBalanza /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Saldo conciliado</span>
+            <span className="stat-tile__value">{formatCurrency(kpis.balance)}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Tesorería</span>
+          </span>
         </div>
       </section>
 
@@ -763,16 +775,23 @@ export default function Informes() {
         onImprimir={() => { setSelected(null); setImprimiendo('pyg') }}
       />
 
-      <div className="dash-head dash-head--row informes-lista__head">
-        <p className="form-hint" style={{ margin: 0 }}>
-          Cada informe se abre, se imprime o se exporta por separado. O todos de una vez, cada
-          uno en su pestaña y con el resumen delante.
-        </p>
-        <button type="button" className="btn btn-ghost" onClick={exportarTodoExcel}>
-          Descargar todo en Excel
-        </button>
-      </div>
+      <p className="form-hint informes-lista__pie-texto">
+        Cada informe se abre, se imprime o se exporta por separado. O todos de una vez, cada
+        uno en su pestaña y con el resumen delante.
+      </p>
 
+      {/* La lista, en su tarjeta: arriba qué lista es y cuántos hay, con el
+          botón de bajarlos todos; en medio la tabla; abajo la cuenta. La
+          misma pieza que en Hermanos, Tesorería, Cuotas o Inventario. */}
+      <div className="tabla-ficha">
+        <div className="tabla-ficha__cabeza">
+          <h2 className="tabla-ficha__titulo">
+            Informes guardados <span className="tabla-ficha__cuenta">({informes.length})</span>
+          </h2>
+          <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: 'auto' }} onClick={exportarTodoExcel}>
+            Descargar todo en Excel
+          </button>
+        </div>
       {/* En un móvil de 390 mide 720 px en un hueco de 355: se esconde la mitad. */}
       <TablaAncha nombre="Informes guardados">
         <table>
@@ -809,6 +828,10 @@ export default function Informes() {
           </tbody>
         </table>
       </TablaAncha>
+        <div className="tabla-ficha__pie">
+          <span>{informes.length === 1 ? '1 informe' : `${informes.length} informes`}</span>
+        </div>
+      </div>
 
       <Drawer
         open={!!selected}

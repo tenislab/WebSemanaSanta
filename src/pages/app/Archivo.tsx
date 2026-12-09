@@ -47,6 +47,7 @@
  * y entonces hay que DECIRLO: el panel se quedaba callado y parecía que el
  * botón no funcionaba.
  */
+import { IconoArchivador, IconoCandado, IconoCalendario, IconoDocumentoNuevo, IconoDocumento, IconoLibro, IconoFirma, IconoPeriodico, IconoCarpeta, IconoEtiqueta } from '../../components/Iconos'
 import { llano } from '../../lib/buscar'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useCargoDeLaSesion } from '../../lib/permisos'
@@ -132,6 +133,23 @@ const ClipIcon = () => (
 const DownloadIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v13m0 0-4-4m4 4 4-4M4 21h16" /></svg>
 )
+
+/*
+  EL DIBUJO DE CADA TIPO DE PAPEL. Mismo caso que en Inventario: la lista de
+  categorías se puede editar, así que lo que no reconocemos lleva la etiqueta
+  genérica en vez de quedarse sin nada.
+*/
+function iconoDeCategoria(c: string) {
+  switch (c) {
+    case 'Acta': return <IconoDocumento />
+    case 'Regla': return <IconoLibro />
+    case 'Contrato': return <IconoFirma />
+    case 'Boletín': return <IconoPeriodico />
+    case 'Expediente': return <IconoCarpeta />
+    case 'Archivo histórico': return <IconoArchivador />
+    default: return <IconoEtiqueta />
+  }
+}
 
 export default function Archivo() {
   const { user } = useAuth()
@@ -353,12 +371,15 @@ export default function Archivo() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoArchivador /></span>
+          <div>
           <p className="eyebrow">Archivo documental</p>
           <h1>Actas, reglas y expedientes</h1>
           <p className="dash-head__lead">
             {stats.total} documentos{hayDatosDeEjemplo() ? ' · datos de ejemplo mientras conectamos la base de datos' : ''}
           </p>
+        </div>
         </div>
         <button className="btn btn-primary" onClick={abrirNuevo}>
           + Nuevo documento
@@ -377,28 +398,36 @@ export default function Archivo() {
 
       <section className="stat-grid stat-grid--fichas">
         <div className="stat-tile">
-          <span className="stat-tile__label">Total documentos</span>
-          <span className="stat-tile__value">{stats.total}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Archivo completo</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-tile__label">Restringidos</span>
-          <span className="stat-tile__value">{stats.restringidos}</span>
-          <span className={`stat-tile__trend stat-tile__trend--${stats.restringidos > 0 ? 'warn' : 'ok'}`}>
-            {stats.restringidos > 0 ? 'Contienen datos sensibles' : 'Ninguno'}
+          <span className="stat-tile__icono stat-tile__icono--neutral" aria-hidden="true"><IconoArchivador /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Total documentos</span>
+            <span className="stat-tile__value">{stats.total}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Archivo completo</span>
           </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Contratos por vencer</span>
-          <span className="stat-tile__value">{stats.contratosPorVencer}</span>
-          <span className={`stat-tile__trend stat-tile__trend--${stats.contratosPorVencer > 0 ? 'warn' : 'ok'}`}>
-            {stats.contratosPorVencer > 0 ? 'Revisar renovación' : 'Todo en vigor'}
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoCandado /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Restringidos</span>
+            <span className="stat-tile__value">{stats.restringidos}</span>
+            <span className={`stat-tile__trend stat-tile__trend--${stats.restringidos > 0 ? 'warn' : 'ok'}`}>
+              {stats.restringidos > 0 ? 'Contienen datos sensibles' : 'Ninguno'}
+            </span>
           </span>
         </div>
         <div className="stat-tile">
-          <span className="stat-tile__label">Incorporados este mes</span>
-          <span className="stat-tile__value">{stats.incorporadosEsteMes}</span>
-          <span className="stat-tile__trend stat-tile__trend--neutral">Este mes</span>
+          <span className="stat-tile__icono stat-tile__icono--warn" aria-hidden="true"><IconoCalendario /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Contratos por vencer</span>
+            <span className="stat-tile__value">{stats.contratosPorVencer}</span>
+            <span className={`stat-tile__trend stat-tile__trend--${stats.contratosPorVencer > 0 ? 'warn' : 'ok'}`}>
+              {stats.contratosPorVencer > 0 ? 'Revisar renovación' : 'Todo en vigor'}
+            </span>
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__icono stat-tile__icono--ok" aria-hidden="true"><IconoDocumentoNuevo /></span>
+          <span className="stat-tile__texto">  <span className="stat-tile__label">Incorporados este mes</span>
+            <span className="stat-tile__value">{stats.incorporadosEsteMes}</span>
+            <span className="stat-tile__trend stat-tile__trend--neutral">Este mes</span>
+          </span>
         </div>
       </section>
 
@@ -419,88 +448,98 @@ export default function Archivo() {
               type="button"
               aria-pressed={filtroCategoria === f}
             >
+              {f === 'Todos' ? null : iconoDeCategoria(f)}
               {f}
             </button>
           ))}
         </div>
       </div>
 
+
+      <div className="tabla-ficha">
+        <div className="tabla-ficha__cabeza">
+          <h2 className="tabla-ficha__titulo">Documentos <span className="tabla-ficha__cuenta">{visibles.length}</span></h2>
+        </div>
       <div className="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th className="col-opcional">Nº</th>
-              <th>Documento</th>
-              <th className="col-opcional">Fecha</th>
-              <th>Acceso</th>
-              <th className="col-opcional">Archivado por</th>
-              <th className="col-opcional"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {visibles.map((d) => (
-                <tr
-                  key={d.id}
-                  className={d.id === justAddedId ? 'row--flash' : undefined}
-                  {...filaQueAbre(() => abrirFicha(d))}
-                >
-                  <td className="num col-opcional">{d.numero}</td>
-                  <td>
-                    <span className="row-person__name">{d.nombre}</span>
-                    {d.archivoNombre && (
-                      <span className="archivo-adjunto__marca" title={`Adjunto: ${d.archivoNombre}`}>
-                        <ClipIcon />
+          <table>
+            <thead>
+              <tr>
+                <th className="col-opcional">Nº</th>
+                <th>Documento</th>
+                <th className="col-opcional">Fecha</th>
+                <th>Acceso</th>
+                <th className="col-opcional">Archivado por</th>
+                <th className="col-opcional"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibles.map((d) => (
+                  <tr
+                    key={d.id}
+                    className={d.id === justAddedId ? 'row--flash' : undefined}
+                    {...filaQueAbre(() => abrirFicha(d))}
+                  >
+                    <td className="num col-opcional">{d.numero}</td>
+                    <td>
+                      <span className="row-person__name">{d.nombre}</span>
+                      {d.archivoNombre && (
+                        <span className="archivo-adjunto__marca" title={`Adjunto: ${d.archivoNombre}`}>
+                          <ClipIcon />
+                        </span>
+                      )}
+                      <br />
+                      <span className="table-subtle">{d.categoria}</span>
+                      {/* En el móvil se ocultan la fecha y quién lo archivó. */}
+                      <span className="row-person__sub solo-movil">
+                        {fmt(d.fecha)}{d.archivadoPor ? ` · ${d.archivadoPor}` : ''}
                       </span>
-                    )}
-                    <br />
-                    <span className="table-subtle">{d.categoria}</span>
-                    {/* En el móvil se ocultan la fecha y quién lo archivó. */}
-                    <span className="row-person__sub solo-movil">
-                      {fmt(d.fecha)}{d.archivadoPor ? ` · ${d.archivadoPor}` : ''}
-                    </span>
-                  </td>
-                  <td className="num td-nowrap col-opcional">{fmt(d.fecha)}</td>
-                  <td>
-                    {/*
-                      LA COLUMNA DECÍA «Todos», y «todos» ahí eran los cargos
-                      de la junta: lo contrario de lo que se lee. Ahora dice
-                      hasta dónde sale, que es lo que alguien quiere comprobar
-                      de un vistazo cuando repasa el archivo.
-                    */}
-                    {d.cargosConAcceso ? (
-                      <span className="pill pill--restricted">
-                        <LockIcon /> Solo algunos cargos
-                      </span>
-                    ) : (
-                      <span className={`pill ${comoSePublica(d).clase}`}>{comoSePublica(d).texto}</span>
-                    )}
-                  </td>
-                  <td className="col-opcional">{d.archivadoPor ?? <span className="table-muted">—</span>}</td>
-                  <td className="col-opcional">
-                    <button
-                      className="icon-btn"
-                      title="Ver ficha"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        abrirFicha(d)
-                      }}
-                    >
-                      <EyeIcon />
-                    </button>
+                    </td>
+                    <td className="num td-nowrap col-opcional">{fmt(d.fecha)}</td>
+                    <td>
+                      {/*
+                        LA COLUMNA DECÍA «Todos», y «todos» ahí eran los cargos
+                        de la junta: lo contrario de lo que se lee. Ahora dice
+                        hasta dónde sale, que es lo que alguien quiere comprobar
+                        de un vistazo cuando repasa el archivo.
+                      */}
+                      {d.cargosConAcceso ? (
+                        <span className="pill pill--restricted">
+                          <LockIcon /> Solo algunos cargos
+                        </span>
+                      ) : (
+                        <span className={`pill pill--llano ${comoSePublica(d).clase}`}>{comoSePublica(d).texto}</span>
+                      )}
+                    </td>
+                    <td className="col-opcional">{d.archivadoPor ?? <span className="table-muted">—</span>}</td>
+                    <td className="col-opcional">
+                      <button
+                        className="icon-btn"
+                        title="Ver ficha"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          abrirFicha(d)
+                        }}
+                      >
+                        <EyeIcon />
+                      </button>
+                    </td>
+                  </tr>
+              ))}
+              {visibles.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="table-empty">
+                    {filtered.length > 0 && viewAsCargo
+                      ? `Ningún documento visible para ${viewAsCargo}.`
+                      : 'No hay documentos que coincidan con la búsqueda.'}
                   </td>
                 </tr>
-            ))}
-            {visibles.length === 0 && (
-              <tr>
-                <td colSpan={6} className="table-empty">
-                  {filtered.length > 0 && viewAsCargo
-                    ? `Ningún documento visible para ${viewAsCargo}.`
-                    : 'No hay documentos que coincidan con la búsqueda.'}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="tabla-ficha__pie">
+          <span className="tabla-ficha__cuantos">{visibles.length} documento{visibles.length === 1 ? '' : 's'} a la vista</span>
+        </div>
       </div>
 
       {/* Ficha del documento */}

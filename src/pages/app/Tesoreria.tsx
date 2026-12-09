@@ -41,7 +41,7 @@
  * (`lib/catalogos.ts`), no constantes: cada hermandad lleva sus cuentas como
  * quiere, y una lista cerrada obligaría a meter todo en «Otros».
  */
-import { IconoMonedas, IconoEntra, IconoSale, IconoBalanza } from '../../components/Iconos'
+import { IconoMonedas, IconoEntra, IconoSale, IconoBalanza, IconoHecho } from '../../components/Iconos'
 import { llano } from '../../lib/buscar'
 import { sumaEuros, aCentimos } from '../../lib/format'
 import { useCallback, useDeferredValue, useMemo, useState, type FormEvent } from 'react'
@@ -225,12 +225,15 @@ export default function Tesoreria() {
   return (
     <div className="dash">
       <div className="dash-head dash-head--row">
-        <div>
+        <div className="dash-head__titulo">
+          <span className="dash-head__ic" aria-hidden="true"><IconoMonedas /></span>
+          <div>
           <p className="eyebrow">Tesorería</p>
           <h1>Caja, ingresos y gastos</h1>
           <p className="dash-head__lead">
             {movimientos.length} movimientos{hayDatosDeEjemplo() ? ' · datos de ejemplo mientras conectamos la base de datos' : ''}
           </p>
+        </div>
         </div>
         <div className="dash-head__actions">
           {/* Traer el libro de caja al lado de «nuevo movimiento»: es lo mismo
@@ -342,47 +345,68 @@ export default function Tesoreria() {
               type="button"
               aria-pressed={filter === f}
             >
+              {/*
+                EL DIBUJO DEL FILTRO, como en la propuesta. En una fila de
+                cinco pastillas iguales hay que leerlas todas para encontrar
+                «Gastos»; con la flecha hacia abajo se ve sin leer. El texto
+                SE QUEDA: el icono acompaña, no sustituye — quien no distinga
+                una flecha de otra sigue leyendo la palabra.
+              */}
+              {f === 'Ingreso' ? <IconoEntra />
+                : f === 'Gasto' ? <IconoSale />
+                : f === 'Pendiente' ? <IconoBalanza />
+                : f === 'Conciliado' ? <IconoHecho />
+                : null}
               {f === 'Todos' ? 'Todos' : f === 'Ingreso' ? 'Ingresos' : f === 'Gasto' ? 'Gastos' : f === 'Pendiente' ? 'Por conciliar' : 'Conciliados'}
             </button>
           ))}
         </div>
       </div>
 
+
+      <div className="tabla-ficha">
+        <div className="tabla-ficha__cabeza">
+          <h2 className="tabla-ficha__titulo">Movimientos <span className="tabla-ficha__cuenta">{filtered.length}</span></h2>
+        </div>
       <div className="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th className="col-opcional">Nº</th>
-              <th className="col-opcional">Fecha</th>
-              <th>Concepto</th>
-              <th className="col-opcional">Categoría</th>
-              <th className="col-opcional">Cuenta</th>
-              <th>Importe</th>
-              <th className="col-opcional">Estado</th>
-              <th className="col-opcional"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {/*
-              El cuerpo, memorizado: ver `tesoreria/FilasDeApuntes.tsx`. Con
-              tres mil apuntes eran 170 ms por tecla en el buscador.
-            */}
-            <FilasDeApuntes
-              filtered={paginado.pagina}
-              justAddedId={justAddedId}
-              setSelected={setSelected}
-              marcarConciliado={marcarConciliado}
-            />
-            {filtered.length === 0 && (
+          <table>
+            <thead>
               <tr>
-                <td colSpan={8} className="table-empty">
-                  No hay movimientos que coincidan con la búsqueda.
-                </td>
+                <th className="col-opcional">Nº</th>
+                <th className="col-opcional">Fecha</th>
+                <th>Concepto</th>
+                <th className="col-opcional">Categoría</th>
+                <th className="col-opcional">Cuenta</th>
+                <th>Importe</th>
+                <th className="col-opcional">Estado</th>
+                <th className="col-opcional"></th>
               </tr>
-            )}
-          </tbody>
-        </table>
-        <Paginador p={paginado} que="apuntes" />
+            </thead>
+            <tbody>
+              {/*
+                El cuerpo, memorizado: ver `tesoreria/FilasDeApuntes.tsx`. Con
+                tres mil apuntes eran 170 ms por tecla en el buscador.
+              */}
+              <FilasDeApuntes
+                filtered={paginado.pagina}
+                justAddedId={justAddedId}
+                setSelected={setSelected}
+                marcarConciliado={marcarConciliado}
+              />
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="table-empty">
+                    No hay movimientos que coincidan con la búsqueda.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="tabla-ficha__pie">
+          <span className="tabla-ficha__cuantos">{filtered.length} movimiento{filtered.length === 1 ? '' : 's'} con los filtros puestos</span>
+          <Paginador p={paginado} que="apuntes" />
+        </div>
       </div>
 
       {/* Justificante */}

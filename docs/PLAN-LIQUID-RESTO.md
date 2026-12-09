@@ -192,3 +192,48 @@ Cuando esté todo, un repaso de las interfaces buscando fallos: el barrido de
 una además, que es como han salido los fallos de verdad de esta ronda (el
 avatar invisible, la fila partida de «Donativos», la pastilla rellena de las
 filas en baja).
+
+## Archivo documental (mockup 13)
+
+«Actas, reglas y expedientes». Lo que añade sobre lo común:
+
+1. **Un icono grande y redondo a la izquierda del título de pantalla.** Es lo
+   primero de los trece dibujos que pone icono en la CABECERA DE PANTALLA, no
+   en una tarjeta. Si se adopta, va a las veintiocho.
+2. **Un raíl a la derecha** con dos paneles: «Próximos vencimientos» y
+   «Documentos recientes», con su enlace al archivo entero. Es el mismo patrón
+   de panel lateral de Informes, Campañas, Tienda y Eventos, así que entra con
+   esos (punto 5).
+3. En la fila: icono de documento, el tipo en pastilla, el acceso en pastilla
+   llana, quién lo archivó con su iconito, y menú «···».
+4. «Subir PDF» con icono, al extremo derecho de los filtros.
+
+## Mockups 34 a 37: la cabecera de pantalla con icono
+
+Área del hermano, Comunicados, Tesorería e Inventario. Los cuatro —y el de
+Archivo— traen lo mismo arriba a la izquierda: **un cuadradito grande y
+teñido con el dibujo de la pantalla**, y a su derecha el antetítulo en
+versalitas doradas, el título en serif y una frase de qué es esto.
+
+Son CINCO dibujos de trece con la misma pieza, así que es común y va a las
+veintiocho pantallas, no a cuatro.
+
+Lo demás que traen, y que ya está en marcha o apuntado:
+
+  · Las cifras en tarjetas con icono (hecho).
+  · Los filtros con icono (punto 4, en marcha).
+  · La tabla en tarjeta (punto 1, pendiente).
+  · Dos botones de cabecera con icono, uno de línea y otro burdeos.
+
+Lo nuevo de cada uno:
+
+  · **TESORERÍA** — ocho cifras en dos filas, la del saldo RELLENA en
+    burdeos (es la que manda), y un panel de gráfica «Evolución del saldo»
+    al lado de las cifras. En la tabla, un iconito por celda de categoría y
+    de cuenta.
+  · **INVENTARIO** — el icono de pantalla en redondo en vez de cuadrado.
+  · **COMUNICADOS** — filtros por canal con su dibujo (email, SMS,
+    WhatsApp, push, redes) y un iconito de canal por fila.
+  · **ÁREA DEL HERMANO** — pestañas con subrayado en vez de pastilla, el
+    carné de hermano en tarjeta oscura, y raíl derecho con calendario y
+    papeletas.
