@@ -220,7 +220,9 @@ const NAV: NavGroup[] = [
       { to: '/app/campanas', label: 'Campañas y proyectos', icon: ic.campanas, modulo: 'campanas' },
       { to: '/app/archivo', label: 'Archivo documental', icon: ic.archivo, modulo: 'archivo' },
       { to: '/app/comunicados', label: 'Comunicados', icon: ic.comunicados, modulo: 'comunicados' },
-      { to: '/app/web', label: 'Web pública', icon: ic.web, modulo: 'web' },
+      /* «Web», a secas: es una pestaña de la barra de abajo, donde el sitio
+         se mide en píxeles, y «pública» no distingue de nada —no hay otra—. */
+      { to: '/app/web', label: 'Web', icon: ic.web, modulo: 'web' },
       { to: '/app/informes', label: 'Informes', icon: ic.informes, modulo: 'informes' },
     ],
   },

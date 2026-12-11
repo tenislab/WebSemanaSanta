@@ -34,7 +34,7 @@ const GRUPOS: { clave: string; label: string; rutas: string[] }[] = [
   {
     clave: 'secretaria',
     label: 'Secretaría',
-    rutas: ['/app/papeletas', '/app/comunicados', '/app/archivo', '/app/informes', '/app/web'],
+    rutas: ['/app/papeletas', '/app/comunicados', '/app/archivo', '/app/informes'],
   },
   {
     clave: 'tesoreria',
@@ -44,7 +44,7 @@ const GRUPOS: { clave: string; label: string; rutas: string[] }[] = [
 ]
 
 /** Las que van solas, en su sitio exacto de la barra. */
-const SUELTAS = ['/app', '/app/hermanos', '/app/cortejo']
+const SUELTAS = ['/app', '/app/hermanos', '/app/web', '/app/cortejo']
 
 export type RanuraDeLaBarra =
   | { tipo: 'sola'; seccion: SeccionDeLaBarra }
@@ -77,12 +77,26 @@ export function ranurasDeLaBarra(secciones: SeccionDeLaBarra[]): RanuraDeLaBarra
     }
   }
 
-  // 3. Cortejo, después de los grupos: es de temporada, no de todos los días.
+  /*
+   * 3. LA WEB, SOLA Y CON SU SITIO.
+   *
+   * Estaba dentro de «Secretaría», con Papeletas, Comunicados, Archivo e
+   * Informes. No es lo mismo: aquellas cuatro son papeleo de puertas adentro
+   * y la web es la cara que ve todo el mundo. Y se toca a menudo —un culto
+   * nuevo, una noticia, el cartel—, así que esconderla a dos toques era
+   * cobrarle un peaje a lo que más se abre de ese grupo.
+   *
+   * Va DESPUÉS de los grupos y ANTES de Cortejo, que es de temporada.
+   */
+  const web = porRuta.get('/app/web')
+  if (web) { ranuras.push({ tipo: 'sola', seccion: web }); colocadas.add('/app/web') }
+
+  // 4. Cortejo, al final: es de temporada, no de todos los días.
   const cortejo = porRuta.get('/app/cortejo')
   if (cortejo) { ranuras.push({ tipo: 'sola', seccion: cortejo }); colocadas.add('/app/cortejo') }
 
   /*
-   * 4. Y «Más» con TODO lo que no haya caído en ningún sitio. Es el `else` que
+   * 5. Y «Más» con TODO lo que no haya caído en ningún sitio. Es el `else` que
    * hace que una pantalla nueva sea alcanzable el día que se añade, aunque
    * nadie se acuerde de volver aquí.
    */

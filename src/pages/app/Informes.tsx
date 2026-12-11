@@ -835,6 +835,13 @@ export default function Informes() {
 
       <Drawer
         open={!!selected}
+        /*
+          ANCHO, como la ficha del hermano. Dentro va una tabla de cinco o
+          seis columnas, y en los 440 px del panel estrecho cada nombre se
+          partía en tres renglones y la última columna se quedaba cortada en
+          el canto. Un informe se abre para LEERLO.
+        */
+        ancho="ancho"
         onClose={() => setSelected(null)}
         title={selected?.titulo ?? ''}
         subtitle={selected ? selected.modulo : undefined}
@@ -868,7 +875,14 @@ export default function Informes() {
                 </div>
               ))}
             </div>
-            <div className="table-card table-card--in-drawer">
+            {/*
+              `TablaAncha` y no un `div` a secas: aun con el panel ancho, un
+              informe de ocho columnas sigue sin caber, y lo que había era una
+              tabla que se deslizaba SIN DECIRLO —la última columna salía
+              cortada en el canto y nada sugería que hubiera más—. Es el mismo
+              caso que la tabla de permisos de Personal, y la misma pieza.
+            */}
+            <TablaAncha nombre={selected.titulo} className="table-card--in-drawer">
               <table>
                 <thead>
                   <tr>
@@ -887,7 +901,7 @@ export default function Informes() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TablaAncha>
           </div>
         )}
       </Drawer>

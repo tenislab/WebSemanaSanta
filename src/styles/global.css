@@ -2744,8 +2744,13 @@ span.logo-mark img { width: 100%; height: 100%; }
 }
 /* Con tres o más acciones no caben en una fila de 440 px, y envolviéndolas
    quedaba una escalera de botones de tres anchos distintos. Se apilan a lo
-   ancho, con la principal abajo: se lee de un vistazo y se pulsa mejor. */
-.drawer__foot:has(> :nth-child(3)) {
+   ancho, con la principal abajo: se lee de un vistazo y se pulsa mejor.
+
+   PERO SOLO EN EL PANEL ESTRECHO. En el ancho hay 640, y las tres acciones de
+   Informes —«Exportar CSV», «Exportar Excel», «Imprimir / PDF»— miden unos
+   430 con sus huecos: caben de sobra en una fila, y apiladas ocupaban tres
+   renglones de botones gigantes por un problema que allí no existe. */
+.drawer:not(.drawer--ancho) .drawer__foot:has(> :nth-child(3)) {
   flex-direction: column; align-items: stretch; justify-content: flex-start;
 }
 
@@ -2845,6 +2850,36 @@ span.logo-mark img { width: 100%; height: 100%; }
 .settings-card__head--ic { justify-content: flex-start; gap: 0.7rem; }
 .settings-card__head--ic > :last-child:not(.settings-card__title):not(.settings-card__ic) { margin-left: auto; }
 .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+/*
+  LAS DOS COLUMNAS, CUADRADAS POR BANDAS.
+  ---------------------------------------------------------------------------
+  Cada `.form-row` es una columna flexible de tres cosas: rótulo, campo y
+  ayuda. Puestas una al lado de otra, si el rótulo de la izquierda cabe en una
+  línea y el de la derecha en dos, el campo de la derecha baja — y los dos
+  campos, que es lo que se mira, quedan a alturas distintas.
+
+  Medido en la ficha del artículo de la tienda: «IVA (%)» ocupa una línea y
+  «Avisar cuando queden menos de» ocupa dos, así que una caja salía cincuenta
+  píxeles por debajo de la otra y la fila se leía como dos filas a medias.
+
+  `subgrid` lo arregla de raíz: las tres bandas —rótulo, campo, ayuda— se
+  comparten entre las dos columnas, así que el rótulo alto estira la banda del
+  rótulo y los dos campos siguen alineados.
+
+  Y DONDE NO HAYA `subgrid` no pasa nada: la regla entera se ignora y queda
+  exactamente lo de antes. Por eso va así y no con alturas mínimas a mano, que
+  sí habrían estirado todos los formularios de la aplicación.
+*/
+@supports (grid-template-rows: subgrid) {
+  .form-grid-2 { align-items: start; }
+  .form-grid-2 > .form-row {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    gap: 0.4rem;
+    align-content: start;
+  }
+}
 
 .tramos-card { max-width: 1180px; margin-top: 1.1rem; }
 /*
@@ -3984,22 +4019,81 @@ span.logo-mark img { width: 100%; height: 100%; }
 input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--warn-fg); }
 
 /* CMS de la web: pestañas, layout con vista previa, chips de páginas */
-/* Editor de la web: raíl de secciones · panel de edición · vista previa.
-   La vista previa manda: es lo que se está haciendo, y antes iba encajonada en
-   400 px mientras los formularios se comían la pantalla. */
+/*
+  EDITOR DE LA WEB: dos filas de pestañas arriba, y debajo el panel de edición
+  junto a la vista previa.
+
+  LA VISTA PREVIA MANDA: es lo que se está haciendo. Antes iba encajonada en
+  400 px mientras los formularios se comían la pantalla, y además había un
+  raíl de secciones a la izquierda comiéndose otras 13rem. Con las pestañas
+  arriba, esas 13rem vuelven a donde se miran.
+*/
 .cms-layout {
   display: grid;
-  grid-template-columns: 13rem minmax(0, 27rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
   gap: 1.4rem;
   align-items: start;
 }
-@media (max-width: 1400px) { .cms-layout { grid-template-columns: 13rem minmax(0, 25rem) minmax(0, 1fr); } }
-@media (max-width: 1180px) { .cms-layout { grid-template-columns: 13rem minmax(0, 1fr); } }
-@media (max-width: 820px) { .cms-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1400px) { .cms-layout { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); } }
+@media (max-width: 1180px) { .cms-layout { grid-template-columns: minmax(0, 1fr); } }
 .cms-editor { min-width: 0; display: flex; flex-direction: column; gap: 1.1rem; }
 .cms-editor .settings-card { margin: 0; }
 
-/* Raíl de secciones */
+/*
+  LAS DOS FILAS DE PESTAÑAS.
+  ---------------------------------------------------------------------------
+  Arriba los tres grupos; abajo las secciones del grupo abierto. Veintitrés
+  pastillas en una sola fila ya se probaron aquí: se partían en dos líneas y
+  no se encontraba nada. Lo más largo que sale ahora son las dieciséis de
+  «Contenido».
+
+  LA FILA DE ARRIBA PESA MÁS QUE LA DE ABAJO, y se ve: va sobre una línea que
+  la separa, y la de abajo queda hundida. Sin eso, dos filas de pastillas
+  iguales se leen como una sola fila partida —el problema de antes otra vez,
+  con más pasos—.
+*/
+.cms-pestanas { margin: 0 0 1.4rem; }
+.cms-pestanas__grupos {
+  display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.cms-pestanas__buscar {
+  flex: 0 1 15rem; margin-left: auto;
+  padding: 0.4rem 0.7rem; font: inherit; font-size: 0.84rem;
+  background: var(--bg-sunken); color: var(--text);
+  border: 1px solid var(--line); border-radius: 9px;
+}
+.cms-pestanas__buscar:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--ring); }
+.cms-pestanas__secciones {
+  display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;
+  padding: 0.7rem 0 0;
+}
+/* Las de abajo, más pequeñas que las de arriba: son el segundo nivel y tienen
+   que leerse como tal. */
+.cms-pestanas__secciones .chip { font-size: 0.82rem; padding: 0.34rem 0.7rem; }
+.cms-pestanas__ic { flex: none; width: 15px; height: 15px; display: inline-flex; opacity: 0.85; }
+.cms-pestanas__ic svg { width: 100%; height: 100%; display: block; }
+.chip--active .cms-pestanas__ic { opacity: 1; }
+/* El punto de «todavía sin contenido»: media razón para abrir esta pantalla. */
+.cms-pestanas__punto {
+  flex: none; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--gold);
+}
+.cms-pestanas__vacio { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+
+/*
+  EL RAÍL VERTICAL DE SECCIONES — que ya NO lo usa la web, pero sí Ajustes.
+  ---------------------------------------------------------------------------
+  Nació aquí, para el editor de la web, y la web ha pasado a dos filas de
+  pestañas. Ajustes se queda con él, y con motivo: allí las secciones son
+  nueve y no veintitrés, y cada una es una pantalla de formulario largo, no
+  una cara de lo mismo. Un índice a la izquierda es lo que se quiere.
+
+  Se queda con su nombre de cuando era de la web porque es el nombre que está
+  escrito en `Configuracion.tsx`, y renombrarlo por limpieza es cambiar dos
+  ficheros para que una clase se llame distinto.
+*/
 .cms-rail {
   position: sticky;
   top: 1rem;
@@ -4058,7 +4152,6 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
   flex: none; width: 6px; height: 6px; border-radius: 50%;
   background: var(--gold);
 }
-
 /* En estrecho, el raíl es una tira horizontal que se desplaza. */
 @media (max-width: 820px) {
   .cms-rail {
@@ -4073,6 +4166,19 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
   .cms-rail__titulo { display: none; }
   .cms-rail__item { width: auto; white-space: nowrap; border: 1px solid var(--line); }
   .cms-rail__label { flex: none; }
+}
+/*
+  EN MÓVIL, LA SEGUNDA FILA SE DESLIZA EN VEZ DE PARTIRSE. Dieciséis pastillas
+  envueltas en una pantalla de 390 px son seis renglones: la pantalla empieza
+  por un índice y el editor queda debajo del pliegue.
+*/
+@media (max-width: 820px) {
+  .cms-pestanas__secciones {
+    flex-wrap: nowrap; overflow-x: auto;
+    padding-bottom: 0.3rem; scrollbar-width: thin;
+  }
+  .cms-pestanas__secciones .chip { flex: none; white-space: nowrap; }
+  .cms-pestanas__buscar { flex: 1 1 100%; margin-left: 0; order: 3; }
 }
 
 .cms-preview {
@@ -5078,6 +5184,8 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .stat-tile__label--warn { color: var(--warn-fg); font-weight: 600; }
 .stat-grid--3 { grid-template-columns: repeat(3, 1fr); }
 .eventos-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.2rem; align-items: start; }
+/* Cada columna apila lo suyo con el mismo aire que separa las columnas. */
+.eventos-layout__col { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
 
 .eventos-cal__head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.9rem; }
 .eventos-cal__head h2 { font-size: 1.05rem; font-weight: 600; text-transform: capitalize; }
@@ -5150,6 +5258,25 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 .evento-tipo--cabildo { --tipo: #4c7dad; background: var(--tipo); }
 .evento-tipo--caridad { --tipo: #4ca464; background: var(--tipo); }
 .evento-tipo--otro { --tipo: var(--piedra-500, #8b8378); background: var(--tipo); }
+/*
+  EL CUADRADITO DE LA FICHA DEL EVENTO, CON EL COLOR DE SU TIPO.
+  ---------------------------------------------------------------------------
+  No hace falta un dibujo por tipo —culto, cabildo, salida, caridad— y además
+  sería un vocabulario nuevo de cuatro dibujos que no significan nada fuera de
+  esta pantalla. El tipo YA se distingue por su color, en la pastilla y en el
+  punto del calendario; aquí se usa el mismo color y el dibujo es el del
+  calendario, que es lo que es: un acto en una fecha.
+
+  Hace falta esta regla porque las clases `.evento-tipo--*` traen un fondo
+  MACIZO: nacieron para la pastilla, donde el color es el fondo. Aquí el color
+  tiñe, con la misma receta del 15 % que los demás cuadraditos de la casa.
+  Dos clases para ganarle a la de una.
+*/
+.ficha-hero__avatar.ficha-hero__avatar--tipo {
+  background: color-mix(in srgb, var(--tipo, var(--accent-text)) 15%, var(--bg-sunken));
+  border-color: color-mix(in srgb, var(--tipo, var(--accent-text)) 30%, var(--line));
+  color: color-mix(in srgb, var(--tipo, var(--text)) 72%, var(--text));
+}
 .eventos-cal__leyenda {
   display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.8rem;
   font-size: 0.74rem; color: var(--text-muted);
@@ -5683,8 +5810,22 @@ label.icon-btn { display: inline-grid; place-items: center; cursor: pointer; }
 /* =========================================================================
    Informes — resumen y tabla dentro del drawer, y documento de impresión
    ========================================================================= */
+/*
+  LAS CIFRAS DENTRO DE UN PANEL LATERAL, EN DOS COLUMNAS.
+  ---------------------------------------------------------------------------
+  Y AQUÍ HABÍA UN FALLO QUE SE VEÍA EN LA FOTO. `.stat-tile` lleva una raya a
+  la izquierda que la separa de la anterior, y `.stat-grid` se la quita a la
+  PRIMERA, que en cuatro columnas es exactamente la que sobra.
+
+  En dos columnas no: la raya sobra en toda la columna izquierda, no solo en
+  la celda de arriba. Medido en el panel de Informes, con seis cifras: la
+  primera fila salía bien y de la segunda en adelante las de la izquierda
+  llevaban una raya suelta y un sangrado que no tenían las de arriba. Parecía
+  que la rejilla estuviera rota, y lo estaba.
+*/
 .stat-grid--compact { grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin: 1rem 0; }
 .stat-grid--compact .stat-tile { padding: 0.8rem 0.9rem; }
+.stat-grid--compact > .stat-tile:nth-child(odd) { border-left: 0; padding-left: 0; }
 .stat-grid--compact .stat-tile__value { font-size: 1.3rem; }
 
 .table-card--in-drawer { overflow-x: auto; max-width: 100%; }
@@ -7910,6 +8051,32 @@ html:has(.sitio) { scroll-behavior: smooth; }
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+/*
+  LA MISMA CABECERA DE FICHA, PARA LO QUE NO ES UNA PERSONA.
+  ---------------------------------------------------------------------------
+  `.ficha-hero` nació para el hermano: avatar redondo con sus iniciales, quién
+  es y sus pastillas. Al llevarla a los demás paneles —una papeleta, un
+  documento, un informe, una campaña, un evento, un artículo— hace falta algo
+  en el sitio del avatar, y unas iniciales de «Boletín de Cuaresma 2026» no
+  dicen nada.
+
+  Va el DIBUJO de lo que es, en el mismo cuadradito que ya llevan la cabecera
+  de la pantalla (`.dash-head__ic`) y la de cada tarjeta (`.settings-card__ic`):
+  mismo tinte al 15 %, mismo radio. Así el panel se abre enseñando el mismo
+  dibujo por el que se ha llegado hasta él.
+
+  REDONDO PARA LAS PERSONAS, CUADRADO PARA LAS COSAS. No es capricho: en la
+  misma aplicación conviven las dos —en Papeletas el panel lleva el dibujo de
+  la papeleta y dentro sale el avatar del hermano—, y la forma es lo que las
+  distingue de un vistazo sin leer.
+*/
+.ficha-hero__avatar--icono {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tono, var(--accent-text)) 15%, var(--bg-sunken));
+  border-color: color-mix(in srgb, var(--tono, var(--accent-text)) 28%, var(--line));
+  color: var(--tono, var(--accent-text));
+}
+.ficha-hero__avatar--icono svg { width: 21px; height: 21px; }
 .ficha-hero__quien { min-width: 0; }
 .ficha-hero__quien b { display: block; font-size: 1rem; line-height: 1.25; }
 .ficha-hero__quien small {
@@ -7919,6 +8086,10 @@ html:has(.sitio) { scroll-behavior: smooth; }
   color: var(--text-muted);
 }
 .ficha-hero__pills { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
+/* El lugar, con su chincheta: el dibujo alineado con la línea de texto y
+   del tamaño de la letra pequeña, no del de un icono de botón. */
+.ficha-hero__lugar { display: flex; align-items: center; gap: 0.3rem; }
+.ficha-hero__lugar svg { width: 13px; height: 13px; flex: none; }
 .ficha-cumple {
   margin: -0.5rem 0 1rem;
   padding: 0.5rem 0.75rem;

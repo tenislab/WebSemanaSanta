@@ -9,6 +9,8 @@ import type { MensajeWeb } from './mensajesWeb'
 import { isSupabaseConfigured, supabase } from './supabase'
 import { modoDemoActivo } from './demo'
 import { resumenMensaje } from './mensajesWeb'
+import type { Comunicado } from '../data/comunicados'
+import { hoyIso } from './hoy'
 
 /**
  * TODO LO QUE ESPERA A QUE LA JUNTA HAGA ALGO, EN UN SOLO SITIO.
@@ -67,6 +69,31 @@ export type TipoAviso =
    * hermandad publica un «escríbenos» y no contesta.
    */
   | 'mensajeWeb'
+  /*
+   * EL COMUNICADO PROGRAMADO AL QUE YA LE TOCABA SALIR.
+   *
+   * ESTE FALTABA, Y FALTABA DE LA PEOR MANERA POSIBLE: el numerito del menú
+   * YA LO CONTABA —está en `supabase/contador-de-avisos.sql`, la séptima
+   * cuenta— y esta pantalla no sabía enseñarlo. O sea que la barra decía «2»
+   * y al entrar ponía «No hay nada esperando».
+   *
+   * Un contador que dice que hay algo y una pantalla que dice que no es peor
+   * que no tener contador: la primera vez se busca, la segunda se desconfía y
+   * la tercera se deja de mirar el número — y con él se dejan de mirar las
+   * altas y las bajas, que son las que de verdad tienen a alguien esperando.
+   *
+   * Es el fallo de las DOS VERDADES, que este proyecto ya conocía en la miga
+   * de pan y en la barra de abajo, y que aquí se coló porque las dos cuentas
+   * viven en sitios distintos —una en SQL, otra en TypeScript— y nada las
+   * obligaba a cuadrar. Ahora sí: ver `TIPOS_QUE_CUENTA_LA_BASE`.
+   *
+   * No se resuelve desde aquí: para mandarlo hace falta el censo entero con
+   * sus cuotas resueltas, y eso solo está cargado en Comunicados (el porqué,
+   * en `src/lib/envioProgramado.ts`). Así que el aviso LLEVA ALLÍ, que es
+   * justo lo que hace falta: el comunicado sale en cuanto alguien abre esa
+   * pantalla.
+   */
+  | 'comunicadoProgramado'
 
 export interface Aviso {
   /** Único entre todos los tipos: el mismo id puede existir en dos tablas. */
@@ -109,6 +136,27 @@ export interface FuentesDeAvisos {
    * que solo quiera el número del menú— sigue funcionando igual.
    */
   mensajesWeb?: MensajeWeb[]
+  /**
+   * Los comunicados, para saber a cuáles ya les tocaba salir. Opcional, como
+   * los mensajes: quien no los pase sigue funcionando igual.
+   */
+  comunicados?: Comunicado[]
+}
+
+/**
+ * Un comunicado programado al que ya le tocaba salir.
+ *
+ * LA MISMA REGLA QUE EN SQL, palabra por palabra: estado «Programado», con
+ * fecha puesta, y la fecha ya pasada o es hoy. Si las dos se separan, vuelve
+ * el problema que esto viene a arreglar — el numerito contando una cosa y la
+ * pantalla enseñando otra.
+ *
+ * Las fechas son cadenas ISO «YYYY-MM-DD» en las dos puntas, así que se
+ * comparan como texto y da el mismo resultado que compararlas como fechas,
+ * sin zona horaria de por medio.
+ */
+export function comunicadoVencido(c: Comunicado, hoy: string): boolean {
+  return c.estado === 'Programado' && !!c.fechaProgramada && c.fechaProgramada <= hoy
 }
 
 function nombreDe(hermanos: Hermano[], id: string | undefined): string {
@@ -316,6 +364,34 @@ export function avisosPendientes(f: FuentesDeAvisos): Aviso[] {
   }
 
   /*
+   * --- LOS COMUNICADOS PROGRAMADOS A LOS QUE YA LES TOCABA SALIR ---
+   *
+   * Lo contaba la base y esta pantalla no lo sabía enseñar: el numerito decía
+   * «2» y aquí ponía «No hay nada esperando». Ver el comentario largo de
+   * `comunicadoProgramado` en el tipo.
+   *
+   * Uno por comunicado y no uno agrupado, para que la cuenta de aquí sea
+   * EXACTAMENTE la de la base: aquella suma filas.
+   */
+  {
+    const hoy = hoyIso()
+    for (const c of (f.comunicados ?? []).filter((x) => comunicadoVencido(x, hoy))) {
+      avisos.push({
+        id: `comunicado:${c.id}`,
+        tipo: 'comunicadoProgramado',
+        titulo: `«${c.titulo}» tenía que haber salido`,
+        detalle: `Programado para el ${c.fechaProgramada} · ${c.canal} · ${c.destinatarios}`,
+        fecha: c.fechaProgramada ?? '',
+        refId: c.id,
+        /* No se manda desde aquí —hace falta el censo entero— pero sale solo
+           en cuanto alguien abre Comunicados. El botón dice eso. */
+        aceptar: 'Abrir Comunicados',
+        donde: '/app/comunicados',
+      })
+    }
+  }
+
+  /*
    * Lo más reciente arriba. Las fechas de esta aplicación vienen en formatos
    * distintos según de dónde salgan («18 ene 2026», ISO, un año suelto), así
    * que no se pueden comparar como fechas sin equivocarse: se ordena por tipo
@@ -332,6 +408,9 @@ export function avisosPendientes(f: FuentesDeAvisos): Aviso[] {
     peticionPapeleta: 4,
     pagoPapeleta: 5,
     pagoCuota: 6,
+    /* El último: no hay nadie esperando respuesta, hay un trabajo que se hace
+       solo en cuanto alguien pasa por Comunicados. */
+    comunicadoProgramado: 7,
   }
   return avisos.sort(
     (a, b) => PRIORIDAD[a.tipo] - PRIORIDAD[b.tipo] || a.titulo.localeCompare(b.titulo, 'es'),
@@ -383,6 +462,40 @@ export async function contarAvisosQueEsperan(): Promise<number> {
  * contado en la función de la base o aquí. Así, añadir un tipo nuevo obliga a
  * decidir de qué lado va en vez de que se quede fuera sin que nadie lo note.
  */
+/**
+ * LOS TIPOS QUE **SÍ** CUENTA LA BASE, con la tabla de la que los saca.
+ *
+ * ============================================================================
+ * POR QUÉ EXISTE ESTA LISTA
+ * ============================================================================
+ *
+ * Porque faltaba, y costó un fallo que llegó reportado así: «ha dejado de
+ * funcionar, dice que hay dos pero no se ve nada». Y era eso exactamente: la
+ * base contaba SIETE cosas y esta pantalla solo sabía enseñar SEIS. Los
+ * comunicados programados a los que ya les tocaba salir entraban en el
+ * numerito y no estaban en `TipoAviso`, así que la barra decía «2» y la
+ * pantalla decía «No hay nada esperando».
+ *
+ * `NO_CUENTAN_EN_EL_MENU` ya vigilaba una dirección —un tipo de la aplicación
+ * que no entra en el número— pero NO LA CONTRARIA, que es la que duele: algo
+ * que la base cuenta y la pantalla no sabe enseñar. Con las dos listas, cada
+ * tipo tiene que estar en una o en otra, y añadir uno obliga a decidir de qué
+ * lado va en vez de quedarse fuera sin que nadie lo note.
+ *
+ * El valor es el nombre de la tabla en `supabase/contador-de-avisos.sql`, para
+ * que la prueba pueda comprobar que esa cuenta existe de verdad allí y no solo
+ * aquí.
+ */
+export const TIPOS_QUE_CUENTA_LA_BASE: Partial<Record<TipoAviso, string>> = {
+  altaHermano: 'solicitudes_alta',
+  bajaPedida: 'hermanos',
+  mensajeWeb: 'mensajes_web',
+  pagoCuota: 'cuotas',
+  pagoPapeleta: 'papeletas',
+  peticionPapeleta: 'solicitudes_papeleta',
+  comunicadoProgramado: 'comunicados',
+}
+
 export const NO_CUENTAN_EN_EL_MENU: Partial<Record<TipoAviso, string>> = {
   /*
    * «Hermanos sin cuota» no es algo que HAYA LLEGADO: es un estado de la
@@ -409,6 +522,7 @@ export function avisosPorTipo(avisos: Aviso[]): { tipo: TipoAviso; titulo: strin
     pagoPapeleta: 'Pagos de papeleta por confirmar',
     pagoCuota: 'Pagos de cuota por confirmar',
     mensajeWeb: 'Mensajes desde la web',
+    comunicadoProgramado: 'Comunicados programados sin salir',
   }
   /*
    * LAS BAJAS VAN LAS SEGUNDAS, justo detrás de quien quiere entrar.
@@ -421,6 +535,7 @@ export function avisosPorTipo(avisos: Aviso[]): { tipo: TipoAviso; titulo: strin
   const orden: TipoAviso[] = [
     'altaHermano', 'bajaPedida', 'mensajeWeb',
     'sinCuota', 'peticionPapeleta', 'pagoPapeleta', 'pagoCuota',
+    'comunicadoProgramado',
   ]
   return orden
     .map((tipo) => ({ tipo, titulo: NOMBRES[tipo], avisos: avisos.filter((a) => a.tipo === tipo) }))

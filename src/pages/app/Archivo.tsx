@@ -554,21 +554,40 @@ export default function Archivo() {
             const visible = canView(selected, viewAsCargo)
             return (
               <div className="ficha">
-                <div className="ficha__row">
-                  <span className="pill pill--info">{selected.categoria}</span>
-                  {selected.cargosConAcceso && (
-                    <span className="pill pill--restricted">
-                      <LockIcon /> Solo algunos cargos
-                    </span>
-                  )}
-                  {/* Y hasta dónde sale, aquí también: es la pastilla que hay
-                      que poder mirar antes de mandarle el enlace a alguien. */}
-                  {!selected.cargosConAcceso && (
-                    <span className={`pill ${comoSePublica(selected).clase}`}>
-                      {comoSePublica(selected).texto}
-                    </span>
-                  )}
-                </div>
+                {/*
+                  LA CABECERA DE LA FICHA, la misma pieza que en el hermano.
+                  Antes el panel se abría con una fila de pastillas sueltas
+                  flotando sobre el primer dato, sin nada que dijera qué clase
+                  de papel es esto más allá de una pastilla pequeña.
+
+                  El cuadradito lleva el MISMO dibujo que la pastilla de filtro
+                  por la que probablemente se ha llegado hasta aquí, y es
+                  cuadrado y no redondo porque esto es una cosa, no una
+                  persona: ver `.ficha-hero__avatar--icono`.
+                */}
+                <header className="ficha-hero">
+                  <span className="ficha-hero__avatar ficha-hero__avatar--icono" aria-hidden="true">
+                    {iconoDeCategoria(selected.categoria)}
+                  </span>
+                  <div className="ficha-hero__quien">
+                    <b>{selected.categoria}</b>
+                    <small>{etiquetaFecha(selected.categoria)}: {fmt(selected.fecha)}</small>
+                    <div className="ficha-hero__pills">
+                      {selected.cargosConAcceso && (
+                        <span className="pill pill--restricted">
+                          <LockIcon /> Solo algunos cargos
+                        </span>
+                      )}
+                      {/* Y hasta dónde sale: es la pastilla que hay que poder
+                          mirar antes de mandarle el enlace a alguien. */}
+                      {!selected.cargosConAcceso && (
+                        <span className={`pill ${comoSePublica(selected).clase}`}>
+                          {comoSePublica(selected).texto}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </header>
 
                 {!visible && (
                   <div className="banner-inline banner-inline--warn">
@@ -579,10 +598,12 @@ export default function Archivo() {
 
                 {visible && (
                   <dl className="ficha__list">
-                    <div>
-                      <dt>{etiquetaFecha(selected.categoria)}</dt>
-                      <dd>{fmt(selected.fecha)}</dd>
-                    </div>
+                    {/* La fecha de publicación NO se repite aquí: está en la
+                        cabecera de la ficha, dos centímetros más arriba.
+                        Medido en la foto —«Fecha de publicación: 01 feb 2026»
+                        salía dos veces seguidas—, que es lo que pasa al
+                        añadir una cabecera encima de una lista que ya lo
+                        decía todo. */}
                     <div>
                       <dt>Incorporado el</dt>
                       <dd>{fmt(selected.fechaAlta)}</dd>

@@ -329,6 +329,20 @@ export default function WebPublica() {
 
   const [busca, setBusca] = useState('')
   /** El raíl filtrado por lo que se busque: por el nombre o por sus palabras. */
+  /*
+   * EN QUÉ GRUPO ESTÁ LA PESTAÑA ABIERTA.
+   *
+   * No se guarda aparte: se DEDUCE de la pestaña. Guardarlo como un estado
+   * más era tener dos verdades —se entra por un aviso a «Buzón de la web» y
+   * el grupo seguiría marcando «Aspecto»— y la primera vez que discrepan,
+   * la fila de arriba miente.
+   */
+  const grupoDeLaPestana = useMemo(
+    () => GRUPOS_PESTANAS.find((g) => g.items.some((it) => it.id === pestana))?.titulo
+      ?? GRUPOS_PESTANAS[0].titulo,
+    [pestana],
+  )
+
   const gruposFiltrados = useMemo(() => {
     const q = sinAcentos(busca)
     if (!q) return GRUPOS_PESTANAS
@@ -414,47 +428,89 @@ export default function WebPublica() {
 
       <AvisosWeb avisos={avisos} irA={setPestana} />
 
-      <div className="cms-layout">
-        {/* Raíl de secciones. En pantalla estrecha se vuelve una fila que se
-            desplaza a lo ancho, sin partirse en dos líneas. */}
-        <nav className="cms-rail" aria-label="Secciones de la web">
-          <div className="cms-rail__buscar">
-            <input
-              type="search"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar sección…"
-              aria-label="Buscar una sección del editor"
-              onKeyDown={(e) => {
-                // Enter abre la primera que salga: buscar y tener que apuntar
-                // con el ratón es media búsqueda.
-                if (e.key !== 'Enter') return
-                const primera = gruposFiltrados[0]?.items[0]
-                if (primera) { setPestana(primera.id); setBusca('') }
-              }}
-            />
-          </div>
-          {gruposFiltrados.length === 0 && <p className="cms-rail__vacio">Nada con «{busca}».</p>}
-          {gruposFiltrados.map((g) => (
-            <div className="cms-rail__grupo" key={g.titulo}>
-              <p className="cms-rail__titulo">{g.titulo}</p>
-              {g.items.map((it) => (
-                <button
-                  key={it.id}
-                  type="button"
-                  className={`cms-rail__item${pestana === it.id ? ' cms-rail__item--on' : ''}`}
-                  onClick={() => setPestana(it.id)}
-                  aria-current={pestana === it.id ? 'true' : undefined}
-                >
-                  <span className="cms-rail__ic" aria-hidden="true">{it.icono}</span>
-                  <span className="cms-rail__label">{it.label}</span>
-                  {vacias.has(it.id) && <span className="cms-rail__punto" title="Todavía sin contenido" />}
-                </button>
-              ))}
-            </div>
-          ))}
-        </nav>
+      {/*
+        LAS SECCIONES, EN PESTAÑAS Y NO EN UNA LISTA.
+        ---------------------------------------------------------------------
+        Eran un raíl vertical a la izquierda. Funcionaba, pero se leía como un
+        índice —veintitrés renglones que hay que recorrer— y no como lo que es:
+        las caras de una misma pantalla, que es lo que ya son Tienda, Cuotas y
+        la ficha del hermano.
 
+        Y VEINTITRÉS EN UNA FILA NO CABEN: eso ya se probó aquí y se partía en
+        dos líneas donde no se encontraba nada. Por eso van en DOS NIVELES, que
+        es como se arregla sin volver al problema: arriba los tres grupos
+        —Aspecto, Contenido, Datos—, abajo las secciones del grupo abierto. Lo
+        más largo que sale son las dieciséis de «Contenido», y a un clic de
+        distancia.
+
+        Pulsar un grupo ABRE SU PRIMERA SECCIÓN. Un grupo que solo cambia la
+        fila de abajo y no lleva a ninguna parte cobra dos toques por lo que
+        debería costar uno.
+      */}
+      <nav className="cms-pestanas" aria-label="Secciones de la web">
+        <div className="cms-pestanas__grupos">
+          {GRUPOS_PESTANAS.map((g) => (
+            <button
+              key={g.titulo}
+              type="button"
+              className={`chip${!busca && grupoDeLaPestana === g.titulo ? ' chip--active' : ''}`}
+              aria-pressed={!busca && grupoDeLaPestana === g.titulo}
+              onClick={() => { setBusca(''); setPestana(g.items[0].id) }}
+            >
+              {g.titulo}
+              <small>{g.items.length}</small>
+            </button>
+          ))}
+          {/* El buscador se queda: con veintitrés secciones, dar con
+              «itinerario» sin acordarse de que vive en «Estación de
+              penitencia» ahorra recorrer las tres filas. */}
+          <input
+            type="search"
+            className="cms-pestanas__buscar"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar sección…"
+            aria-label="Buscar una sección del editor"
+            onKeyDown={(e) => {
+              // Enter abre la primera que salga: buscar y tener que apuntar
+              // con el ratón es media búsqueda.
+              if (e.key !== 'Enter') return
+              const primera = gruposFiltrados[0]?.items[0]
+              if (primera) { setPestana(primera.id); setBusca('') }
+            }}
+          />
+        </div>
+        {/*
+          La fila de abajo: las del grupo abierto. MIENTRAS SE BUSCA enseña
+          las que coincidan vengan del grupo que vengan — buscar y que el
+          resultado dependa de qué pestaña tenías puesta no es buscar.
+        */}
+        <div className="cms-pestanas__secciones">
+          {busca && gruposFiltrados.length === 0 && (
+            <p className="cms-pestanas__vacio">Nada con «{busca}».</p>
+          )}
+          {(busca
+            ? gruposFiltrados.flatMap((g) => g.items)
+            : (GRUPOS_PESTANAS.find((g) => g.titulo === grupoDeLaPestana) ?? GRUPOS_PESTANAS[0]).items
+          ).map((it) => (
+            <button
+              key={it.id}
+              type="button"
+              className={`chip${pestana === it.id ? ' chip--active' : ''}`}
+              onClick={() => { setPestana(it.id); setBusca('') }}
+              aria-current={pestana === it.id ? 'true' : undefined}
+            >
+              <span className="cms-pestanas__ic" aria-hidden="true">{it.icono}</span>
+              {it.label}
+              {/* El punto de «todavía sin contenido», que estaba en el raíl y
+                  es media razón para abrir esta pantalla. */}
+              {vacias.has(it.id) && <span className="cms-pestanas__punto" title="Todavía sin contenido" />}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <div className="cms-layout">
         <div className="cms-editor">
           {pestana === 'diseno' && (
             <DisenoTab web={web} editar={editar} editarLote={editarLote} copiado={copiado} copiarEnlace={copiarEnlace} />

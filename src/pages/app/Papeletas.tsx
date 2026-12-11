@@ -60,9 +60,9 @@
  * que las cuotas.
  */
 import { llano } from '../../lib/buscar'
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState , type CSSProperties } from 'react'
 import { prepararAvisos } from '../../lib/avisosCorreo'
-import { IconoPapeleta, IconoMonedas, IconoHecho, IconoAviso, IconoReloj, IconoAltaNueva, IconoNoAplica } from '../../components/Iconos'
+import { IconoPapeleta, IconoMonedas, IconoHecho, IconoAviso, IconoReloj, IconoAltaNueva, IconoNoAplica, IconoMovil, IconoImprimir, IconoMegafono, IconoCampanilla } from '../../components/Iconos'
 import { Link, useSearchParams } from 'react-router-dom'
 import Drawer from '../../components/Drawer'
 import MenuAcciones from '../../components/MenuAcciones'
@@ -70,7 +70,8 @@ import PapeletaTicket from '../../components/PapeletaTicket'
 import PapeletaModeloRender from '../../components/PapeletaModeloRender'
 import ModeloPapeletaEditor from '../../components/ModeloPapeletaEditor'
 import { cargarModeloPapeletaDeLaBase, getModeloPapeleta, type ModeloPapeleta } from '../../lib/modeloPapeleta'
-import { HERMANOS_INICIALES } from '../../data/hermanos'
+import { HERMANOS_INICIALES, initials } from '../../data/hermanos'
+import { tonoDe } from '../../lib/hermanoFicha'
 import { PAPELETAS_INICIALES, METODOS_PAGO_PAPELETA, type MetodoPagoPapeleta, type Papeleta } from '../../data/papeletas'
 import { estaSinCobrar, CUOTAS_INICIALES, type Cuota } from '../../data/cuotas'
 import { useAjustesCuotas } from '../../lib/ajustesCuotas'
@@ -611,7 +612,7 @@ export default function Papeletas() {
       <div className="banner-inline banner-inline--accent" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap', justifyContent: 'space-between' }}>
         {convocatoria && convocatoria.anio === campana.anio ? (
           <span>
-            📣 Convocatoria enviada el {fmtIso(convocatoria.fecha)} a <b>{convocatoria.total}</b> hermanos. Ya pueden
+            <IconoMegafono /> Convocatoria enviada el {fmtIso(convocatoria.fecha)} a <b>{convocatoria.total}</b> hermanos. Ya pueden
             solicitar su papeleta desde su área.
           </span>
         ) : (
@@ -659,7 +660,7 @@ export default function Papeletas() {
         <div className="avisos-band">
           {solicitudesPendientes.length > 0 && (
             <button type="button" className="aviso aviso--info" onClick={() => setSolicitudesOpen(true)} style={{ cursor: 'pointer' }}>
-              🔔 {solicitudesPendientes.length} solicitud{solicitudesPendientes.length === 1 ? '' : 'es'} de papeleta por revisar
+              <IconoCampanilla /> {solicitudesPendientes.length} solicitud{solicitudesPendientes.length === 1 ? '' : 'es'} de papeleta por revisar
             </button>
           )}
           {/*
@@ -880,17 +881,49 @@ export default function Papeletas() {
               (r.estado === 'Sin papeleta' || r.estado === 'No renovada') && !bloqueadoPorDeuda && !fueraDelCortejo
             return (
               <div className="ficha">
-                <div className="ficha__row">
-                  <span className={`pill ${claseEstado(r.estado)}`}>{r.estado}</span>
-                  {tramoAnterior && (
-                    <span className="pill pill--info">Sitio {campana.anio - 1}: {etiquetaTramo(tramoAnterior)}</span>
+                {/*
+                  LA CABECERA DE LA FICHA, la misma pieza que en Hermanos y en
+                  Archivo. El panel se abría con dos pastillas sueltas
+                  flotando sobre el primer aviso, y sin nada que dijera de
+                  quién es la papeleta más allá del título.
+
+                  AVATAR REDONDO, porque esto es una persona. Con el MISMO
+                  tono y las MISMAS iniciales que la fila de la tabla de la
+                  que se viene y que su ficha en Hermanos: es el mismo
+                  hermano en tres sitios y tiene que verse igual en los tres.
+                */}
+                <header className="ficha-hero" style={{ '--tono': tonoDe(h.nombre).fondo } as CSSProperties}>
+                  {h.fotoDataUrl ? (
+                    <img className="ficha-hero__avatar ficha-hero__avatar--foto" src={h.fotoDataUrl} alt={`Foto de ${h.nombre}`} />
+                  ) : (
+                    <span className="ficha-hero__avatar" aria-hidden="true">{initials(h.nombre)}</span>
                   )}
-                </div>
+                  <div className="ficha-hero__quien">
+                    <b>{actual && actual.estado !== 'Renuncia' && tramoActual
+                      ? etiquetaTramo(tramoActual)
+                      : `Campaña ${campana.anio}`}</b>
+                    {/* Y QUÉ PASÓ EL AÑO PASADO, que es el dato con el que se
+                        decide aquí. Si renovó EL MISMO sitio no se repite el
+                        nombre del tramo —salía dos veces seguidas, medido en
+                        la foto— sino que se dice que es el mismo, que es lo
+                        que de verdad se quería saber. */}
+                    <small>
+                      {!tramoAnterior
+                        ? `Sin sitio en ${campana.anio - 1}`
+                        : tramoActual && tramoAnterior.id === tramoActual.id
+                          ? `El mismo sitio que en ${campana.anio - 1}`
+                          : `El año pasado: ${etiquetaTramo(tramoAnterior)}`}
+                    </small>
+                    <div className="ficha-hero__pills">
+                      <span className={`pill ${claseEstado(r.estado)}`}>{r.estado}</span>
+                    </div>
+                  </div>
+                </header>
 
                 {/* Aviso de cuotas pendientes */}
                 {deuda > 0 && (
                   <div className={`banner-inline ${bloqueadoPorDeuda ? 'banner-inline--warn' : 'banner-inline--accent'}`}>
-                    ⚠️ {h.nombre.split(' ')[0]} tiene <b>{formatCurrency(deuda)}</b> en cuotas pendientes.{' '}
+                    <IconoAviso /> {h.nombre.split(' ')[0]} tiene <b>{formatCurrency(deuda)}</b> en cuotas pendientes.{' '}
                     {bloqueadoPorDeuda
                       ? 'No se le puede sacar papeleta hasta regularizar (ver Ajustes de campaña).'
                       : 'Puedes emitir igualmente o pedirle que regularice.'}
@@ -1030,7 +1063,8 @@ export default function Papeletas() {
                         onClick={() => setVariantePapeleta('movil')}
                         aria-pressed={variantePapeleta === 'movil'}
                       >
-                        📱 Móvil (con QR)
+                        <IconoMovil />
+                        Móvil (con QR)
                       </button>
                       <button
                         type="button"
@@ -1038,7 +1072,8 @@ export default function Papeletas() {
                         onClick={() => setVariantePapeleta('fisica')}
                         aria-pressed={variantePapeleta === 'fisica'}
                       >
-                        🖨️ Física (sin QR)
+                        <IconoImprimir />
+                        Física (sin QR)
                       </button>
                       <button
                         type="button"
@@ -1046,7 +1081,9 @@ export default function Papeletas() {
                         onClick={() => setVariantePapeleta('ambas')}
                         aria-pressed={variantePapeleta === 'ambas'}
                       >
-                        📱+🖨️ Las dos
+                        <IconoMovil />
+                        <IconoImprimir />
+                        Las dos
                       </button>
                     </div>
                     {/* Contenedor de las versiones: al imprimir «las dos», es el que sale
@@ -1055,7 +1092,7 @@ export default function Papeletas() {
                     {variantePapeleta !== 'fisica' && (
                       <div className="papeleta-variante">
                         {variantePapeleta === 'ambas' && (
-                          <p className="papeleta-variante__lbl no-print">📱 Versión de móvil · con QR</p>
+                          <p className="papeleta-variante__lbl no-print"><IconoMovil /> Versión de móvil · con QR</p>
                         )}
                         {modelo ? (
                           <PapeletaModeloRender
@@ -1087,7 +1124,7 @@ export default function Papeletas() {
                     {variantePapeleta !== 'movil' && (
                       <div className="papeleta-variante papeleta-variante--fisica">
                         {variantePapeleta === 'ambas' && (
-                          <p className="papeleta-variante__lbl no-print">🖨️ Versión física · sin QR</p>
+                          <p className="papeleta-variante__lbl no-print"><IconoImprimir /> Versión física · sin QR</p>
                         )}
                         {modelo ? (
                           <PapeletaModeloRender

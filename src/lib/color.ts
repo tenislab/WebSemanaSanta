@@ -75,13 +75,35 @@ export function estiloTema(hex: string): Record<string, string> {
     '--accent-hover': t.accentHover,
     '--accent-ink': t.accentInk,
     '--ring': t.ring,
-    // Tiñe el fondo y la cabecera de toda la pantalla del área del hermano
-    // con el color de la hermandad, para que se note desde el primer vistazo.
-    '--portal-bloom-1': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.5)`,
-    '--portal-bloom-2': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.32)`,
-    '--portal-wash': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.16)`,
-    '--portal-head-bg': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.22)`,
-    '--portal-head-border': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.5)`,
+    /*
+     * EL COLOR DE LA HERMANDAD TIÑE EL ÁREA DEL HERMANO — PERO UN TERCIO DE
+     * LO QUE TEÑÍA.
+     * -----------------------------------------------------------------------
+     * La idea sigue siendo la misma y es buena: que el hermano entre y vea
+     * que es la casa de SU hermandad, no una aplicación gris. Lo que estaba
+     * mal era la cantidad.
+     *
+     * MEDIDO, no opinado. El suelo de la pantalla en claro es `#ece2d3`
+     * —crema, (236, 226, 211)—. Con las manchas al 0,5 y al 0,32 y el lavado
+     * al 0,16 encima, el fondo real arriba del todo era (182, 143, 138): un
+     * rosa polvoriento. Eso no es «teñido», es otro color: el rojo bajaba 54
+     * puntos, el verde 83 y el azul 73, y la mancha tardaba mil quinientos
+     * píxeles en irse. Las tarjetas blancas flotaban sobre rosa y el texto
+     * suelto se leía sobre rosa.
+     *
+     * Con estos valores, vuelto a medir en el mismo punto: (218, 199, 187).
+     * Se nota de quién es la casa y el fondo sigue siendo fondo. La cabecera
+     * aguanta algo más de color porque es una franja estrecha, no la página.
+     *
+     * NO SE TOCA `--accent`: el color de la hermandad manda igual en botones,
+     * pastillas y enlaces, que es donde un color de marca hace su trabajo sin
+     * pelearse con lo que hay que leer.
+     */
+    '--portal-bloom-1': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.14)`,
+    '--portal-bloom-2': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.09)`,
+    '--portal-wash': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.05)`,
+    '--portal-head-bg': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.12)`,
+    '--portal-head-border': `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.3)`,
   }
 }
 

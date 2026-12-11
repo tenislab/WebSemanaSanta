@@ -37,11 +37,22 @@ export default async function ({ cargar, caso }) {
   const etiquetas = (rs) => rs.map((r) => (r.tipo === 'sola' ? r.seccion.to : r.label))
   const rutas = (rs) => rs.flatMap((r) => (r.tipo === 'sola' ? [r.seccion.to] : r.secciones.map((s) => s.to)))
 
-  // --- 1. Con todos los permisos: seis ranuras, en su orden ---
+  /* --- 1. Con todos los permisos: siete ranuras, en su orden ---
+   *
+   * SIETE, no seis: la web salió de «Secretaría» y tiene pestaña propia. No
+   * es lo mismo que Papeletas, Comunicados, Archivo e Informes —aquello es
+   * papeleo de puertas adentro y la web es la cara que ve todo el mundo— y
+   * además se toca a menudo, así que esconderla a dos toques le cobraba un
+   * peaje a lo que más se abre de ese grupo. */
   const todo = m.ranurasDeLaBarra(TODAS)
-  caso('seis ranuras', 6, todo.length)
-  caso('y en este orden', ['/app', '/app/hermanos', 'Secretaría', 'Tesorería', '/app/cortejo', 'Más'],
+  caso('siete ranuras', 7, todo.length)
+  caso('y en este orden', ['/app', '/app/hermanos', 'Secretaría', 'Tesorería', '/app/web', '/app/cortejo', 'Más'],
     etiquetas(todo))
+  /* Y que no se haya quedado ADEMÁS dentro de Secretaría: dos caminos al
+     mismo sitio es justo lo que vigila la comprobación de más abajo, pero
+     esto lo dice con nombre y apellidos. */
+  const secre = todo.find((r) => r.tipo === 'grupo' && r.clave === 'secretaria')
+  caso('y ya no cuelga de Secretaría', false, secre.secciones.some((x) => x.to === '/app/web'))
 
   /*
    * --- 2. NO SE PIERDE NI UNA, y esta es la importante ---

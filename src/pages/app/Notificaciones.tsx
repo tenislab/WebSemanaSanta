@@ -12,6 +12,8 @@ import { useSolicitudes, saveSolicitudes, type SolicitudAlta } from '../../lib/s
 import { useSolicitudesPapeleta } from '../../lib/solicitudesPapeleta'
 import { useMensajesWeb } from '../../lib/mensajesWeb'
 import { avisosPendientes, avisosPorTipo, type Aviso } from '../../lib/notificaciones'
+import { COMUNICADOS_INICIALES, type Comunicado } from '../../data/comunicados'
+import { comunicadoToRow, rowToComunicado } from '../../lib/db/comunicados'
 import { hoyIso } from '../../lib/hoy'
 import { useConceptosCuota } from '../../lib/conceptosCuota'
 import { ejercicioDeCuotas } from '../../lib/cuotasEmision'
@@ -87,6 +89,19 @@ export default function Notificaciones() {
    * nunca. Una hermandad publica un «escríbenos» y no contesta.
    */
   const [mensajesWeb] = useMensajesWeb()
+  /*
+   * LOS COMUNICADOS, para saber a cuáles ya les tocaba salir.
+   *
+   * No estaban, y esa era la mitad del fallo: el numerito del menú los
+   * contaba —la séptima cuenta de `avisos_que_esperan()`— y aquí no había de
+   * dónde sacarlos, así que la barra decía «2» y la pantalla «No hay nada
+   * esperando». Es una tabla más en una pantalla que ya carga seis, y esta
+   * sí tiene que cargarlas: es la pantalla que lo enseña todo.
+   */
+  const [comunicados] = useSupabaseTable<Comunicado>(
+    'comunicados', CLAVES_DATOS.comunicados, COMUNICADOS_INICIALES,
+    comunicadoToRow, rowToComunicado,
+  )
 
   // Lo traído de la base manda sobre lo que hubiera en pantalla.
   const listaSolicitudes = solicitudes.length > 0 || solicitudesRemotas.length === 0
@@ -126,9 +141,10 @@ export default function Notificaciones() {
   const avisos = useMemo(
     () => avisosPendientes({
       solicitudes: listaSolicitudes, cuotas, papeletas, peticionesPapeleta, hermanos, mensajesWeb,
-      ejercicio, conceptoCuota,
+      comunicados, ejercicio, conceptoCuota,
     }),
-    [listaSolicitudes, cuotas, papeletas, peticionesPapeleta, hermanos, mensajesWeb, ejercicio, conceptoCuota],
+    [listaSolicitudes, cuotas, papeletas, peticionesPapeleta, hermanos, mensajesWeb, comunicados,
+      ejercicio, conceptoCuota],
   )
   const grupos = useMemo(() => avisosPorTipo(avisos), [avisos])
 

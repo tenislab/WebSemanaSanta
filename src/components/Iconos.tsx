@@ -767,3 +767,39 @@ export function IconoMueble() {
     </svg>
   )
 }
+
+/*
+  Una impresora: lo que sale en papel.
+
+  Hacía falta porque el panel de la papeleta elegía entre la versión de móvil
+  y la física con DOS EMOJIS —📱 y 🖨️—, y un emoji no es un icono: lo dibuja
+  el sistema operativo, así que cada persona ve uno distinto, no hereda el
+  color del texto y al lado de los treinta y tres dibujos de esta casa
+  desentona como una pegatina.
+*/
+export function IconoImprimir() {
+  return (
+    <svg {...COMUN}>
+      <path d="M6.6 9.2V3.6h10.8v5.6" />
+      <path d="M6.6 17.4H4.8a1.8 1.8 0 0 1-1.8-1.8v-4.6a1.8 1.8 0 0 1 1.8-1.8h14.4a1.8 1.8 0 0 1 1.8 1.8v4.6a1.8 1.8 0 0 1-1.8 1.8h-1.8" />
+      <rect x="6.6" y="14.4" width="10.8" height="6" rx="1" />
+    </svg>
+  )
+}
+
+/*
+  Una chincheta de mapa: dónde es.
+
+  Otro emoji menos. El panel del evento ponía «📍 Casa de hermandad», y un
+  emoji lo dibuja el sistema operativo: cada persona ve uno distinto, no
+  hereda el color del texto —el de la chincheta sale rojo chillón al lado de
+  un gris— y desentona entre los demás dibujos de esta casa.
+*/
+export function IconoLugar() {
+  return (
+    <svg {...COMUN}>
+      <path d="M12 21.4s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" />
+      <circle cx="12" cy="10.2" r="2.6" />
+    </svg>
+  )
+}

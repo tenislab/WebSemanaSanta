@@ -150,4 +150,57 @@ export default async function ({ cargar, caso }) {
   // Todos saben a dónde llevan: un aviso sin destino obliga a buscarlo a mano,
   // que es justo lo que se quería quitar.
   caso('todos dicen a qué pantalla ir', 4, todo.filter((a) => a.donde.startsWith('/app/')).length)
+
+  /*
+   * ==========================================================================
+   * EL COMUNICADO PROGRAMADO QUE YA TENÍA QUE HABER SALIDO
+   * ==========================================================================
+   *
+   * Llegó reportado como «ha dejado de funcionar, dice que hay dos pero no se
+   * ve nada», y era literal: el numerito del menú lo cuenta desde hace tiempo
+   * —es la séptima cuenta de `avisos_que_esperan()`— y esta lista no sabía
+   * enseñarlo. La barra decía «2» y la pantalla «No hay nada esperando».
+   *
+   * Un contador que dice que hay algo y una pantalla que dice que no es peor
+   * que no tener contador: a la tercera vez se deja de mirar el número, y con
+   * él se dejan de mirar las altas y las bajas, que sí tienen a alguien
+   * esperando al otro lado.
+   */
+  const prog = (extra) => ({
+    id: 'c1', numero: 7, titulo: 'Convocatoria de cabildo', cuerpo: '',
+    canal: 'Email', redes: null, destinatarios: 'Todos los hermanos',
+    estado: 'Programado', fechaCreacion: '2026-01-01', fechaProgramada: '2020-03-01',
+    fechaEnvio: null, autor: 'Secretaría', alcance: null, ...extra,
+  })
+  const conComunicado = m.avisosPendientes({ ...vacio, comunicados: [prog()] })
+  caso('un comunicado programado y vencido es un aviso', 1, conComunicado.length)
+  caso('y dice cuál es', true, /Convocatoria de cabildo/.test(conComunicado[0]?.titulo ?? ''))
+  caso('y lleva a Comunicados', '/app/comunicados', conComunicado[0]?.donde)
+  /*
+   * NO SE RESUELVE DESDE AQUÍ, y por eso no tiene botón de aceptar que haga
+   * nada: para mandarlo hace falta el censo entero con sus cuotas resueltas,
+   * y eso solo está cargado en Comunicados. El aviso LLEVA allí, que es lo
+   * que hace falta — el comunicado sale solo en cuanto alguien abre esa
+   * pantalla.
+   */
+  caso('y el botón dice que lleva, no que resuelva', 'Abrir Comunicados', conComunicado[0]?.aceptar)
+
+  /* Lo que NO es un aviso: el que todavía no le toca y el que ya salió. */
+  caso('uno programado para el futuro todavía no avisa', 0,
+    m.avisosPendientes({ ...vacio, comunicados: [prog({ fechaProgramada: '2099-01-01' })] }).length)
+  caso('y uno ya enviado tampoco', 0,
+    m.avisosPendientes({ ...vacio, comunicados: [prog({ estado: 'Enviado' })] }).length)
+  caso('ni un borrador sin fecha', 0,
+    m.avisosPendientes({ ...vacio, comunicados: [prog({ estado: 'Borrador', fechaProgramada: null })] }).length)
+
+  /*
+   * Y LA CUENTA DEL MENÚ LOS INCLUYE. Es la comprobación que cierra el
+   * círculo: si `cuantosAvisos` no los contara, volveríamos a tener dos
+   * verdades, solo que del otro lado.
+   */
+  caso('el número del menú también los cuenta', 1,
+    m.cuantosAvisos({ ...vacio, comunicados: [prog()] }))
+
+  /* Quien no pase comunicados sigue funcionando: el campo es opcional. */
+  caso('sin pasar comunicados no se rompe nada', 0, m.avisosPendientes(vacio).length)
 }

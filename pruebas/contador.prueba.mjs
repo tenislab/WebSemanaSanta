@@ -39,17 +39,13 @@ export default async function ({ cargar, caso }) {
   caso('se leen los tipos de aviso del código', true, tipos.length >= 7)
 
   /*
-   * DE QUÉ TABLA SALE CADA UNO. Es lo único escrito a mano aquí, y no se puede
-   * evitar: es precisamente la correspondencia que hay que comprobar.
+   * DE QUÉ TABLA SALE CADA UNO. Ya no se escribe aquí: sale de
+   * `TIPOS_QUE_CUENTA_LA_BASE`, que vive junto al código. Estaba copiado en
+   * esta prueba, y una lista copiada es media lista: la de aquí se quedó sin
+   * los comunicados programados y la prueba siguió en verde mientras el
+   * numerito contaba algo que la pantalla no sabía enseñar.
    */
-  const DE_DONDE = {
-    altaHermano: 'solicitudes_alta',
-    bajaPedida: 'hermanos',
-    mensajeWeb: 'mensajes_web',
-    pagoCuota: 'cuotas',
-    pagoPapeleta: 'papeletas',
-    peticionPapeleta: 'solicitudes_papeleta',
-  }
+  const DE_DONDE = m.TIPOS_QUE_CUENTA_LA_BASE
 
   const sinDecidir = tipos.filter((t) => {
     if (m.NO_CUENTAN_EN_EL_MENU[t]) return false          // decidido: fuera, con motivo
@@ -61,6 +57,64 @@ export default async function ({ cargar, caso }) {
   if (sinDecidir.length > 0) {
     console.log('    → añádelo a `avisos_que_esperan()` o a NO_CUENTAN_EN_EL_MENU con su motivo')
   }
+
+  /*
+   * ============================================================================
+   * Y AHORA AL REVÉS, QUE ES LA DIRECCIÓN QUE DOLIÓ
+   * ============================================================================
+   *
+   * Todo lo de arriba comprueba que cada tipo QUE LA APLICACIÓN CONOCE esté
+   * contado o excluido. No comprobaba nada en el otro sentido, y por ahí se
+   * coló el fallo: la base contaba SIETE cosas y `TipoAviso` solo tenía SEIS
+   * de ellas. Los comunicados programados sumaban en el numerito y no existían
+   * como aviso, así que la barra decía «2» y la pantalla «No hay nada
+   * esperando».
+   *
+   * Llegó reportado tal cual: «ha dejado de funcionar, dice que hay dos pero
+   * no se ve nada». Y un contador que dice que hay algo y una pantalla que
+   * dice que no es PEOR que no tener contador: a la tercera se deja de mirar
+   * el número, y con él se dejan de mirar las altas y las bajas.
+   *
+   * Así que: cada cuenta del SQL tiene que tener su tipo en la aplicación.
+   */
+  const cuerpo = (sql.match(/create or replace function avisos_que_esperan[\s\S]*?\n\$\$;/) ?? [''])[0]
+  const tablasQueCuenta = [...new Set([...cuerpo.matchAll(/from (\w+)/g)].map((x) => x[1]))]
+  caso('se leen las cuentas del SQL', true, tablasQueCuenta.length >= 7)
+  const sinTipo = tablasQueCuenta.filter((t) => !Object.values(DE_DONDE).includes(t))
+  caso('la base no cuenta nada que la pantalla no sepa enseñar', [], sinTipo)
+  if (sinTipo.length > 0) {
+    console.log('    → el numerito sumaría algo que al entrar no se ve. Dale su `TipoAviso`.')
+  }
+  /* Y al revés dentro de la propia lista: un tipo apuntado como «lo cuenta la
+     base» cuya tabla no sale en el SQL es una mentira al contrario. */
+  const prometidosQueNoEstan = Object.entries(DE_DONDE)
+    .filter(([, tabla]) => !new RegExp(`from ${tabla}\\b`).test(cuerpo))
+    .map(([t]) => t)
+  caso('y todo lo que la lista promete está contado de verdad', [], prometidosQueNoEstan)
+  /* Ninguno puede estar en las dos listas: o cuenta o no cuenta. */
+  caso('ningún tipo está en las dos listas a la vez', [],
+    Object.keys(DE_DONDE).filter((t) => m.NO_CUENTAN_EN_EL_MENU[t]))
+  /* Y ninguno puede faltar de las dos. */
+  caso('ni falta de las dos', [],
+    tipos.filter((t) => !DE_DONDE[t] && !m.NO_CUENTAN_EN_EL_MENU[t]))
+
+  /*
+   * LOS COMUNICADOS PROGRAMADOS, con nombre y apellidos: es el que faltaba, y
+   * una prueba que solo comprueba la mecánica se queda en verde el día que
+   * alguien borra el tipo «para simplificar».
+   */
+  caso('los comunicados programados son un aviso de la pantalla', true,
+    !!DE_DONDE.comunicadoProgramado)
+  caso('y se arman con la MISMA regla que el SQL', true,
+    typeof m.comunicadoVencido === 'function'
+    && m.comunicadoVencido({ estado: 'Programado', fechaProgramada: '2020-01-01' }, '2026-01-01') === true
+    && m.comunicadoVencido({ estado: 'Programado', fechaProgramada: '2030-01-01' }, '2026-01-01') === false
+    && m.comunicadoVencido({ estado: 'Enviado', fechaProgramada: '2020-01-01' }, '2026-01-01') === false
+    && m.comunicadoVencido({ estado: 'Programado', fechaProgramada: null }, '2026-01-01') === false)
+  /* El día exacto SÍ cuenta: el SQL usa `<=`. Un comunicado programado para
+     hoy que no apareciera hasta mañana es un comunicado que sale tarde. */
+  caso('y el día justo cuenta, como en el SQL', true,
+    m.comunicadoVencido({ estado: 'Programado', fechaProgramada: '2026-01-01' }, '2026-01-01'))
 
   /*
    * Y LAS EXCEPCIONES LLEVAN MOTIVO. Una lista de excepciones sin motivos es

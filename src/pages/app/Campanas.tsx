@@ -448,8 +448,26 @@ function FormularioCampana({ campana, onGuardar, onCerrar }: {
   }
 
   return (
-    <Drawer open onClose={onCerrar} title={campana ? 'Editar la campaña' : 'Nueva campaña'}>
-      <form className="app-form" onSubmit={enviar}>
+    <Drawer open onClose={onCerrar} title={campana ? 'Editar la campaña' : 'Nueva campaña'}
+        /*
+          LAS ACCIONES, EN EL PIE DEL PANEL. Estaban al final del formulario,
+          dentro de lo que se desliza: en el de la campaña hay nueve campos y
+          el botón de guardar se iba de la pantalla en cuanto se empezaba a
+          escribir. El pie no se mueve, que es su gracia, y además es donde ya
+          están en «Nuevo evento» y en la ficha del artículo.
+
+          El `form=` del botón es lo que permite que siga enviando el
+          formulario desde fuera de él. Es HTML de siempre y es el mismo truco
+          que usa `Eventos`.
+        */
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={onCerrar}>Cancelar</button>
+            <button type="submit" form="campana-form" className="btn btn-primary">Guardar</button>
+          </>
+        }
+      >
+      <form id="campana-form" className="app-form" onSubmit={enviar}>
         <div className="form-row">
           <label htmlFor="campNombre">Nombre</label>
           <input
@@ -545,10 +563,6 @@ function FormularioCampana({ campana, onGuardar, onCerrar }: {
           </p>
         </div>
         <AvisoDeCampo texto={error} />
-        <div className="assign-box__row">
-          <button type="submit" className="btn btn-primary">Guardar</button>
-          <button type="button" className="btn btn-outline" onClick={onCerrar}>Cancelar</button>
-        </div>
       </form>
     </Drawer>
   )
@@ -609,8 +623,26 @@ function FormularioAportacion({ campana, hermanos, falta, onApuntar, onCerrar }:
   }
 
   return (
-    <Drawer open onClose={onCerrar} title={`Aportación a «${campana.nombre}»`}>
-      <form className="app-form" onSubmit={enviar}>
+    <Drawer open onClose={onCerrar} title={`Aportación a «${campana.nombre}»`}
+        /*
+          LAS ACCIONES, EN EL PIE DEL PANEL. Estaban al final del formulario,
+          dentro de lo que se desliza: en el de la campaña hay nueve campos y
+          el botón de guardar se iba de la pantalla en cuanto se empezaba a
+          escribir. El pie no se mueve, que es su gracia, y además es donde ya
+          están en «Nuevo evento» y en la ficha del artículo.
+
+          El `form=` del botón es lo que permite que siga enviando el
+          formulario desde fuera de él. Es HTML de siempre y es el mismo truco
+          que usa `Eventos`.
+        */
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={onCerrar}>Cancelar</button>
+            <button type="submit" form="aportacion-form" className="btn btn-primary">Apuntar</button>
+          </>
+        }
+      >
+      <form id="aportacion-form" className="app-form" onSubmit={enviar}>
         <p className="form-hint">
           Esto se apunta en Tesorería como un ingreso más, con la marca de la campaña. La barra
           cuenta desde ahí: no hay dos sitios donde mirar.
@@ -671,10 +703,6 @@ function FormularioAportacion({ campana, hermanos, falta, onApuntar, onCerrar }:
           </p>
         </div>
         <AvisoDeCampo texto={error} />
-        <div className="assign-box__row">
-          <button type="submit" className="btn btn-primary">Apuntar</button>
-          <button type="button" className="btn btn-outline" onClick={onCerrar}>Cancelar</button>
-        </div>
       </form>
     </Drawer>
   )
@@ -937,8 +965,26 @@ function FormularioProyecto({ proyecto, campanas, onGuardar, onCerrar }: {
   }
 
   return (
-    <Drawer open onClose={onCerrar} title={proyecto ? 'Editar el proyecto' : 'Nuevo proyecto'}>
-      <form className="app-form" onSubmit={enviar}>
+    <Drawer open onClose={onCerrar} title={proyecto ? 'Editar el proyecto' : 'Nuevo proyecto'}
+        /*
+          LAS ACCIONES, EN EL PIE DEL PANEL. Estaban al final del formulario,
+          dentro de lo que se desliza: en el de la campaña hay nueve campos y
+          el botón de guardar se iba de la pantalla en cuanto se empezaba a
+          escribir. El pie no se mueve, que es su gracia, y además es donde ya
+          están en «Nuevo evento» y en la ficha del artículo.
+
+          El `form=` del botón es lo que permite que siga enviando el
+          formulario desde fuera de él. Es HTML de siempre y es el mismo truco
+          que usa `Eventos`.
+        */
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={onCerrar}>Cancelar</button>
+            <button type="submit" form="proyecto-form" className="btn btn-primary">Guardar</button>
+          </>
+        }
+      >
+      <form id="proyecto-form" className="app-form" onSubmit={enviar}>
         <div className="form-row">
           <label htmlFor="proNombre">Nombre</label>
           <input
@@ -1002,10 +1048,6 @@ function FormularioProyecto({ proyecto, campanas, onGuardar, onCerrar }: {
           </p>
         </div>
         <AvisoDeCampo texto={error} />
-        <div className="assign-box__row">
-          <button type="submit" className="btn btn-primary">Guardar</button>
-          <button type="button" className="btn btn-outline" onClick={onCerrar}>Cancelar</button>
-        </div>
       </form>
     </Drawer>
   )

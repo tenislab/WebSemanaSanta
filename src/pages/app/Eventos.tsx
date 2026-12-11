@@ -39,7 +39,7 @@
  * Y los cultos de esta agenda son los que salen en la web pública: ver
  * `lib/cultosDelCalendario.ts`.
  */
-import { IconoCalendario, IconoTarea, IconoAltaNueva } from '../../components/Iconos'
+import { IconoCalendario, IconoTarea, IconoAltaNueva, IconoLugar } from '../../components/Iconos'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CalendarioMes from '../../components/CalendarioMes'
@@ -409,137 +409,162 @@ export default function Eventos() {
       </section>
 
       <div className="eventos-layout">
-        {/* -------- Calendario mensual -------- */}
-        <div className="panel">
-          <CalendarioMes
-            eventos={eventos}
-            titulos
-            leyenda
-            saltarA={saltarA}
-            onAbrirDia={(fecha, delDia) => {
-              if (delDia.length === 1) abrirEvento(delDia[0].evento)
-              else setDiaAbierto({ fecha, lista: delDia })
-            }}
-          />
-        </div>
+        {/*
+          DOS COLUMNAS DE VERDAD, cada una con lo suyo dentro.
+          ---------------------------------------------------------------
+          Antes los tres paneles eran hijos sueltos de la rejilla y se
+          colocaban solos. Eso traía dos problemas:
 
-        {/* -------- Mis tareas -------- */}
-        {misTareas.length > 0 && (
-          <div className="panel panel--mias">
-            <div className="panel__head">
-              <h2>Mis tareas</h2>
-              <span className="pill pill--warn">{misTareas.length}</span>
-            </div>
-            <p className="form-hint">
-              Lo que te toca a ti, {nombreUsuario}. Marca la casilla cuando esté hecho.
-            </p>
-            <ul className="eventos-mias">
-              {misTareas.map(({ evento, tarea }) => (
-                <li key={tarea.id}>
-                  <label className="checkbox">
-                    <input type="checkbox" checked={tarea.hecha} onChange={() => toggleTarea(evento.id, tarea.id)} />
-                    <span>{tarea.titulo}</span>
-                  </label>
-                  <button type="button" className="eventos-tarea-link" onClick={() => abrirEvento(evento)}>
-                    {evento.titulo} · {fechaLarga(evento.fecha)}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          · «Próximos eventos» colgaba DEBAJO de la rejilla entera, y la
+            rejilla es tan alta como su columna más alta —la de tareas
+            pendientes, que con quince tareas mide el triple que el
+            calendario—. Medido en la foto: el calendario acababa a los
+            930 px y lo siguiente empezaba a los 1.660, con setecientos
+            píxeles de nada en medio.
+
+          · Y «Mis tareas» solo existe cuando a uno le toca algo, así que
+            con ella puesta los paneles se recolocaban y «Tareas
+            pendientes» se iba a la columna del calendario. La pantalla
+            cambiaba de forma según quién la mirara.
+
+          Con una columna explícita cada una, el hueco se llena con lo que
+          ya había y la pantalla no depende de cuántos paneles salgan.
+        */}
+        <div className="eventos-layout__col">
+          {/* -------- Calendario mensual -------- */}
+          <div className="panel">
+            <CalendarioMes
+              eventos={eventos}
+              titulos
+              leyenda
+              saltarA={saltarA}
+              onAbrirDia={(fecha, delDia) => {
+                if (delDia.length === 1) abrirEvento(delDia[0].evento)
+                else setDiaAbierto({ fecha, lista: delDia })
+              }}
+            />
           </div>
-        )}
 
-        {/* -------- Tareas pendientes por trabajador -------- */}
+        {/* -------- Próximos eventos -------- */}
         <div className="panel">
           <div className="panel__head">
-            <h2>Tareas pendientes</h2>
+            <h2>Próximos eventos</h2>
           </div>
-          {tareasPorTrabajador.grupos.length === 0 && tareasPorTrabajador.sinAsignar.length === 0 ? (
-            <p className="form-hint">No hay tareas pendientes. Crea tareas dentro de cada evento.</p>
+          {proximos.length === 0 ? (
+            <p className="form-hint">No hay eventos en el futuro. Crea el primero con «+ Nuevo evento».</p>
           ) : (
-            <div className="eventos-trabajadores">
-              {tareasPorTrabajador.grupos.map((g) => (
-                <div className="eventos-trabajador" key={g.id}>
-                  <p className="eventos-trabajador__nombre">
-                    {g.nombre} <span className="pill pill--info">{g.tareas.length}</span>
-                  </p>
-                  <ul>
-                    {g.tareas.map(({ evento, tarea }) => (
-                      <li key={tarea.id}>
-                        <button type="button" className="eventos-tarea-link" onClick={() => abrirEvento(evento)}>
-                          {tarea.titulo}
-                        </button>
-                        <small>{evento.titulo} · {fechaLarga(evento.fecha)}</small>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              {tareasPorTrabajador.sinAsignar.length > 0 && (
-                <div className="eventos-trabajador eventos-trabajador--libre">
-                  <p className="eventos-trabajador__nombre">
-                    Sin asignar <span className="pill pill--warn">{tareasPorTrabajador.sinAsignar.length}</span>
-                  </p>
-                  <ul>
-                    {tareasPorTrabajador.sinAsignar.map(({ evento, tarea }) => (
-                      <li key={tarea.id}>
-                        <button type="button" className="eventos-tarea-link" onClick={() => abrirEvento(evento)}>
-                          {tarea.titulo}
-                        </button>
-                        <small>{evento.titulo} · {fechaLarga(evento.fecha)}</small>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+            <ul className="eventos-lista">
+              {proximos.map((e) => {
+                const pendientes = e.tareas.filter((t) => !t.hecha).length
+                return (
+                  <li key={e.id}>
+                    <button type="button" className="eventos-item" onClick={() => abrirEvento(e)}>
+                      {/* EL CARTEL SE VE AQUÍ, en la lista, y no solo dentro de la
+                          ficha. Es lo que hace que ponerlo sirva para algo: en el
+                          calendario no cabe —la casilla de un día da para «20:30
+                          T…»— y una imagen que solo se ve abriendo el acto no se
+                          la mira nadie. Quien no tiene cartel no ve ningún hueco:
+                          la miniatura simplemente no está. */}
+                      {e.imagen && <img className="eventos-item__cartel" src={e.imagen} alt="" loading="lazy" />}
+                      <span className={`eventos-item__tipo ${claseTipo(e.tipo)}`}>{e.tipo}</span>
+                      <span className="eventos-item__cuerpo">
+                        <b>{e.titulo}</b>
+                        <small>
+                          {fechaLarga(e.fecha)}
+                          {e.hora ? ` · ${e.hora}` : ''}
+                          {e.lugar ? ` · ${e.lugar}` : ''}
+                        </small>
+                      </span>
+                      {pendientes > 0 ? (
+                        <span className="pill pill--warn">{pendientes} tarea{pendientes === 1 ? '' : 's'}</span>
+                      ) : (
+                        <span className="pill pill--ok">Listo</span>
+                      )}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
           )}
         </div>
-      </div>
 
-      {/* -------- Próximos eventos -------- */}
-      <div className="panel" style={{ marginTop: '1.2rem' }}>
-        <div className="panel__head">
-          <h2>Próximos eventos</h2>
         </div>
-        {proximos.length === 0 ? (
-          <p className="form-hint">No hay eventos en el futuro. Crea el primero con «+ Nuevo evento».</p>
-        ) : (
-          <ul className="eventos-lista">
-            {proximos.map((e) => {
-              const pendientes = e.tareas.filter((t) => !t.hecha).length
-              return (
-                <li key={e.id}>
-                  <button type="button" className="eventos-item" onClick={() => abrirEvento(e)}>
-                    {/* EL CARTEL SE VE AQUÍ, en la lista, y no solo dentro de la
-                        ficha. Es lo que hace que ponerlo sirva para algo: en el
-                        calendario no cabe —la casilla de un día da para «20:30
-                        T…»— y una imagen que solo se ve abriendo el acto no se
-                        la mira nadie. Quien no tiene cartel no ve ningún hueco:
-                        la miniatura simplemente no está. */}
-                    {e.imagen && <img className="eventos-item__cartel" src={e.imagen} alt="" loading="lazy" />}
-                    <span className={`eventos-item__tipo ${claseTipo(e.tipo)}`}>{e.tipo}</span>
-                    <span className="eventos-item__cuerpo">
-                      <b>{e.titulo}</b>
-                      <small>
-                        {fechaLarga(e.fecha)}
-                        {e.hora ? ` · ${e.hora}` : ''}
-                        {e.lugar ? ` · ${e.lugar}` : ''}
-                      </small>
-                    </span>
-                    {pendientes > 0 ? (
-                      <span className="pill pill--warn">{pendientes} tarea{pendientes === 1 ? '' : 's'}</span>
-                    ) : (
-                      <span className="pill pill--ok">Listo</span>
-                    )}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
 
+        <div className="eventos-layout__col">
+          {/* -------- Mis tareas -------- */}
+          {misTareas.length > 0 && (
+            <div className="panel panel--mias">
+              <div className="panel__head">
+                <h2>Mis tareas</h2>
+                <span className="pill pill--warn">{misTareas.length}</span>
+              </div>
+              <p className="form-hint">
+                Lo que te toca a ti, {nombreUsuario}. Marca la casilla cuando esté hecho.
+              </p>
+              <ul className="eventos-mias">
+                {misTareas.map(({ evento, tarea }) => (
+                  <li key={tarea.id}>
+                    <label className="checkbox">
+                      <input type="checkbox" checked={tarea.hecha} onChange={() => toggleTarea(evento.id, tarea.id)} />
+                      <span>{tarea.titulo}</span>
+                    </label>
+                    <button type="button" className="eventos-tarea-link" onClick={() => abrirEvento(evento)}>
+                      {evento.titulo} · {fechaLarga(evento.fecha)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* -------- Tareas pendientes por trabajador -------- */}
+          <div className="panel">
+            <div className="panel__head">
+              <h2>Tareas pendientes</h2>
+            </div>
+            {tareasPorTrabajador.grupos.length === 0 && tareasPorTrabajador.sinAsignar.length === 0 ? (
+              <p className="form-hint">No hay tareas pendientes. Crea tareas dentro de cada evento.</p>
+            ) : (
+              <div className="eventos-trabajadores">
+                {tareasPorTrabajador.grupos.map((g) => (
+                  <div className="eventos-trabajador" key={g.id}>
+                    <p className="eventos-trabajador__nombre">
+                      {g.nombre} <span className="pill pill--info">{g.tareas.length}</span>
+                    </p>
+                    <ul>
+                      {g.tareas.map(({ evento, tarea }) => (
+                        <li key={tarea.id}>
+                          <button type="button" className="eventos-tarea-link" onClick={() => abrirEvento(evento)}>
+                            {tarea.titulo}
+                          </button>
+                          <small>{evento.titulo} · {fechaLarga(evento.fecha)}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                {tareasPorTrabajador.sinAsignar.length > 0 && (
+                  <div className="eventos-trabajador eventos-trabajador--libre">
+                    <p className="eventos-trabajador__nombre">
+                      Sin asignar <span className="pill pill--warn">{tareasPorTrabajador.sinAsignar.length}</span>
+                    </p>
+                    <ul>
+                      {tareasPorTrabajador.sinAsignar.map(({ evento, tarea }) => (
+                        <li key={tarea.id}>
+                          <button type="button" className="eventos-tarea-link" onClick={() => abrirEvento(evento)}>
+                            {tarea.titulo}
+                          </button>
+                          <small>{evento.titulo} · {fechaLarga(evento.fecha)}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
       {/* -------- Varios eventos el mismo día: elegir cuál abrir -------- */}
       <Drawer
         open={!!diaAbierto}
@@ -581,13 +606,67 @@ export default function Eventos() {
         open={!!seleccionado}
         onClose={() => abrirEvento(null)}
         title={seleccionado?.titulo ?? ''}
-        subtitle={seleccionado ? `${seleccionado.tipo} · ${fechaLarga(seleccionado.fecha)}${seleccionado.hora ? ` · ${seleccionado.hora}` : ''}` : undefined}
+        /*
+          EL RÓTULO DE ARRIBA SE QUEDA SOLO CON EL TIPO. Llevaba además la
+          fecha larga y la hora —«SALIDA · DOMINGO, 24 DE ENERO DE 2027 ·
+          12:00»— y en el panel de 440 px se partía en dos renglones de
+          mayúsculas con letra espaciada, que es de lo que peor se lee. La
+          fecha baja a la cabecera de la ficha, en minúsculas y con su dibujo.
+        */
+        subtitle={seleccionado?.tipo}
+        /*
+          BORRAR, EN EL PIE Y NO SUELTO AL FINAL DEL CUERPO. Estaba al fondo
+          de la ficha, centrado, detrás de la lista de tareas: lo que más se
+          ve de un panel que se desliza es lo que no se desliza, y lo único
+          que no se deslizaba aquí era nada.
+        */
+        footer={seleccionado && (
+          <button type="button" className="ticket-cancel" onClick={() => borrarEvento(seleccionado.id)}>
+            Borrar evento
+          </button>
+        )}
       >
         {seleccionado && (
           <div className="ficha">
-            {seleccionado.lugar && (
-              <p className="form-hint">📍 {seleccionado.lugar}</p>
-            )}
+            {/*
+              LA CABECERA DE LA FICHA, la misma pieza que en Hermanos, Archivo
+              y Papeletas. El panel se abría con el lugar y la descripción
+              flotando sobre el primer campo del formulario.
+
+              El cuadradito lleva el dibujo del calendario y el COLOR DE SU
+              TIPO: el tipo ya se distingue por color en la pastilla y en el
+              punto del calendario, así que no hace falta inventar un dibujo
+              por tipo —serían cuatro dibujos nuevos que no significan nada
+              fuera de esta pantalla—.
+            */}
+            <header className="ficha-hero">
+              <span
+                className={`ficha-hero__avatar ficha-hero__avatar--icono ficha-hero__avatar--tipo ${claseTipo(seleccionado.tipo)}`}
+                aria-hidden="true"
+              >
+                <IconoCalendario />
+              </span>
+              <div className="ficha-hero__quien">
+                <b>
+                  {fechaLarga(seleccionado.fecha)}
+                  {seleccionado.hora ? ` · ${seleccionado.hora}` : ''}
+                </b>
+                {seleccionado.lugar && (
+                  <small className="ficha-hero__lugar">
+                    <IconoLugar /> {seleccionado.lugar}
+                  </small>
+                )}
+                <div className="ficha-hero__pills">
+                  <span className={`eventos-item__tipo ${claseTipo(seleccionado.tipo)}`}>{seleccionado.tipo}</span>
+                  {(() => {
+                    const faltan = seleccionado.tareas.filter((t) => !t.hecha).length
+                    return faltan > 0
+                      ? <span className="pill pill--warn">{faltan} tarea{faltan === 1 ? '' : 's'}</span>
+                      : <span className="pill pill--ok">Listo</span>
+                  })()}
+                </div>
+              </div>
+            </header>
             {seleccionado.descripcion && <p className="portal__lead">{seleccionado.descripcion}</p>}
 
             {/* El cartel, aquí también: la mayoría de los actos se dan de alta
@@ -713,10 +792,6 @@ export default function Eventos() {
                 </button>
               </div>
             </div>
-
-            <button type="button" className="ticket-cancel" onClick={() => borrarEvento(seleccionado.id)}>
-              Borrar evento
-            </button>
           </div>
         )}
       </Drawer>
